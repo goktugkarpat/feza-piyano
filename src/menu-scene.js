@@ -133,7 +133,7 @@
   var litNote = -1;
   var scorePitch = ['C3','D3','E3','F3','G3','A3','B3','C4','D4','E4','F4','G4','A4','B4'];
   var songSkies = {
-    'minik-adimlar':'#2b798d', 'damla-damla':'#416e9b',
+    'minik-adimlar':'#2b798d', 'kucuk-kurbaga':'#416e9b',
     'yildiz-tozu':'#643c94', 'korsan-dansi':'#276394','uzay-treni':'#383684',
     'tren':'#344e8c', 'gel-keyfim-gel':'#684e92',
     'yasli-cucelerin-marsi':'#543978', 'ari-viz-viz':'#276689','ceviz-adam':'#685577'
@@ -768,10 +768,10 @@
   }
 
   function drawGuest(art,w,rail,t) {
-    var chick = songKey==='minik-adimlar', rain = songKey==='damla-damla';
+    var chick = songKey==='minik-adimlar', frog = songKey==='kucuk-kurbaga';
     var star = songKey==='yildiz-tozu', rocket = songKey==='uzay-treni';
     var ship = songKey==='korsan-dansi';
-    if (!(chick || rain || star || rocket || ship)) return false;
+    if (!(chick || frog || star || rocket || ship)) return false;
     ctx.save();
     var x=w*.209, y=rail-52;
     var turn = Math.sin(t*2)*.11;
@@ -792,16 +792,13 @@
       }
       x+=Math.sin(t*2.4)*19;
       y-=Math.abs(Math.sin(t*3.5))*16;
-    } else if (rain) {
-      x+=15*Math.sin(t*1.4);
-      for(var k=0;k<13;k++) {
-        var f=(k*.33 + t*.7)%1;
-        ctx.globalAlpha=Math.sin(f*Math.PI);
-        ctx.fillStyle='#8be4ff';ctx.beginPath();
-        ctx.ellipse(x+((k*23)%75)-34-10*f,y+12+42*f,2,5,.36,0,Math.PI*2);
-        ctx.fill();
-      }
-      ctx.globalAlpha=1;
+    } else if (frog) {
+      var hop = Math.abs(Math.sin(t*2.5));
+      x+=23*Math.cos(t*2.5);
+      ctx.beginPath();
+      ctx.ellipse(x, y+26, 38-8*hop, 6, 0, 0, Math.PI*2);
+      ctx.fillStyle='#85f7ee';ctx.fill();
+      y-=hop*25;
     } else if (ship) {
       y += Math.sin(t*2.4)*4;
       x += Math.cos(t*.91)*13;

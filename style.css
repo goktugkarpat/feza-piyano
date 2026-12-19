@@ -1823,11 +1823,15 @@ button {
 }
 #song-path::before {top:53%;border-top:3px dashed #fff1a2;left:var(--skip);right:var(--skip)}
 #song-strip {
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--tile-gap);
-  touch-action:pan-y;position:relative;align-items:stretch;isolation:isolate;
+  display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 4 * var(--tile-gap)) / 5);
+  gap:var(--tile-gap);min-width:0;overflow-x:auto;overflow-y:hidden;
+  padding:26px 12px;margin:-26px -12px;scroll-padding-inline:12px;
+  scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+  touch-action:pan-x;position:relative;align-items:stretch;isolation:isolate;
 }
-#song-strip .song-step[hidden] {display:none}
+#song-strip::-webkit-scrollbar {display:none}
 #song-strip .song-step {
+  scroll-snap-align:start;touch-action:pan-x;
   min-width:0;width:100%;padding-inline:5px;gap:3px;
   background:linear-gradient(180deg,#fffef7,#ffeec9);
   border-radius:19px;
@@ -1842,7 +1846,7 @@ button {
 #song-strip .step-label {font:800 clamp(13px,1.52vw,18px)/1.12 var(--show-font);letter-spacing:0}
 #song-strip .step-pointer {left:auto;right:0;top:-12px;translate:50% 0}
 .step-art-minik-adimlar {background:linear-gradient(#cdfff4,#91e2cb)}
-.step-art-damla-damla {background:linear-gradient(#a3dfff,#75b8f0)}
+.step-art-kucuk-kurbaga {background:linear-gradient(#a3dfff,#75b8f0)}
 .step-art-yildiz-tozu {background:linear-gradient(#564288,#9077d6)}
 .step-art-korsan-dansi {background:linear-gradient(#b7effa,#9cdbf7)}
 .step-art-uzay-treni {background:linear-gradient(#4760b6,#777ad8)}
@@ -1858,11 +1862,7 @@ button {
 .song-arrow:not(:disabled):active {transform:translateY(4px)}
 .song-arrow:focus-visible {outline:3px solid #ffe892;outline-offset:4px}
 .play-ticket {position:relative;display:flex;align-items:center}
-#song-page {
-  position:absolute;right:calc(100% + 22px);top:50%;transform:translateY(-50%);white-space:nowrap;
-  color:#ffecbb;border:1px solid #ffc76788;border-radius:18px;background:#441f19aa;
-  font:800 18px/1 var(--font-sans);padding:7px 14px;
-}
+
 #btn-start {gap:8px;padding-inline:12px}
 .start-word {font:800 28px/1 var(--show-font);color:white;text-shadow:0 2px #1c6738;position:relative}
 #song-strip .won-stars {letter-spacing:1px;bottom:-16px}
@@ -1879,12 +1879,13 @@ button {
   #song-strip .won-stars {bottom:-13px;font-size:11px;padding-inline:4px}
   .menu-logo-wrap {width:min(78vw,72dvh)}
   #song-strip .step-pointer svg {width:22px;height:18px}
-  #song-page {display:none}
+  
   .start-word {display:none}
   #btn-start {width:clamp(52px,9vw,100px);padding-inline:4px;margin-top:4px}
 }
 @media (max-width:699px) and (min-height:501px), (max-width:549px) {
-  #song-path {grid-template-columns:1fr;padding-bottom:17px}
+  #song-path {grid-template-columns:minmax(0,1fr);padding-bottom:17px}
+  #song-strip {grid-auto-columns:calc((100% - 2 * var(--tile-gap)) / 3);margin-inline:-6px;padding-inline:6px;scroll-padding-inline:6px}
   .menu-bottom-dock {--tile-gap:6px;--skip:44px;position:relative}
   #song-strip .song-step {padding-inline:2px;border-radius:14px}
   #song-strip .step-label {font-size:clamp(9px,2.35vw,13px);white-space:normal;min-height:2.2em;display:flex;align-items:center}
@@ -1896,7 +1897,7 @@ button {
   .song-arrow {position:absolute;top:calc(100% + 10px);width:var(--skip)}
   #btn-song-prev {left:2vw}
   #btn-song-next {right:2vw}
-  #song-page {display:none}
+  
   .start-word {font-size:22px}
 }
 

@@ -8,7 +8,7 @@ Feza'nın ilk konseri iki notayla başlıyor. **Minik Adımlar**’ı seç, taç
 
 ## İlk konser
 
-1. Açılışta piyanonun tuşlarına, baykuşa, Feza’ya ve kurbağaya dokun. Şarkı kartlarını sağa sola kaydır veya oklarla sayfa değiştir. Bir şarkı seç, yeşil düğmeyle sahneye çık.
+1. Açılışta piyanonun tuşlarına, baykuşa, Feza’ya ve kurbağaya dokun. Şarkı kartlarını sağa sola kaydır veya oklarla ilerle. Bir şarkı seç, yeşil düğmeyle sahneye çık.
 2. **Çal** modunda 1, 2, 3, 4 sayımından sonra notalar akmaya başlar. Nota altın çizgiye geldiğinde aynı renkteki tuşa dokun. Melodiyi önce duymak istersen **Dinle**’yi seç.
 3. **Yavaş, Orta, Hızlı** seçeneklerinden sana uygun olanı dene. Aynı nota dört sayılık da olabilir, iki sayılık da. Tuşa bir kez dokunman yeterli. Sayılar ışıklandıkça vuruşları say. Düşen notanın kuyruğu sesin ne kadar süreceğini gösterir. Parmak numaraları yalnızca üstteki portede görünür. 1 başparmak, 5 serçe parmak.
 4. Duraklatıp **Burayı çalış** ile bulunduğun iki ölçüyü tekrarla. Şarkı sonunda **Mini prova** en çok nota kaçırdığın iki ölçüyü seçer. Sonra **Tüm şarkı** ile baştan çalabilirsin.
@@ -22,19 +22,19 @@ Feza'nın ilk konseri iki notayla başlıyor. **Minik Adımlar**’ı seç, taç
 | 🐣 Minik Adımlar | Do ve Re ile uzun sesleri sayma |
 | 🚂 Tren | Sağ elle Do ve Re |
 | 🎵 Gel Keyfim Gel | Sol elle Si ve Do |
-| 💧 Damla Damla | Üç tuşta kısa ve uzun sesler |
+| 🐸 Küçük Kurbağa | Sağ elle iki cümle ve üç vuruşluk sesler |
 | 👑 Yaşlı Cücelerin Marşı | İki elle Si, Do ve Re |
-| 🐝 Arı Vız Vız | Sağ elle Do, Re, Mi, Fa, Sol |
-| 🐻 Ceviz Adam | Beş parmakla ritim |
+| 🐝 Arı Vız Vız | Nakarat · Sol elde Si, sağ elde Do–Fa |
+| 🐻 Ceviz Adam | Sağ elle Mi–La, üç vuruşlu alkış oyunu |
 | 🌠 Yıldız Tozu | İki el arasında melodiyi devretme |
 | ⛵ Korsan Dansı | Sağ ve sol elle sırayla cevap verme |
 | 🚀 Uzay Treni | İki elde sekiz tuşa yayılan hızlı geçişler |
 
 ## Sahnede neler oluyor?
 
-Minik Adımlar’da civcivin ayağının altındaki yapraklar çiçek açar. Damla Damla’da yağmur, Yıldız Tozu’nda kayan yıldız, Korsan Dansı’nda yelkenli ve Uzay Treni’nde roket müziğe eşlik eder. Açılıştaki piyanoya dokununca tabeladaki harfler de zıplar.
+Minik Adımlar’da civcivin ayağının altındaki yapraklar çiçek açar. Küçük Kurbağa’da nilüferden nilüfere zıplayan bir kurbağa, Yıldız Tozu’nda kayan yıldız, Korsan Dansı’nda yelkenli ve Uzay Treni’nde roket müziğe eşlik eder. Açılıştaki piyanoya dokununca tabeladaki harfler de zıplar.
 
-Konser biletindeki **Şarkılar** düğmesi seni son seçtiğin karta götürür. **Sonraki Şarkı** ile ilk beş şarkıdan sonra ikinci sayfaya geçebilirsin.
+Konser biletindeki **Şarkılar** düğmesi seni son seçtiğin karta götürür. **Sonraki Şarkı** ile sıradaki parçaya geçebilirsin.
 
 ## Kendi melodin
 

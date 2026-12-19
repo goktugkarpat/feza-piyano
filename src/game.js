@@ -10,10 +10,9 @@
   // --- Sabitler ---
   var SONG_ORDER = FPO.Songs.list.map(function (song) { return song.id; });
   var DEFAULT_SONG_ID = SONG_ORDER[0];
-  var PAGE_SIZE = 5;
-  var pageSelections = [];
+  // New concert starts fresh once. Previous concert remains archived in its own key.
   var DEFAULT_MODE = 'play-mode';
-  var SAVE_KEY = 'feza-piyano:konser:1';
+  var SAVE_KEY = 'feza-piyano:konser:2';
   var progress = {last: DEFAULT_SONG_ID, best: {}};
   var trouble = {};
   var freeTake = [];
@@ -395,7 +394,7 @@
     'minik-adimlar': 'Civciv dans etti!',
     'tren': 'Tren gara vardı!',
     'gel-keyfim-gel': 'Sahne senin!',
-    'damla-damla': 'Şıp şıp, bravo!',
+    'kucuk-kurbaga': 'Vak vak, bravo!',
     'yasli-cucelerin-marsi': 'Haydi, alkış!',
     'ari-viz-viz': 'Arılar coştu!',
     'ceviz-adam': 'Bravo, Feza!',
@@ -546,48 +545,71 @@
   }
 
   // --- Şarkı Yükleme & Menü Seçimi ---
-  function turnPage(delta) {
-    var page = Math.floor(SONG_ORDER.indexOf(state.songId) / PAGE_SIZE) + delta;
-    if (SONG_ORDER[page * PAGE_SIZE]) selectSong(pageSelections[page] || SONG_ORDER[page * PAGE_SIZE]);
+  function songRail() {
+    var strip = document.getElementById('song-strip');
+    if (!strip.clientWidth) return null;
+    var step = dom.songButtons[1].offsetLeft - dom.songButtons[0].offsetLeft;
+    if (!step) return null;
+    var max = strip.scrollWidth - strip.clientWidth;
+    var count = dom.songButtons.length - Math.round(max / step);
+    return { strip:strip, step:step, first:Math.round(strip.scrollLeft/step), count:count, max:max };
   }
 
-  function bindSongPages() {
+  function arrowState(r) {
+    document.getElementById('btn-song-prev').disabled = r.first <= 0;
+    document.getElementById('btn-song-next').disabled = r.first + r.count >= dom.songButtons.length;
+  }
+
+  function revealSelection() {
+    var r = songRail();
+    if (!r) return;
+    var idx = SONG_ORDER.indexOf(state.songId);
+    if (idx < r.first || idx >= r.first + r.count) {
+      r.strip.scrollLeft = Math.min(idx*r.step, r.max);
+    }
+    arrowState(r);
+  }
+
+  function bindSongRail() {
     var strip = document.getElementById('song-strip');
-    var start, swallowUntil = 0;
-    document.getElementById('btn-song-prev').onclick = function () { turnPage(-1); };
-    document.getElementById('btn-song-next').onclick = function () { turnPage(1); };
-    strip.addEventListener('pointerdown', function (e) {
-      if (e.isPrimary && e.button === 0) start = e;
-    });
-    window.addEventListener('pointercancel', function () { start = null; });
-    window.addEventListener('pointerup', function (e) {
-      if (!start || start.pointerId !== e.pointerId) return;
-      var dx = e.clientX - start.clientX, dy = e.clientY - start.clientY;
-      start = null;
-      if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) {
-        swallowUntil = performance.now() + 350;
-        turnPage(dx < 0 ? 1 : -1);
-      }
-    });
-    strip.addEventListener('click', function (e) {
-      if (performance.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
-    strip.addEventListener('pointerdown', function () { swallowUntil = 0; });
+    var settle, dragging = false;
+    function settled() {
+      var r = songRail();
+      if (!r || dragging || state.started) return;
+      var idx = SONG_ORDER.indexOf(state.songId);
+      // Keep Start tied to a visible song even after a long flick.
+      if (idx < r.first || idx >= r.first + r.count) selectSong(SONG_ORDER[r.first]);
+    }
+    function slide(delta) {
+      var r = songRail();
+      if (!r) return;
+      var first = Math.max(0,Math.min(dom.songButtons.length-r.count,r.first+delta*r.count));
+      r.strip.scrollLeft = first*r.step;
+      selectSong(SONG_ORDER[first]);
+      arrowState(r);
+    }
+    document.getElementById('btn-song-prev').onclick = function () { slide(-1); };
+    document.getElementById('btn-song-next').onclick = function () { slide(1); };
+    strip.addEventListener('touchstart',function(){dragging=true;},{passive:true});
+    function release(){dragging=false;clearTimeout(settle);settle=setTimeout(settled,120);}
+    strip.addEventListener('touchend',release,{passive:true});
+    strip.addEventListener('touchcancel',release,{passive:true});
+    strip.addEventListener('scroll',function(){
+      var r = songRail();
+      if (r) arrowState(r);
+      clearTimeout(settle);
+      settle = setTimeout(settled,120);
+    },{passive:true});
+    document.getElementById('btn-start').addEventListener('click',settled,true);
   }
 
   function updateSongSelectionUI(songId) {
-    var page = Math.floor(SONG_ORDER.indexOf(songId) / PAGE_SIZE);
-    pageSelections[page] = songId;
-    document.getElementById('song-page').textContent = (page + 1) + ' / ' + Math.ceil(SONG_ORDER.length / PAGE_SIZE);
-    document.getElementById('btn-song-prev').disabled = page === 0;
-    document.getElementById('btn-song-next').disabled = (page + 1) * PAGE_SIZE >= SONG_ORDER.length;
     if (!dom.songButtons || !dom.songButtons.length) {
       return;
     }
     for (var i = 0; i < dom.songButtons.length; i++) {
       var btn = dom.songButtons[i];
       var id = btn.getAttribute('data-song-id');
-      btn.hidden = Math.floor(i / PAGE_SIZE) !== page;
       var isCurrent = id === songId;
       var best = progress.best[id];
       if (best) {
@@ -617,6 +639,7 @@
         }
       }
     }
+    revealSelection();
   }
 
   // İki ölçülük prova. Başarı puanı yalnızca tam şarkıda kaydedilir.
@@ -1195,6 +1218,7 @@
     }
 
     safeCall(FPO.MenuScene, 'resize');
+    revealSelection();
     safeCall(FPO.MenuScene, 'start');
   }
 
@@ -1308,6 +1332,7 @@
   }
 
   function handleResize() {
+    revealSelection();
     safeCall(FPO.MenuScene, 'resize');
     safeCall(FPO.Characters, 'resize');
     safeCall(FPO.Highway, 'resize');
@@ -1422,7 +1447,7 @@
     hideCelebration();
     bindEvents();
 
-    bindSongPages();
+    bindSongRail();
     if (document.fonts) document.fonts.ready.then(handleResize);
     restoreProgress();
     loadSong(progress.last);

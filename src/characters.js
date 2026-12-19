@@ -235,7 +235,7 @@
 
   var skies = {
     'minik-adimlar':['#2a527f','#3c87a6','#72bd95'],
-    'damla-damla':['#162951','#2f5073','#528694'],
+    'kucuk-kurbaga':['#162951','#2f5073','#528694'],
     'yildiz-tozu':['#201744','#4f3488','#ad65a6'],
     'korsan-dansi':['#342454','#ce677a','#ffc36d'],
     'uzay-treni':['#110e3c','#202a68','#4363a4'],
@@ -857,50 +857,32 @@
     ctx.restore();
   }
 
-  function drawRain(w,h,beat,bounce) {
-    var ink='#1e2850';
-    var y=h*.235;
-    // Camdaki iki ışıklı pencere, son kıtada su halkaları.
-    for (var side=-1;side<=1;side+=2) {
-      var x=w*(.5+.245*side);
-      box(x-25,y-19,50,47,5,'#765168',ink);
-      for(var k=0;k<4;k++){
-        box(x-20+(k%2)*21,y-14+Math.floor(k/2)*20,18,17,2,beat>=8+k?'#ffe588':'#6095be',ink);
-      }
-      box(x-30,y+26,60,6,2,'#df9b64',ink);
-    }
-    for(var i=0;i<22;i++) {
-      var t=(beat*.62+i*.394)%1;
-      var dx=w*(.09+.82*((i*.641)%1)) - t*10;
-      var dy=h*(.18+t*.42);
-      ctx.globalAlpha = t*.75;
-      strokePath([dx,dy,dx-2,dy+7],'#a0eeff',1.9);
-    }
-    ctx.globalAlpha=1;
+  function drawFrog(w,h,beat,bounce) {
+    var ink='#152b47', b=Math.max(0,beat), hop=Math.sin((b%2)*Math.PI/2);
+    var x=w*(.50-.19*Math.cos(b*Math.PI/2)), y=h*.33;
     ctx.save();
-    ctx.translate(w*.5 + 15*Math.sin(beat*.56),y-7+2.4*Math.cos(beat*1.6));
-    for(var q=0;q<2;q++) {
-      var col=q?'#e5fbff':ink;
-      var extra=q?0:2;
-      dot(-17,-2,11+extra,col);
-      dot(-4,-10,15+extra,col);
-      dot(13,-6,12+extra,col);
-      box(-29-extra,-5-extra,58+2*extra,16+2*extra,8,col);
-    }
-    for(var l=-1;l<=1;l+=2) strokePath([l*9-3,-3,l*9,-7,l*9+3,-3],ink,2);
-    strokePath([-4,2,0,6,4,2],ink,1.8);
-    ctx.restore();
-    for(var p=0;p<3;p++) {
-      var f=(beat*.5+p*.34)%1;
-      var xx=w*(.335+p*.165), yy=h*(.32+(p%2)*.02);
-      ctx.globalAlpha=.43+.42*bounce;
-      oval(xx,yy,17,3,0,'#66d1fa',ink);
-      if(beat>=16) {
-        ctx.globalAlpha=1-f;
-        oval(xx,yy,7+f*23,3+f*5,0,'rgba(116,209,255,.17)','#e5ffff');
+    for(var i=-1;i<=1;i++){
+      var pad=w*(.50+i*.19);
+      oval(pad,y,25,4,0,'#4bc6bc',ink);
+      oval(pad-2,y-3,21,4,-.05,'#95df6d',ink);
+      if(Math.abs(pad-x)<10) {
+        ctx.globalAlpha=1-hop;
+        oval(pad,y+3,23+hop*18,4+4*hop,0,'transparent','#9deef3');
+        ctx.globalAlpha=1;
       }
-      ctx.globalAlpha=1;
     }
+    ctx.translate(x,y-15-hop*12);
+    ctx.scale(.88+(.12*bounce),.86+.16*hop);
+    oval(0,-1,18,12,0,'#87df58',ink);
+    oval(0,4,13,6,0,'#e5f689');
+    for(var side=-1;side<=1;side+=2){
+      oval(side*14,8,7,4,side*.35,'#66c968',ink);
+      dot(side*9,-10,8,ink);dot(side*9,-10,6,'#fffde6');
+      dot(side*9+1,-10,3,ink);dot(side*9+2,-11,1,'white');
+      dot(side*11,0,2.5,'#fc8581');
+    }
+    oval(0,2,5,1.6+3*bounce,0,'#f45e83',ink);
+    ctx.restore();
   }
 
   function littleStar(x,y,size,turn,color,face) {
@@ -1055,7 +1037,7 @@
     if (s.song.id === 'yildiz-tozu') drawStardust(w,h,beat,bounce);
     if (s.song.id === 'korsan-dansi') drawPirate(w,h,beat,bounce);
     if (s.song.id === 'uzay-treni') drawRocket(w,h,beat,bounce);
-    if (s.song.id === 'damla-damla') drawRain(w,h,beat,bounce);
+    if (s.song.id === 'kucuk-kurbaga') drawFrog(w,h,beat,bounce);
     if (s.song.id === 'tren') drawJourneyTrain(w,h,beat,bounce);
     if (s.song.id === 'gel-keyfim-gel') drawBalloon(w,h,progress,bounce);
     if (s.song.id === 'ceviz-adam') drawWalnut(w,h,beat,bounce);
