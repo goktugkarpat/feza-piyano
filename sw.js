@@ -1,28 +1,31 @@
 const ONEK = 'feza-piyano-';
-const CACHE = ONEK + 'v3-ritim3';
+const CACHE = ONEK + 'v4-konser10';
 
 const CORE = [
   './',
   './index.html',
-  './style.css?v=ritim3',
+  './fonts/Baloo2.ttf',
+  './fonts/Nunito.ttf',
+  './src/fonts.css?v=konser10',
+  './style.css?v=konser10',
   './manifest.webmanifest',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './resim/feza_bekle.png',
   './resim/feza_sevin.png',
-  './src/music-theory.js?v=ritim3',
-  './src/data-songs.js?v=ritim3',
-  './src/upright.js?v=ritim3',
+  './src/music-theory.js?v=konser10',
+  './src/data-songs.js?v=konser10',
+  './src/upright.js?v=konser10',
   './sesler/final.mp3',
-  './src/audio-engine.js?v=ritim3',
-  './src/voice.js?v=ritim3',
-  './src/staff-renderer.js?v=ritim3',
-  './src/characters.js?v=ritim3',
-  './src/highway-canvas.js?v=ritim3',
-  './src/piano-ui.js?v=ritim3',
-  './src/menu-scene.js?v=ritim3',
-  './src/game.js?v=ritim3'
+  './src/audio-engine.js?v=konser10',
+  './src/voice.js?v=konser10',
+  './src/staff-renderer.js?v=konser10',
+  './src/characters.js?v=konser10',
+  './src/highway-canvas.js?v=konser10',
+  './src/piano-ui.js?v=konser10',
+  './src/menu-scene.js?v=konser10',
+  './src/game.js?v=konser10'
 ];
 
 self.addEventListener('install', (event) => {
@@ -57,8 +60,8 @@ self.addEventListener('fetch', (event) => {
 
   if (isHtml) {
     // An in-flight request from the outgoing worker can reopen its own cache
-    // after activation. Only remove our two known older releases here.
-    event.waitUntil(Promise.all(['v1','v2-akustik-1'].map(id => caches.delete(ONEK + id))));
+    // after activation. Only remove our known older releases here.
+    event.waitUntil(Promise.all(['v1','v2-akustik-1','v3-ritim3'].map(id => caches.delete(ONEK + id))));
     // index.html için önce ağ, ağ yoksa önbellek
     event.respondWith(
       fetch(req)

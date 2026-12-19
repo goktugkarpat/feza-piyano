@@ -234,6 +234,11 @@
   }
 
   var skies = {
+    'minik-adimlar':['#2a527f','#3c87a6','#72bd95'],
+    'damla-damla':['#162951','#2f5073','#528694'],
+    'yildiz-tozu':['#201744','#4f3488','#ad65a6'],
+    'korsan-dansi':['#342454','#ce677a','#ffc36d'],
+    'uzay-treni':['#110e3c','#202a68','#4363a4'],
     'tren': ['#161839','#39376e','#945684'],
     'gel-keyfim-gel': ['#303470','#654498','#f28b9b'],
     'yasli-cucelerin-marsi': ['#2c1c49','#46366e','#bc615b'],
@@ -798,9 +803,243 @@
     }
   }
 
+  function polygon(points, color, edge) {
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.moveTo(points[0],points[1]);
+    for(var p=2;p<points.length;p+=2) ctx.lineTo(points[p],points[p+1]);
+    ctx.closePath(); ctx.fill();
+    if(edge) {
+      ctx.strokeStyle=edge;ctx.lineWidth=1.8;ctx.lineJoin='round';ctx.stroke();
+    }
+  }
+
+  // Civciv ilk üç cik'te kanat çırpar. Tıp tıp bölümünde her iki vuruşta bir yaprağa basar.
+  function drawChick(w,h,beat,bounce) {
+    var ink='#432636';
+    var ground=h*.278;
+    var step=Math.max(0,Math.min(7,(beat-14)/2));
+    var landing=Math.floor(step), t=step-landing;
+    var travel=(landing+ease(t))/7;
+    var hop=Math.sin(t*Math.PI);
+    strokePath([0,ground-20,w*.16,ground+11,w*.83,ground+12,w,ground-22],ink,9);
+    strokePath([0,ground-20,w*.16,ground+11,w*.83,ground+12,w,ground-22],'#ad714c',5);
+    for(var i=0;i<8;i++) {
+      var lx=w*(.195+i*.61/7);
+      var ly=ground+5+3*Math.sin(i*.7);
+      var on=i===Math.round(step);
+      oval(lx,ly+(on ? bounce*2:0),15,5,.16*Math.cos(i),i<=landing?'#a8e368':'#46ae93','#223e45');
+      strokePath([lx-7,ly+1,lx+7,ly-1],'#d7e99e',1.2);
+      if(i<landing) flower(lx,ly-5,.5,'#fff3c8');
+      else if(i>landing) leaf(lx-4,ly+6,1.85,'#2e9986');
+    }
+    ctx.save();
+    ctx.translate(w*(.195+travel*.61),ground-15-16*hop-2*bounce);
+    ctx.rotate(.13*Math.sin(beat*1.57));
+    for (var a=-1;a<=1;a+=2) {
+      var foot=16+2*a*Math.sin(step*Math.PI*2);
+      strokePath([a*6,11,a*7,foot,a*10,foot+1],'#f4a254',3.4);
+    }
+    oval(0,0,19,16,0,'#ffdb4c',ink);
+    oval(0,9,11,5,0,'#fff3aa');
+    for(var side=-1;side<=1;side+=2) {
+      oval(side*17,5-6*bounce,8,4,side*(-.2-.63*bounce),'#ffac35',ink);
+      dot(side*8,-3,2.8,ink);
+      dot(side*8-.7,-4,.85,'#fff');
+      oval(side*11,2,3,1.8,0,'#fc8a5d');
+    }
+    polygon([-5,1,0,-2,5,1,0,5+4*bounce],'#ff883a',ink);
+    strokePath([-2,-15,-6,-23,4,-16],'#fece4f',4);
+    if(beat<8 || beat>27) {
+      twinkle(24,-10,3+4*bounce,'#fff4b2');
+      twinkle(30,-17,2+2*bounce,'#ffcc56');
+    }
+    ctx.restore();
+  }
+
+  function drawRain(w,h,beat,bounce) {
+    var ink='#1e2850';
+    var y=h*.235;
+    // Camdaki iki ışıklı pencere, son kıtada su halkaları.
+    for (var side=-1;side<=1;side+=2) {
+      var x=w*(.5+.245*side);
+      box(x-25,y-19,50,47,5,'#765168',ink);
+      for(var k=0;k<4;k++){
+        box(x-20+(k%2)*21,y-14+Math.floor(k/2)*20,18,17,2,beat>=8+k?'#ffe588':'#6095be',ink);
+      }
+      box(x-30,y+26,60,6,2,'#df9b64',ink);
+    }
+    for(var i=0;i<22;i++) {
+      var t=(beat*.62+i*.394)%1;
+      var dx=w*(.09+.82*((i*.641)%1)) - t*10;
+      var dy=h*(.18+t*.42);
+      ctx.globalAlpha = t*.75;
+      strokePath([dx,dy,dx-2,dy+7],'#a0eeff',1.9);
+    }
+    ctx.globalAlpha=1;
+    ctx.save();
+    ctx.translate(w*.5 + 15*Math.sin(beat*.56),y-7+2.4*Math.cos(beat*1.6));
+    for(var q=0;q<2;q++) {
+      var col=q?'#e5fbff':ink;
+      var extra=q?0:2;
+      dot(-17,-2,11+extra,col);
+      dot(-4,-10,15+extra,col);
+      dot(13,-6,12+extra,col);
+      box(-29-extra,-5-extra,58+2*extra,16+2*extra,8,col);
+    }
+    for(var l=-1;l<=1;l+=2) strokePath([l*9-3,-3,l*9,-7,l*9+3,-3],ink,2);
+    strokePath([-4,2,0,6,4,2],ink,1.8);
+    ctx.restore();
+    for(var p=0;p<3;p++) {
+      var f=(beat*.5+p*.34)%1;
+      var xx=w*(.335+p*.165), yy=h*(.32+(p%2)*.02);
+      ctx.globalAlpha=.43+.42*bounce;
+      oval(xx,yy,17,3,0,'#66d1fa',ink);
+      if(beat>=16) {
+        ctx.globalAlpha=1-f;
+        oval(xx,yy,7+f*23,3+f*5,0,'rgba(116,209,255,.17)','#e5ffff');
+      }
+      ctx.globalAlpha=1;
+    }
+  }
+
+  function littleStar(x,y,size,turn,color,face) {
+    var edge='#3d2455', pts=[];
+    ctx.save();ctx.translate(x,y);ctx.rotate(turn);
+    for (var i=0;i<10;i++) {
+      var a=i*Math.PI/5-Math.PI*.5;
+      var r=size*(i%2 ? .54 : 1);
+      pts.push(Math.cos(a)*r,Math.sin(a)*r);
+    }
+    polygon(pts,color,edge);
+    if (face) {
+      dot(-size*.23,0,size*.099,edge); dot(size*.23,0,size*.099,edge);
+      dot(-size*.35,size*.12,size*.084,'#ff9e68');
+      dot(size*.35,size*.12,size*.084,'#ff9e68');
+      strokePath([-size*.12,size*.14,0,size*.28,size*.12,size*.14],edge,1.7);
+    }
+    ctx.restore();
+  }
+
+  function drawStardust(w,h,beat,bounce) {
+    // İki kayan yıldız aynı yay üzerinde renkli bir iz bırakır.
+    var second=beat>=16, phase=second?beat-16:beat;
+    var f=ease((phase-1.5)/11);
+    var colors=['#ff84a3','#ffcf6e','#72e7c7','#82caff'];
+    ctx.save();
+    if(second) {ctx.translate(w,0);ctx.scale(-1,1);}
+    var start=w*.17, path=w*.66;
+    var y=h*.245;
+    for (var i=0;i<4;i++) {
+      var yy=y+i*4.5-3;
+      ctx.globalAlpha=.88;
+      ctx.beginPath();ctx.moveTo(start,yy);
+      for (var n=1; n<=22; n++) {
+        var z=f*n/22;
+        ctx.lineTo(start+path*z,yy-23*Math.sin(z*Math.PI));
+      }
+      ctx.strokeStyle=colors[i];ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke();
+    }
+    for (var k=0;k<18;k++) {
+      var t=k/18;
+      if (t>f) break;
+      ctx.globalAlpha=.66+.31*Math.sin(time*4+k*2);
+      twinkle(start+t*path,y-20*Math.sin(t*Math.PI)+14*Math.cos(k*4.75),
+        3.5+2*Math.sin(time*2+k), '#fff5b4');
+    }
+    ctx.globalAlpha=1;
+    littleStar(start+path*f,y-23*Math.sin(f*Math.PI)+3,23+2*bounce,.13*Math.sin(time*2.4),'#ffdb55',true);
+    if(beat>=24) {
+      for (var j=0;j<3;j++){
+        var u=ease((beat-24-j*.7)/2);
+        if(u>0) littleStar(w*(.34+j*.16),h*.24,11*u,.15*Math.sin(j+time*2),colors[j],false);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPirate(w,h,beat,bounce) {
+    var edge='#251d42', water=h*.30;
+    // Ufuk, güneş ve dalgalar.
+    dot(w*.76,water-11,20,'#ffb45a');dot(w*.76,water-11,16,'#ffe197');
+    ctx.fillStyle='#3c6f8c';ctx.fillRect(0,water,w,h);
+    for (var i=0;i<3;i++) {
+      var y=water+i*h*.116;
+      ctx.beginPath();ctx.moveTo(0,y);
+      for (var j=0;j<=22;j++) ctx.lineTo(j*w/22,y+5*Math.sin(j*1.65+time*1.8+i));
+      ctx.strokeStyle=['#97ecf2','#86d4dd','#74b8cf'][i];ctx.lineWidth=3;ctx.stroke();
+      ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+      ctx.fillStyle=['#246287','#244e78','#253f65'][i];ctx.fill();
+    }
+    var progress=ease((beat-3)/15)-.68*ease((beat-19)/6)+.27*ease((beat-25)/5);
+    var xx=w*(.195+.59*progress);
+    var hop=Math.abs(Math.sin(beat*Math.PI*.5))*(beat>27 ? 10 : 4);
+    ctx.save();
+    ctx.translate(xx,water-hop+1);
+    ctx.rotate(.14*Math.sin(beat*1.95));
+    var face=1-2*ease((beat-18)/1.3)+2*ease((beat-24)/1);
+    ctx.scale(face<0?-1:1,1);
+    strokePath([0,0,0,-46],edge,4);
+    polygon([-1,-44,-19,-47,-14,-41,-20,-35,0,-37],'#f55177',edge);
+    var sail=.16 + .84*ease((beat-2)/2);
+    ctx.save();ctx.translate(0,-33);ctx.scale(1,sail);
+    ctx.beginPath();ctx.moveTo(-18,0);ctx.quadraticCurveTo(-12,13,-20,24);
+    ctx.lineTo(18,24);ctx.quadraticCurveTo(26,9,17,0);ctx.closePath();
+    ctx.fillStyle='#fff1c8';ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.stroke();
+    littleStar(2,12,8,.1,'#fe835c',false);
+    ctx.restore();
+    polygon([-31,-8,32,-8,19,9,-18,9],'#af532e',edge);
+    box(-32,-9,64,5,2,'#ffd171',edge);
+    for(var a=-1;a<=1;a++) {dot(12*a,2,4,edge);dot(12*a,2,2.4,'#7feafa');}
+    for(var side=-1;side<=1;side+=2){
+      for(var n=0;n<3;n++){
+        dot(side*(22+n*5),8+3*Math.cos(n+time*4)-bounce*5,2.9-n*.55,'#bcfaff');
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPlanet(x,y,r,col,ring) {
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.34);
+    dot(0,0,r+2,'#271c49');
+    dot(0,0,r,col);
+    dot(-.3*r,-.31*r,.26*r,'rgba(255,255,255,.33)');
+    dot(.37*r,.19*r,.19*r,'rgba(63,20,85,.25)');
+    if(ring) strokePath([-1.6*r,0,-1.6*r,.69*r,1.6*r,.69*r,1.6*r,0],'#ffdd79',3);
+    ctx.restore();
+  }
+
+  function drawRocket(w,h,beat,bounce) {
+    var ink='#281d4b';
+    drawPlanet(w*.205,h*.255,14,'#58a3ea',false);
+    drawPlanet(w*.808,h*.205,18,'#d686ed',true);
+    for(var j=0;j<9;j++){
+      var z=j/9;
+      twinkle(w*(.26+z*.52),h*(.28+.057*Math.cos(j)),3+2*Math.sin(time*2+j),'#ffd783');
+    }
+    // Geri sayım üç ışıkla anlatılır. 12. vuruşta kalkış, 24'te eve dönüş.
+    var go=ease((beat-12)/10), back=ease((beat-24)/7);
+    var x=w*(.322+.38*go-.38*back);
+    var y=h*(.225-.07*Math.sin((go+back)*Math.PI*2));
+    if (beat>=8 && beat<12) {
+      for(var i=0;i<3;i++)dot(w*.47+i*13,h*.18,4.6,i<Math.floor(beat-7)?'#ffdb65':'#6e6d99');
+    }
+    ctx.save();ctx.translate(x,y);
+    ctx.rotate(-1.57+1.57*ease((beat-10)/2)-Math.PI*ease((beat-22)/2)+1.57*ease((beat-30)/2));
+    var launch=ease((beat-4)/5)*(1-back);
+    var jet=5+launch*11+2*bounce;
+    polygon([-12,-7,-12-jet,0,-12,7],'#ff7a38',ink);
+    polygon([-12,-4,-10-jet*.75,0,-12,4],'#ffea63');
+    polygon([-2,0,-16,-15,-12,0,-16,15],'#ff617f',ink);
+    oval(0,0,19,10,0,'#fffae2',ink);
+    polygon([9,-9,23,0,9,9],'#ef5671',ink);
+    dot(1,0,7,ink);dot(1,0,5.5,'#6eebf1');dot(3,-2,1.9,'#fff');
+    ctx.restore();
+  }
+
   function drawStoryScene(s) {
     if (!s.song) return;
-    var k = Math.min(width/375, height/222);
+    var k = Math.min(width/375, height/252);
     var w = width/k, h = height/k;
     var beat = Math.max(0,s.beat || 0)+(s.song.practiceStart || 0);
     var progress = Math.min(1, beat / 32);
@@ -812,6 +1051,11 @@
       ctx.restore();
       return;
     }
+    if (s.song.id === 'minik-adimlar') drawChick(w,h,beat,bounce);
+    if (s.song.id === 'yildiz-tozu') drawStardust(w,h,beat,bounce);
+    if (s.song.id === 'korsan-dansi') drawPirate(w,h,beat,bounce);
+    if (s.song.id === 'uzay-treni') drawRocket(w,h,beat,bounce);
+    if (s.song.id === 'damla-damla') drawRain(w,h,beat,bounce);
     if (s.song.id === 'tren') drawJourneyTrain(w,h,beat,bounce);
     if (s.song.id === 'gel-keyfim-gel') drawBalloon(w,h,progress,bounce);
     if (s.song.id === 'ceviz-adam') drawWalnut(w,h,beat,bounce);

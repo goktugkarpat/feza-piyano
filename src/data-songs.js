@@ -5,7 +5,15 @@
 
   var CHORD_VOICINGS = {
     C: ['C3', 'E3', 'G3'],
-    G7: ['G2', 'B2', 'F3']
+    G7: ['G2', 'B2', 'F3'],
+    Csus2: ['C2', 'G2', 'D3'],
+    Dm: ['D2', 'A2', 'F3'],
+    Dm7: ['D2', 'C3', 'F3'],
+    Em: ['E2', 'B2', 'G3'],
+    F: ['F2', 'A2', 'C3'],
+    Fmaj7: ['F2', 'A2', 'E3'],
+    G5: ['G2', 'D3', 'G3'],
+    Am: ['A2', 'C3', 'E3']
   };
 
   function buildChords(roots, beatsPerMeasure) {
@@ -20,11 +28,44 @@
   }
 
   // Yeni şarkı eklemek için aynı şemayla SONGS dizisine bir obje ekleyin.
-  // 5 şarkılık gelişim yolu: kolaydan zora sıralı.
+  // 10 şarkılık gelişim yolu: kolaydan zora sıralı.
   var SONGS = [
     {
-      id: 'tren',
+      id: 'minik-adimlar',
       order: 1,
+      emoji: '🐥',
+      title: 'Minik Adımlar',
+      subtitle: 'Sağ El • DO – RE',
+      difficultyLabel: 'Çok Kolay',
+      timeSig: [4, 4],
+      bpmDefault: 86,
+      bpmSlow: 72,
+      totalBeats: 32,
+      countInBeats: 4,
+      activeKeys: ['C4', 'D4'],
+      notes: [
+        { id: 'ma1', measure: 1, beat: 0, duration: 2, key: 'C4', hand: 'rh', finger: 1, lyric: 'Cik', section: 'A' },
+        { id: 'ma2', measure: 1, beat: 2, duration: 2, key: 'C4', hand: 'rh', finger: 1, lyric: 'cik', section: 'A' },
+        { id: 'ma3', measure: 2, beat: 4, duration: 4, key: 'D4', hand: 'rh', finger: 2, lyric: 'cik!', section: 'A' },
+        { id: 'ma4', measure: 3, beat: 8, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'Mi', section: 'B' },
+        { id: 'ma5', measure: 3, beat: 10, duration: 2, key: 'C4', hand: 'rh', finger: 1, lyric: 'nik', section: 'B' },
+        { id: 'ma6', measure: 4, beat: 12, duration: 4, key: 'C4', hand: 'rh', finger: 1, lyric: 'kuş', section: 'B' },
+        { id: 'ma7', measure: 5, beat: 16, duration: 2, key: 'C4', hand: 'rh', finger: 1, lyric: 'tıp', section: 'A' },
+        { id: 'ma8', measure: 5, beat: 18, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'tıp', section: 'A' },
+        { id: 'ma9', measure: 6, beat: 20, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'yü', section: 'A' },
+        { id: 'ma10', measure: 6, beat: 22, duration: 2, key: 'C4', hand: 'rh', finger: 1, lyric: 'rür', section: 'A' },
+        { id: 'ma11', measure: 7, beat: 24, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'tıp', section: 'C' },
+        { id: 'ma12', measure: 7, beat: 26, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'tıp', section: 'C' },
+        { id: 'ma13', measure: 8, beat: 28, duration: 4, key: 'C4', hand: 'rh', finger: 1, lyric: 'tıp!', section: 'C' }
+      ],
+      chords: buildChords(
+        ['C', 'G7', 'Dm7', 'F', 'Csus2', 'Dm7', 'G7', 'C'],
+        4
+      )
+    },
+    {
+      id: 'tren',
+      order: 2,
       emoji: '🚂',
       title: 'Tren',
       subtitle: 'Sağ El • DO – RE',
@@ -73,7 +114,7 @@
     },
     {
       id: 'gel-keyfim-gel',
-      order: 2,
+      order: 3,
       emoji: '🟣',
       title: 'Gel Keyfim Gel',
       subtitle: 'Sol El • Sİ – DO',
@@ -116,8 +157,46 @@
       )
     },
     {
+      id: 'damla-damla',
+      order: 4,
+      emoji: '🌧️',
+      title: 'Damla Damla',
+      subtitle: 'Sağ El • DO – Mİ',
+      difficultyLabel: 'Kolay',
+      timeSig: [4, 4],
+      bpmDefault: 82,
+      bpmSlow: 68,
+      totalBeats: 32,
+      countInBeats: 4,
+      activeKeys: ['C4', 'D4', 'E4'],
+      notes: [
+        { id: 'dd1', measure: 1, beat: 0, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'Şıp', section: 'A' },
+        { id: 'dd2', measure: 1, beat: 1, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'şıp', section: 'A' },
+        { id: 'dd3', measure: 1, beat: 2, duration: 2, key: 'C4', hand: 'rh', finger: 1, lyric: 'şıp', section: 'A' },
+        { id: 'dd4', measure: 2, beat: 4, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'dam', section: 'A' },
+        { id: 'dd5', measure: 2, beat: 6, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'lar', section: 'A' },
+        { id: 'dd6', measure: 3, beat: 8, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'ca', section: 'B' },
+        { id: 'dd7', measure: 3, beat: 9, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'mı', section: 'B' },
+        { id: 'dd8', measure: 3, beat: 10, duration: 2, key: 'C4', hand: 'rh', finger: 1, lyric: 'ma', section: 'B' },
+        { id: 'dd9', measure: 4, beat: 12, duration: 4, key: 'E4', hand: 'rh', finger: 3, lyric: 'bak!', section: 'B' },
+        { id: 'dd10', measure: 5, beat: 16, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'Şıp', section: 'A' },
+        { id: 'dd11', measure: 5, beat: 17, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'şıp', section: 'A' },
+        { id: 'dd12', measure: 5, beat: 18, duration: 2, key: 'C4', hand: 'rh', finger: 1, lyric: 'şıp', section: 'A' },
+        { id: 'dd13', measure: 6, beat: 20, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'su', section: 'A' },
+        { id: 'dd14', measure: 6, beat: 21, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'lar', section: 'A' },
+        { id: 'dd15', measure: 6, beat: 22, duration: 2, key: 'E4', hand: 'rh', finger: 3, lyric: 'da', section: 'A' },
+        { id: 'dd16', measure: 7, beat: 24, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'hal', section: 'C' },
+        { id: 'dd17', measure: 7, beat: 26, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'ka', section: 'C' },
+        { id: 'dd18', measure: 8, beat: 28, duration: 4, key: 'C4', hand: 'rh', finger: 1, lyric: 'lar!', section: 'C' }
+      ],
+      chords: buildChords(
+        ['C', 'G7', 'Am', 'C', 'Fmaj7', 'C', 'G7', 'C'],
+        4
+      )
+    },
+    {
       id: 'yasli-cucelerin-marsi',
-      order: 3,
+      order: 5,
       emoji: '⭐',
       title: 'Yaşlı Cücelerin Marşı',
       subtitle: 'İki El • Sİ – DO – RE',
@@ -182,7 +261,7 @@
     },
     {
       id: 'ari-viz-viz',
-      order: 4,
+      order: 6,
       emoji: '🐝',
       title: 'Arı Vız Vız',
       subtitle: 'Sağ El • DO – SOL',
@@ -230,7 +309,7 @@
     },
     {
       id: 'ceviz-adam',
-      order: 5,
+      order: 7,
       emoji: '🌰',
       title: 'Ceviz Adam',
       subtitle: 'Sağ El • DO – SOL',
@@ -279,6 +358,147 @@
       ],
       chords: buildChords(
         ['C', 'C', 'G7', 'G7', 'C', 'G7', 'C', 'C'],
+        4
+      )
+    },
+    {
+      id: 'yildiz-tozu',
+      order: 8,
+      emoji: '🌠',
+      title: 'Yıldız Tozu',
+      subtitle: 'İki El • LA – SOL',
+      difficultyLabel: 'İleri',
+      timeSig: [4, 4],
+      bpmDefault: 92,
+      bpmSlow: 74,
+      totalBeats: 32,
+      countInBeats: 4,
+      activeKeys: ['A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4'],
+      notes: [
+        { id: 'yt1', measure: 1, beat: 0, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'Bir', section: 'A' },
+        { id: 'yt2', measure: 1, beat: 1, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'yıl', section: 'A' },
+        { id: 'yt3', measure: 1, beat: 2, duration: 2, key: 'G4', hand: 'rh', finger: 5, lyric: 'dız', section: 'A' },
+        { id: 'yt4', measure: 2, beat: 4, duration: 1, key: 'F4', hand: 'rh', finger: 4, lyric: 'ka', section: 'A' },
+        { id: 'yt5', measure: 2, beat: 5, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'yı', section: 'A' },
+        { id: 'yt6', measure: 2, beat: 6, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'yor', section: 'A' },
+        { id: 'yt7', measure: 3, beat: 8, duration: 1, key: 'A3', hand: 'lh', finger: 3, lyric: 'gö', section: 'B' },
+        { id: 'yt8', measure: 3, beat: 9, duration: 1, key: 'B3', hand: 'lh', finger: 2, lyric: 'ğü', section: 'B' },
+        { id: 'yt9', measure: 3, beat: 10, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'bo', section: 'B' },
+        { id: 'yt10', measure: 3, beat: 11, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'yar', section: 'B' },
+        { id: 'yt11', measure: 4, beat: 12, duration: 2, key: 'E4', hand: 'rh', finger: 3, lyric: 'ı', section: 'B' },
+        { id: 'yt12', measure: 4, beat: 14, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'şık', section: 'B' },
+        { id: 'yt13', measure: 4, beat: 15, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'la', section: 'B' },
+        { id: 'yt14', measure: 5, beat: 16, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'Bir', section: 'A' },
+        { id: 'yt15', measure: 5, beat: 17, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'yıl', section: 'A' },
+        { id: 'yt16', measure: 5, beat: 18, duration: 2, key: 'G4', hand: 'rh', finger: 5, lyric: 'dız', section: 'A' },
+        { id: 'yt17', measure: 6, beat: 20, duration: 1, key: 'F4', hand: 'rh', finger: 4, lyric: 'u', section: 'A' },
+        { id: 'yt18', measure: 6, beat: 21, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'çar', section: 'A' },
+        { id: 'yt19', measure: 6, beat: 22, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'gi', section: 'A' },
+        { id: 'yt20', measure: 6, beat: 23, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'der', section: 'A' },
+        { id: 'yt21', measure: 7, beat: 24, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'to', section: 'C' },
+        { id: 'yt22', measure: 7, beat: 25, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'zu', section: 'C' },
+        { id: 'yt23', measure: 7, beat: 26, duration: 1, key: 'B3', hand: 'lh', finger: 2, lyric: 'ka', section: 'C' },
+        { id: 'yt24', measure: 7, beat: 27, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'lır', section: 'C' },
+        { id: 'yt25', measure: 8, beat: 28, duration: 4, key: 'C4', hand: 'rh', finger: 1, lyric: 'bak!', section: 'C' }
+      ],
+      chords: buildChords(
+        ['C', 'G7', 'Am', 'C', 'C', 'Dm7', 'G7', 'C'],
+        4
+      )
+    },
+    {
+      id: 'korsan-dansi',
+      order: 9,
+      emoji: '⛵',
+      title: 'Korsan Dansı',
+      subtitle: 'İki El • LA – FA',
+      difficultyLabel: 'İleri',
+      timeSig: [2, 4],
+      bpmDefault: 98,
+      bpmSlow: 78,
+      totalBeats: 32,
+      countInBeats: 4,
+      activeKeys: ['A3', 'B3', 'C4', 'D4', 'E4', 'F4'],
+      notes: [
+        { id: 'kd1', measure: 1, beat: 0, duration: 1, key: 'A3', hand: 'lh', finger: 3, lyric: 'Hey', section: 'A' },
+        { id: 'kd2', measure: 1, beat: 1, duration: 1, key: 'A3', hand: 'lh', finger: 3, lyric: 'hey', section: 'A' },
+        { id: 'kd3', measure: 2, beat: 2, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'yel', section: 'A' },
+        { id: 'kd4', measure: 2, beat: 3, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'ken', section: 'A' },
+        { id: 'kd5', measure: 3, beat: 4, duration: 2, key: 'D4', hand: 'rh', finger: 2, lyric: 'aç!', section: 'A' },
+        { id: 'kd6', measure: 4, beat: 6, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'Hay', section: 'A' },
+        { id: 'kd7', measure: 4, beat: 7, duration: 1, key: 'B3', hand: 'lh', finger: 2, lyric: 'di', section: 'A' },
+        { id: 'kd8', measure: 5, beat: 8, duration: 1, key: 'A3', hand: 'lh', finger: 3, lyric: 'dal', section: 'B' },
+        { id: 'kd9', measure: 5, beat: 9, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'ga', section: 'B' },
+        { id: 'kd10', measure: 6, beat: 10, duration: 1, key: 'F4', hand: 'rh', finger: 4, lyric: 'la', section: 'B' },
+        { id: 'kd11', measure: 6, beat: 11, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'rı', section: 'B' },
+        { id: 'kd12', measure: 7, beat: 12, duration: 2, key: 'E4', hand: 'rh', finger: 3, lyric: 'aş!', section: 'B' },
+        { id: 'kd13', measure: 8, beat: 14, duration: 2, key: 'B3', hand: 'lh', finger: 2, lyric: 'Hey!', section: 'B' },
+        { id: 'kd14', measure: 9, beat: 16, duration: 1, key: 'A3', hand: 'lh', finger: 3, lyric: 'Hey', section: 'A' },
+        { id: 'kd15', measure: 9, beat: 17, duration: 1, key: 'A3', hand: 'lh', finger: 3, lyric: 'hey', section: 'A' },
+        { id: 'kd16', measure: 10, beat: 18, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'sa', section: 'A' },
+        { id: 'kd17', measure: 10, beat: 19, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'ğa', section: 'A' },
+        { id: 'kd18', measure: 11, beat: 20, duration: 1, key: 'F4', hand: 'rh', finger: 4, lyric: 'sıç', section: 'A' },
+        { id: 'kd19', measure: 11, beat: 21, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'ra', section: 'A' },
+        { id: 'kd20', measure: 12, beat: 22, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'so', section: 'A' },
+        { id: 'kd21', measure: 12, beat: 23, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'la', section: 'A' },
+        { id: 'kd22', measure: 13, beat: 24, duration: 1, key: 'B3', hand: 'lh', finger: 2, lyric: 'dön', section: 'C' },
+        { id: 'kd23', measure: 13, beat: 25, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 've', section: 'C' },
+        { id: 'kd24', measure: 14, beat: 26, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'dans', section: 'C' },
+        { id: 'kd25', measure: 14, beat: 27, duration: 1, key: 'B3', hand: 'lh', finger: 2, lyric: 'et', section: 'C' },
+        { id: 'kd26', measure: 15, beat: 28, duration: 2, key: 'A3', hand: 'lh', finger: 3, lyric: 'hop', section: 'C' },
+        { id: 'kd27', measure: 16, beat: 30, duration: 2, key: 'A3', hand: 'lh', finger: 3, lyric: 'hop!', section: 'C' }
+      ],
+      chords: buildChords(
+        // 4. ölçüde Sİ'yi melodi getirir. Açık beşli DO → Sİ çözülmesine yer bırakır.
+        ['Am', 'Am', 'Dm', 'G5', 'Am', 'F', 'Em', 'Em', 'Am', 'Am', 'Dm', 'Dm7', 'G5', 'Em', 'Am', 'Am'],
+        2
+      )
+    },
+    {
+      id: 'uzay-treni',
+      order: 10,
+      emoji: '🚀',
+      title: 'Uzay Treni',
+      subtitle: 'İki El • SOL – SOL',
+      difficultyLabel: 'İleri',
+      timeSig: [4, 4],
+      bpmDefault: 102,
+      bpmSlow: 80,
+      totalBeats: 32,
+      countInBeats: 4,
+      activeKeys: ['G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4'],
+      notes: [
+        { id: 'ut1', measure: 1, beat: 0, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'U', section: 'A' },
+        { id: 'ut2', measure: 1, beat: 1, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'zay', section: 'A' },
+        { id: 'ut3', measure: 1, beat: 2, duration: 1, key: 'G4', hand: 'rh', finger: 5, lyric: 'tre', section: 'A' },
+        { id: 'ut4', measure: 1, beat: 3, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'ni', section: 'A' },
+        { id: 'ut5', measure: 2, beat: 4, duration: 1, key: 'A3', hand: 'lh', finger: 3, lyric: 'kal', section: 'A' },
+        { id: 'ut6', measure: 2, beat: 5, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'kı', section: 'A' },
+        { id: 'ut7', measure: 2, beat: 6, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'yo', section: 'A' },
+        { id: 'ut8', measure: 2, beat: 7, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'ruz', section: 'A' },
+        { id: 'ut9', measure: 3, beat: 8, duration: 1, key: 'B3', hand: 'lh', finger: 2, lyric: 'üç', section: 'B' },
+        { id: 'ut10', measure: 3, beat: 9, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'i', section: 'B' },
+        { id: 'ut11', measure: 3, beat: 10, duration: 1, key: 'G4', hand: 'rh', finger: 5, lyric: 'ki', section: 'B' },
+        { id: 'ut12', measure: 3, beat: 11, duration: 1, key: 'F4', hand: 'rh', finger: 4, lyric: 'bir', section: 'B' },
+        { id: 'ut13', measure: 4, beat: 12, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'u', section: 'B' },
+        { id: 'ut14', measure: 4, beat: 13, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'ça', section: 'B' },
+        { id: 'ut15', measure: 4, beat: 14, duration: 2, key: 'C4', hand: 'rh', finger: 1, lyric: 'lım!', section: 'B' },
+        { id: 'ut16', measure: 5, beat: 16, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'U', section: 'A' },
+        { id: 'ut17', measure: 5, beat: 17, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'zay', section: 'A' },
+        { id: 'ut18', measure: 5, beat: 18, duration: 1, key: 'G4', hand: 'rh', finger: 5, lyric: 'tre', section: 'A' },
+        { id: 'ut19', measure: 5, beat: 19, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'ni', section: 'A' },
+        { id: 'ut20', measure: 6, beat: 20, duration: 1, key: 'A3', hand: 'lh', finger: 3, lyric: 'yıl', section: 'A' },
+        { id: 'ut21', measure: 6, beat: 21, duration: 1, key: 'C4', hand: 'rh', finger: 1, lyric: 'dız', section: 'A' },
+        { id: 'ut22', measure: 6, beat: 22, duration: 1, key: 'F4', hand: 'rh', finger: 4, lyric: 'la', section: 'A' },
+        { id: 'ut23', measure: 6, beat: 23, duration: 1, key: 'E4', hand: 'rh', finger: 3, lyric: 'rı', section: 'A' },
+        { id: 'ut24', measure: 7, beat: 24, duration: 1, key: 'D4', hand: 'rh', finger: 2, lyric: 'ge', section: 'C' },
+        { id: 'ut25', measure: 7, beat: 25, duration: 1, key: 'B3', hand: 'lh', finger: 2, lyric: 'çip', section: 'C' },
+        { id: 'ut26', measure: 7, beat: 26, duration: 1, key: 'G3', hand: 'lh', finger: 4, lyric: 'dön', section: 'C' },
+        { id: 'ut27', measure: 7, beat: 27, duration: 1, key: 'B3', hand: 'lh', finger: 2, lyric: 'dü', section: 'C' },
+        { id: 'ut28', measure: 8, beat: 28, duration: 4, key: 'C4', hand: 'rh', finger: 1, lyric: 'bak!', section: 'C' }
+      ],
+      chords: buildChords(
+        ['C', 'Am', 'G7', 'C', 'C', 'F', 'G7', 'C'],
         4
       )
     }

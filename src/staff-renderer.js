@@ -514,7 +514,7 @@
     // Küçük el etiketleri (Sağ / Sol) — anahtarla çakışmasın diye sağa ve dışa hizalı
     var rLabel = el('text', {
       x: STAFF_LEFT + 12, y: TREBLE_TOP - 20,
-      'font-family': 'system-ui, -apple-system, sans-serif',
+      'font-family': 'Nunito, system-ui, -apple-system, sans-serif',
       'font-size': '16',
       'font-weight': '800',
       fill: COLORS.rightDark,
@@ -524,7 +524,7 @@
 
     var lLabel = el('text', {
       x: STAFF_LEFT + 12, y: BASS_BOT + 28,
-      'font-family': 'system-ui, -apple-system, sans-serif',
+      'font-family': 'Nunito, system-ui, -apple-system, sans-serif',
       'font-size': '16',
       'font-weight': '800',
       fill: COLORS.leftDark,
@@ -551,7 +551,7 @@
     state.badgeText = el('text', {
       x: '57.5', y: '16.5',
       'text-anchor': 'middle',
-      'font-family': 'system-ui, -apple-system, sans-serif',
+      'font-family': 'Nunito, system-ui, -apple-system, sans-serif',
       'font-size': '13',
       'font-weight': '700',
       fill: '#7A5424'
@@ -754,7 +754,7 @@
       var fTxt = el('text', {
         x: '0', y: badgeY + 5.2,
         'text-anchor': 'middle',
-        'font-family': 'system-ui, -apple-system, sans-serif',
+        'font-family': 'Nunito, system-ui, -apple-system, sans-serif',
         'font-size': '15',
         'font-weight': '900',
         fill: badgeTextColor
@@ -765,7 +765,7 @@
     var nameTxt = el('text', {
       x: '0', y: labelY,
       'text-anchor': 'middle',
-      'font-family': 'system-ui, -apple-system, sans-serif',
+      'font-family': 'Nunito, system-ui, -apple-system, sans-serif',
       'font-size': note.label.length >= 3 ? '16' : '18',
       'font-weight': '900',
       fill: textColor,
@@ -802,7 +802,7 @@
       // Hafif ölçü numarası
       var mNum = el('text', {
         x: xStart + 1, y: TREBLE_TOP - 20,
-        'font-family': 'system-ui, -apple-system, sans-serif',
+        'font-family': 'Nunito, system-ui, -apple-system, sans-serif',
         'font-size': '10.5',
         'font-weight': '700',
         fill: COLORS.mutedText
@@ -815,7 +815,7 @@
         var bTxt = el('text', {
           x: bx, y: BASS_BOT + 22,
           'text-anchor': 'middle',
-          'font-family': 'system-ui, -apple-system, sans-serif',
+          'font-family': 'Nunito, system-ui, -apple-system, sans-serif',
           'font-size': '10.5',
           'font-weight': '600',
           fill: b === 0 ? '#A17C4C' : '#BCA489'
@@ -874,7 +874,7 @@
         x: (CONTENT_LEFT + CONTENT_RIGHT) / 2,
         y: (TREBLE_BOT + BASS_TOP) / 2 + 5,
         'text-anchor': 'middle',
-        'font-family': 'system-ui, -apple-system, sans-serif',
+        'font-family': 'Nunito, system-ui, -apple-system, sans-serif',
         'font-size': '16',
         'font-weight': '700',
         fill: '#B09270'

@@ -1,7 +1,7 @@
 {
   "name": "Feza'nın Piyano Sahnesi",
   "short_name": "Piyano Sahnesi",
-  "description": "Beş şarkıyla notaları keşfet, mini prova yap ve kendi melodini çal!",
+  "description": "On şarkıyla notaları keşfet, mini prova yap ve kendi melodini çal!",
   "lang": "tr",
   "start_url": "./index.html",
   "scope": "./",

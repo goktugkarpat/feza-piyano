@@ -133,6 +133,8 @@
   var litNote = -1;
   var scorePitch = ['C3','D3','E3','F3','G3','A3','B3','C4','D4','E4','F4','G4','A4','B4'];
   var songSkies = {
+    'minik-adimlar':'#2b798d', 'damla-damla':'#416e9b',
+    'yildiz-tozu':'#643c94', 'korsan-dansi':'#276394','uzay-treni':'#383684',
     'tren':'#344e8c', 'gel-keyfim-gel':'#684e92',
     'yasli-cucelerin-marsi':'#543978', 'ari-viz-viz':'#276689','ceviz-adam':'#685577'
   };
@@ -269,7 +271,21 @@
     return null;
   }
 
+  var marqueeKeys = [];
+  function popMarquee(key) {
+    var letter = marqueeKeys[key % 7];
+    if (!letter || !letter.animate || (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    if (letter.popMotion) letter.popMotion.cancel();
+    letter.popMotion = letter.animate([
+      {transform:'translateY(0)'},
+      {transform:'translateY(-5px)',offset:.32},
+      {transform:'translateY(1px)',offset:.71},
+      {transform:'translateY(0)'}
+    ], {duration:370,easing:'ease-out'});
+  }
+
   function playToy(toy) {
+    popMarquee(toy.key);
     var key = toy.key;
     var hand = key < 7 ? 'left' : key === 7 ? 'center' : 'right';
     melodyTimer = 1.35;
@@ -726,6 +742,7 @@
     var swing = Math.cos(t * 2.7) * Math.exp(-t * .8);
     var x = w * .234 + (bee ? 43 * Math.sin(t*1.7) : 14 * swing);
     var y = rail - 47 + (bee ? 14 * Math.sin(t*3.4) : 7 * Math.sin(t*2));
+    if (drawGuest(art,w,rail,t)) return;
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(bee ? Math.cos(t*1.7)*.17 : .18 * swing + .075 * Math.sin(t*2));
@@ -748,6 +765,70 @@
     ctx.scale(1,pop);
     ctx.drawImage(art,-26,-22,52,45);
     ctx.restore();
+  }
+
+  function drawGuest(art,w,rail,t) {
+    var chick = songKey==='minik-adimlar', rain = songKey==='damla-damla';
+    var star = songKey==='yildiz-tozu', rocket = songKey==='uzay-treni';
+    var ship = songKey==='korsan-dansi';
+    if (!(chick || rain || star || rocket || ship)) return false;
+    ctx.save();
+    var x=w*.209, y=rail-52;
+    var turn = Math.sin(t*2)*.11;
+    var jump = lastTouch ? Math.sin(Math.min(1,(time-lastTouch.start)/.42)*Math.PI) : 0;
+    y-=jump*9;
+    turn+=jump*.1;
+    if (chick) {
+      ctx.strokeStyle='#392839';ctx.lineWidth=4;
+      ctx.beginPath();
+      ctx.moveTo(x-68,y+26);ctx.quadraticCurveTo(x,y+38,x+68,y+26);
+      ctx.lineTo(x+51,y+44);ctx.quadraticCurveTo(x,y+54,x-51,y+44);ctx.closePath();
+      ctx.fillStyle='#c37f48';ctx.fill();ctx.stroke();
+      for (var i=0;i<10;i++) {
+        ctx.fillStyle=i%2?'#82cb69':'#4bb488';
+        ctx.beginPath();
+        ctx.ellipse(x-59+i*13,y+27+5*Math.sin(i/3),11,6,.46*Math.sin(i),0,Math.PI*2);
+        ctx.fill();ctx.strokeStyle='#234052';ctx.lineWidth=2;ctx.stroke();
+      }
+      x+=Math.sin(t*2.4)*19;
+      y-=Math.abs(Math.sin(t*3.5))*16;
+    } else if (rain) {
+      x+=15*Math.sin(t*1.4);
+      for(var k=0;k<13;k++) {
+        var f=(k*.33 + t*.7)%1;
+        ctx.globalAlpha=Math.sin(f*Math.PI);
+        ctx.fillStyle='#8be4ff';ctx.beginPath();
+        ctx.ellipse(x+((k*23)%75)-34-10*f,y+12+42*f,2,5,.36,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    } else if (ship) {
+      y += Math.sin(t*2.4)*4;
+      x += Math.cos(t*.91)*13;
+      for (var j=0; j<3;j++) {
+        ctx.beginPath();
+        ctx.moveTo(x-75+j*10,y+17+j*10);
+        for (var z=0;z<5;z++) {
+          var ww=30-j*4;
+          ctx.quadraticCurveTo(x-75+j*10+ww*(z+.5),y+18+j*10+12*Math.sin(t*3+z),x-75+j*10+ww*(z+1),y+17+j*10);
+        }
+        ctx.strokeStyle=['#c6ffff','#69d6ff','#288fca'][j];ctx.lineWidth=5;ctx.stroke();
+      }
+    } else {
+      x+=w*.045*Math.sin(t*.91);
+      y+=Math.cos(t*1.85)*17;
+      for(var a=0; a<9; a++) {
+        var pt = (a/9+t*.66)%1;
+        ctx.globalAlpha=1-pt;
+        ctx.fillStyle=rocket ? '#ff9959':'#ffd651';
+        drawFourPointStar(ctx,x-15-60*pt,y+10+27*pt+7*Math.sin(a*4.3+t),6,2.4,t);
+      }
+      ctx.globalAlpha=1;
+    }
+    ctx.translate(x,y);ctx.rotate(turn);
+    ctx.drawImage(art,-34,-29,68,58);
+    ctx.restore();
+    return true;
   }
 
   function drawToyTown(layout) {
@@ -2461,7 +2542,62 @@
     return running;
   }
 
+  // Ahşap tiyatro tabelası. Renkli nota çiftleri ve ampuller aynı SVG içinde;
+  // yazıyı tuvale çevirmediğimizden yerel yazı tipi hazır olduğunda keskinleşir.
+  function installMarquee() {
+    var logo = document.querySelector('.menu-logo-svg');
+    if (!logo) return;
+    var border = 'M122 105 Q104 74 142 61 Q148 29 196 33 Q235 -3 300 12 Q390 -10 480 12 Q545 -3 584 33 Q632 29 638 61 Q676 74 658 105 L630 166 Q390 204 150 166 Z';
+    var ribbon = 'M78 103 Q390 86 702 103 L689 188 Q390 171 91 188 Z';
+    var bulbs = '';
+    for (var side=0;side<2;side++) {
+      var pts = [[137,83],[157,66],[178,50]];
+      for (var i=0;i<pts.length;i++) {
+        var x=side ? 780 - pts[i][0] : pts[i][0], y=pts[i][1];
+        bulbs+='<circle cx="'+x+'" cy="'+y+'" r="7.2" fill="#dd8a43"/>'+
+          '<circle cx="'+x+'" cy="'+(y-1)+'" r="5.1" fill="'+(i%2?'#fffad5':'#ffcc69')+'"/>';
+      }
+    }
+    var top = '';
+    var xs=[210,263,319,380,425,471,524,574];
+    var ys=[86,82,79,81,79,82,81,85];
+    var colors=['#ffac93','#ffe271','#7ce6d7','#ffb977','#fff3a7','#ffacc1','#fcdf7c','#8eeaff'];
+    var letters = 'FEZA’NIN';
+    for (var n=0;n<letters.length;n++) {
+      var rot = [-6,-3,2,-3,4,2,-3,5][n];
+      var text = '<text transform="translate('+xs[n]+' '+ys[n]+') rotate('+rot+')" text-anchor="middle" font-size="'+(n===4?75:89)+'"';
+      top += '<g class="marquee-key">'+text + ' y="6" stroke="#171634" stroke-width="16" fill="#171634">'+letters[n]+'</text>';
+      top += text + ' stroke="#fff8dc" stroke-width="6" fill="'+colors[n]+'">'+letters[n]+'</text></g>';
+    }
+    function note(x, flip, color, cls) {
+      return '<g transform="translate('+x+' 82) scale('+flip+' 1)"><g class="logo-deco '+cls+'" stroke="#211c3b" stroke-width="6" stroke-linejoin="round">'+
+        '<path d="M-9 23 V-59 Q38 -58 39 -22 Q21 -34 2 -32 V24Z" fill="'+color+'"/>'+
+        '<ellipse cx="-26" cy="22" rx="30" ry="25" transform="rotate(-14 -26 22)" fill="'+color+'"/>'+
+        '<path d="M-45 19 Q-42 10 -32 9 M1 -51 L16 -47" stroke="#fff7d8" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+        '<path d="M-34 23 v3 M-16 19 v3 M-28 29 Q-23 34 -19 27" stroke-width="4" stroke-linecap="round" fill="none"/></g></g>';
+    }
+    var subtitle='<text x="390" text-anchor="middle" font-size="67" font-weight="900" font-family="Nunito, system-ui, sans-serif" textLength="535" lengthAdjust="spacingAndGlyphs"';
+    logo.setAttribute('viewBox','0 0 780 206');
+    logo.innerHTML =
+      '<defs><linearGradient id="theatre" x2="0" y2="1"><stop stop-color="#296f8d"/><stop offset=".62" stop-color="#27345f"/><stop offset="1" stop-color="#1e224a"/></linearGradient>'+
+      '<linearGradient id="satin" x2="0" y2="1"><stop stop-color="#ff7860"/><stop offset=".26" stop-color="#e94756"/><stop offset="1" stop-color="#aa244b"/></linearGradient></defs>'+
+      '<g stroke-linejoin="round" stroke-linecap="round" style="paint-order:stroke fill">'+
+      '<path d="'+border+'" transform="translate(0 6)" stroke="#191638" stroke-width="24" fill="#9b513f"/>'+
+      '<path d="'+border+'" stroke="#ffcd78" stroke-width="13" fill="url(#theatre)"/>'+bulbs+
+      '<g font-family="Baloo 2, Nunito, system-ui, sans-serif" font-weight="800">'+top+'</g>'+
+      '<path d="M103 127 L9 120 L37 159 L14 195 L110 181Z M677 127 L771 120 L743 159 L766 195 L670 181Z" stroke="#201c3c" stroke-width="12" fill="#a32751"/>'+
+      '<path d="'+ribbon+'" transform="translate(0 6)" stroke="#1c193a" stroke-width="19" fill="#6c2046"/>'+
+      '<path d="'+ribbon+'" fill="url(#satin)" stroke="#ffc36a" stroke-width="8"/>'+
+      subtitle+' y="171" fill="#731738" stroke="#731738" stroke-width="7">PİYANO SAHNESİ</text>'+
+      subtitle+' y="165" fill="#fff9da" stroke="#fff9da" stroke-width=".8">PİYANO SAHNESİ</text>'+
+      note(70,1,'#69e3ce','logo-deco-c')+note(710,-1,'#ffc854','logo-deco-d')+
+      '<path d="M55 146l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M725 146l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffe594"/></g>';
+    // Yedi nota, yedi harf. Kesme işareti sabit kalır.
+    marqueeKeys = Array.from(logo.querySelectorAll('.marquee-key')).filter(function(_, i){ return i!==4; });
+  }
+
   function init(canvasEl) {
+    installMarquee();
     canvas = canvasEl || document.getElementById('menu-scene-canvas');
     if (!canvas) return null;
     ctx = canvas.getContext('2d');

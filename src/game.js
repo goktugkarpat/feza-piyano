@@ -8,14 +8,10 @@
   var FPO = window.FPO = window.FPO || {};
 
   // --- Sabitler ---
-  var DEFAULT_SONG_ID = 'tren';
-  var SONG_ORDER = [
-    'tren',
-    'gel-keyfim-gel',
-    'yasli-cucelerin-marsi',
-    'ari-viz-viz',
-    'ceviz-adam'
-  ];
+  var SONG_ORDER = FPO.Songs.list.map(function (song) { return song.id; });
+  var DEFAULT_SONG_ID = SONG_ORDER[0];
+  var PAGE_SIZE = 5;
+  var pageSelections = [];
   var DEFAULT_MODE = 'play-mode';
   var SAVE_KEY = 'feza-piyano:konser:1';
   var progress = {last: DEFAULT_SONG_ID, best: {}};
@@ -394,7 +390,23 @@
     }
   }
 
+  // Each full performance gets an encore from its own stage.
+  var encores = {
+    'minik-adimlar': 'Civciv dans etti!',
+    'tren': 'Tren gara vardı!',
+    'gel-keyfim-gel': 'Sahne senin!',
+    'damla-damla': 'Şıp şıp, bravo!',
+    'yasli-cucelerin-marsi': 'Haydi, alkış!',
+    'ari-viz-viz': 'Arılar coştu!',
+    'ceviz-adam': 'Bravo, Feza!',
+    'yildiz-tozu': 'Yıldızlar senin!',
+    'korsan-dansi': 'Aferin kaptan!',
+    'uzay-treni': 'Ay’a vardık!'
+  };
+
   function showCelebration() {
+    var ticket = document.getElementById('cel-song');
+    if (ticket) ticket.textContent = state.song.title;
     if (!dom.celebrationOverlay) {
       return;
     }
@@ -431,7 +443,9 @@
     }
     document.getElementById('btn-practice').textContent = state.song.isPractice ? '♫ Tüm şarkı' : '♫ Mini prova';
     document.getElementById('cel-title').textContent = state.song.isPractice ? 'Prova bitti!' :
-      effMode === 'listen' ? 'Şimdi sıra sende!' : state.score > 0 ? 'Tebrikler Feza!' : 'Birlikte deneyelim!';
+      effMode === 'listen' ? 'Şimdi sıra sende!' :
+      state.score === total && encores[state.songId] ? encores[state.songId] :
+      state.score > 0 ? 'Tebrikler Feza!' : 'Birlikte deneyelim!';
     if (dom.celStars) {
       var starHtml = '';
       for (var i = 0; i < 3; i++) {
@@ -532,13 +546,48 @@
   }
 
   // --- Şarkı Yükleme & Menü Seçimi ---
+  function turnPage(delta) {
+    var page = Math.floor(SONG_ORDER.indexOf(state.songId) / PAGE_SIZE) + delta;
+    if (SONG_ORDER[page * PAGE_SIZE]) selectSong(pageSelections[page] || SONG_ORDER[page * PAGE_SIZE]);
+  }
+
+  function bindSongPages() {
+    var strip = document.getElementById('song-strip');
+    var start, swallowUntil = 0;
+    document.getElementById('btn-song-prev').onclick = function () { turnPage(-1); };
+    document.getElementById('btn-song-next').onclick = function () { turnPage(1); };
+    strip.addEventListener('pointerdown', function (e) {
+      if (e.isPrimary && e.button === 0) start = e;
+    });
+    window.addEventListener('pointercancel', function () { start = null; });
+    window.addEventListener('pointerup', function (e) {
+      if (!start || start.pointerId !== e.pointerId) return;
+      var dx = e.clientX - start.clientX, dy = e.clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) {
+        swallowUntil = performance.now() + 350;
+        turnPage(dx < 0 ? 1 : -1);
+      }
+    });
+    strip.addEventListener('click', function (e) {
+      if (performance.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    strip.addEventListener('pointerdown', function () { swallowUntil = 0; });
+  }
+
   function updateSongSelectionUI(songId) {
+    var page = Math.floor(SONG_ORDER.indexOf(songId) / PAGE_SIZE);
+    pageSelections[page] = songId;
+    document.getElementById('song-page').textContent = (page + 1) + ' / ' + Math.ceil(SONG_ORDER.length / PAGE_SIZE);
+    document.getElementById('btn-song-prev').disabled = page === 0;
+    document.getElementById('btn-song-next').disabled = (page + 1) * PAGE_SIZE >= SONG_ORDER.length;
     if (!dom.songButtons || !dom.songButtons.length) {
       return;
     }
     for (var i = 0; i < dom.songButtons.length; i++) {
       var btn = dom.songButtons[i];
       var id = btn.getAttribute('data-song-id');
+      btn.hidden = Math.floor(i / PAGE_SIZE) !== page;
       var isCurrent = id === songId;
       var best = progress.best[id];
       if (best) {
@@ -1287,6 +1336,8 @@
     if (dom.btnStart) {
       dom.btnStart.addEventListener('click', startGame);
     }
+    var ticketHome = document.getElementById('btn-cel-home');
+    if (ticketHome) ticketHome.addEventListener('click', openMenu);
     if (dom.btnMenu) {
       dom.btnMenu.addEventListener('click', openMenu);
     }
@@ -1372,6 +1423,8 @@
     hideCelebration();
     bindEvents();
 
+    bindSongPages();
+    if (document.fonts) document.fonts.ready.then(handleResize);
     restoreProgress();
     loadSong(progress.last);
     handleResize();

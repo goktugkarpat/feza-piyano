@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#141B3D">
-  <meta name="description" content="Beş şarkıyla ritmi keşfet, mini prova yap ve kendi melodini çalıp dinle. Feza'nın Piyano Sahnesi tablette ve bilgisayarda oynanır.">
+  <meta name="description" content="On şarkıyla ritmi keşfet, mini prova yap ve kendi melodini çalıp dinle. Feza'nın Piyano Sahnesi tablette ve bilgisayarda oynanır.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=ritim3">
+  <link rel="stylesheet" href="src/fonts.css?v=konser10">
+  <link rel="stylesheet" href="style.css?v=konser10">
 </head>
 <body>
   <div id="app">
@@ -52,8 +53,8 @@
         </button>
         <div class="song-pill">
           <span class="song-icon" aria-hidden="true">♪</span>
-          <span id="song-title">Tren</span>
-          <span id="song-badge" class="meter-badge">2/4</span>
+          <span id="song-title">Minik Adımlar</span>
+          <span id="song-badge" class="meter-badge">4/4</span>
         </div>
       </div>
 
@@ -174,6 +175,7 @@
     <!-- Orta Alan: Guitar Hero Nota Şelalesi -->
     <section class="highway-wrap">
       <div class="pause-options" hidden role="group" aria-label="Mola">
+        <div class="pause-ribbon" aria-hidden="true"><span>♫</span> Mola <span>♫</span></div>
         <button type="button" id="btn-resume">▶ Devam et</button>
         <button type="button" id="btn-excerpt">♫ Burayı çalış</button>
         <button type="button" id="btn-from-top">↻ Baştan çal</button>
@@ -257,9 +259,10 @@
 
       <!-- 2 & 3. ALT ORTA: 5 Resimli Şarkı Madalyonu + Büyük Parlak Yeşil ▶ Oyna Butonu -->
       <div class="menu-bottom-dock">
-        <div class="song-path" aria-label="Şarkı yolu">
-          <!-- 1: Tren -->
-          <button type="button" class="song-step current" data-song-id="tren" aria-current="true" aria-label="1. Tren">
+        <div id="song-path" class="song-path" role="group" aria-label="Şarkılar">
+          <button type="button" class="song-arrow" id="btn-song-prev" aria-label="Önceki beş şarkı" disabled><svg viewBox="0 0 36 36" aria-hidden="true"><path d="m22 7-11 11 11 11"/></svg></button>
+          <div id="song-strip">
+          <button type="button" class="song-step current" data-song-id="minik-adimlar" aria-current="true" aria-label="1. Minik Adımlar">
             <span class="step-pointer" aria-hidden="true">
               <svg viewBox="0 0 36 28" width="32" height="24">
                 <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
@@ -269,6 +272,29 @@
               </svg>
             </span>
             <span class="step-num">1</span>
+            <span class="step-art step-art-minik-adimlar" aria-hidden="true">
+              <svg viewBox="0 0 88 76" fill="none" stroke="#24324E" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M34 58v10l-6 3m24-13v9l6 2" stroke="#bc5c23" stroke-width="4"/>
+                <path d="M16 36Q14 14 36 13L31 4Q46 2 48 13q19 2 20 22 7-6 12-5-1 14-11 20Q64 64 43 64T17 49Q8 49 6 36q6-3 10 0Z" fill="#ffdc53"/>
+                <path d="M24 52q15-18 34 0-7 9-17 9t-17-9" fill="#fff1ae" stroke="none"/>
+                <g fill="#202541" stroke="none"><circle cx="31" cy="30" r="4"/><circle cx="53" cy="30" r="4"/></g>
+                <path d="M34 39q8-9 16 0l-8 7Z" fill="#ff8342"/>
+                <path d="M22 39h3m34 0h3" stroke="#ff9065" stroke-width="6"/>
+                <path d="M23 22q3-4 8-5" stroke="#fffbd3"/>
+              </svg>
+            </span>
+            <span class="step-label">Minik Adımlar</span>
+          </button>
+          <button type="button" class="song-step" data-song-id="tren" aria-current="false" aria-label="2. Tren">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">2</span>
             <span class="step-art step-art-tren" aria-hidden="true">
               <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
                 <!-- Buhar -->
@@ -302,9 +328,7 @@
             </span>
             <span class="step-label">Tren</span>
           </button>
-
-          <!-- 2: Gel Keyfim Gel -->
-          <button type="button" class="song-step" data-song-id="gel-keyfim-gel" aria-current="false" aria-label="2. Gel Keyfim">
+          <button type="button" class="song-step" data-song-id="gel-keyfim-gel" aria-current="false" aria-label="3. Gel Keyfim">
             <span class="step-pointer" aria-hidden="true">
               <svg viewBox="0 0 36 28" width="32" height="24">
                 <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
@@ -313,7 +337,7 @@
                 <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
               </svg>
             </span>
-            <span class="step-num">2</span>
+            <span class="step-num">3</span>
             <span class="step-art step-art-keyfim" aria-hidden="true">
               <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
                 <!-- Mor Sİ Bayrağı -->
@@ -344,9 +368,7 @@
             </span>
             <span class="step-label">Gel Keyfim</span>
           </button>
-
-          <!-- 3: Yaşlı Cücelerin Marşı -->
-          <button type="button" class="song-step" data-song-id="yasli-cucelerin-marsi" aria-current="false" aria-label="3. Cüce Marşı">
+          <button type="button" class="song-step" data-song-id="damla-damla" aria-current="false" aria-label="4. Damla Damla">
             <span class="step-pointer" aria-hidden="true">
               <svg viewBox="0 0 36 28" width="32" height="24">
                 <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
@@ -355,7 +377,28 @@
                 <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
               </svg>
             </span>
-            <span class="step-num">3</span>
+            <span class="step-num">4</span>
+            <span class="step-art step-art-damla-damla" aria-hidden="true">
+              <svg viewBox="0 0 88 76" fill="none" stroke="#24324E" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M23 47q-16 1-16-13 0-12 13-12 0-16 18-17 13 0 18 12 14-3 15 11 11 1 10 11-2 9-15 8Z" fill="#f8fbff"/>
+                <path d="M12 38q26 5 65-1 0 9-14 8H22q-7 0-10-7" fill="#bde5ff" stroke="none"/>
+                <path d="M27 30q4-8 9 0m14 0q4-8 9 0m-20 3q4 6 8 0" fill="none"/>
+                <path d="M26 51q-17 14-5 14 8 0 5-14M46 55q-17 15-5 15 8 0 5-15M66 51q-17 14-5 14 8 0 5-14" fill="#59d7ff"/>
+                <path d="M69 5v12m-6-6h12" stroke="#fff9bd" stroke-width="5"/>
+              </svg>
+            </span>
+            <span class="step-label">Damla Damla</span>
+          </button>
+          <button type="button" class="song-step" data-song-id="yasli-cucelerin-marsi" aria-current="false" aria-label="5. Cüce Marşı">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">5</span>
             <span class="step-art step-art-marsi" aria-hidden="true">
               <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
                 <!-- Mor nota (sol) -->
@@ -381,9 +424,7 @@
             </span>
             <span class="step-label">Cüce Marşı</span>
           </button>
-
-          <!-- 4: Arı Vız Vız -->
-          <button type="button" class="song-step" data-song-id="ari-viz-viz" aria-current="false" aria-label="4. Arı Vız Vız">
+          <button hidden type="button" class="song-step" data-song-id="ari-viz-viz" aria-current="false" aria-label="6. Arı Vız Vız">
             <span class="step-pointer" aria-hidden="true">
               <svg viewBox="0 0 36 28" width="32" height="24">
                 <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
@@ -392,7 +433,7 @@
                 <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
               </svg>
             </span>
-            <span class="step-num">4</span>
+            <span class="step-num">6</span>
             <span class="step-art step-art-ari" aria-hidden="true">
               <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
                 <!-- Papatya (sağ alt) -->
@@ -429,9 +470,7 @@
             </span>
             <span class="step-label">Arı Vız Vız</span>
           </button>
-
-          <!-- 5: Ceviz Adam -->
-          <button type="button" class="song-step" data-song-id="ceviz-adam" aria-current="false" aria-label="5. Ceviz Adam">
+          <button hidden type="button" class="song-step" data-song-id="ceviz-adam" aria-current="false" aria-label="7. Ceviz Adam">
             <span class="step-pointer" aria-hidden="true">
               <svg viewBox="0 0 36 28" width="32" height="24">
                 <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
@@ -440,7 +479,7 @@
                 <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
               </svg>
             </span>
-            <span class="step-num">5</span>
+            <span class="step-num">7</span>
             <span class="step-art step-art-ceviz" aria-hidden="true">
               <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
                 <!-- Papyon -->
@@ -471,15 +510,91 @@
             </span>
             <span class="step-label">Ceviz Adam</span>
           </button>
+          <button hidden type="button" class="song-step" data-song-id="yildiz-tozu" aria-current="false" aria-label="8. Yıldız Tozu">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">8</span>
+            <span class="step-art step-art-yildiz-tozu" aria-hidden="true">
+              <svg viewBox="0 0 88 76" fill="none" stroke="#24324E" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M48 18Q18 26 5 63q23-18 56-11" fill="#ff9291"/>
+                <path d="M41 31Q20 41 12 54m37-15-19 8" fill="none" stroke="#ffe395" stroke-width="5"/>
+                <path d="M57 6 66 21l16 3-12 13 2 17-17-8-16 7 3-18-11-13 17-2Z" fill="#ffdc4e"/>
+                <path d="m52 21 4-7m-9 14 1 3m13-3 1 3" fill="none"/>
+                <path d="M51 35q4 5 8 0" fill="none"/>
+                <path d="M16 10v13m-6-6h12m42 44v10m-5-5h10" stroke="#fff4bb" stroke-width="4"/>
+                <circle cx="35" cy="63" r="3" fill="white" stroke="none"/>
+              </svg>
+            </span>
+            <span class="step-label">Yıldız Tozu</span>
+          </button>
+          <button hidden type="button" class="song-step" data-song-id="korsan-dansi" aria-current="false" aria-label="9. Korsan Dansı">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">9</span>
+            <span class="step-art step-art-korsan-dansi" aria-hidden="true">
+              <svg viewBox="0 0 88 76" fill="none" stroke="#24324E" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M42 50V4m-22 41V19" fill="none"/>
+                <path d="M42 5q11-5 25 2l-8 7-17-1Z" fill="#e76648"/>
+                <path d="M45 16Q69 23 74 39H45ZM39 17 11 40h28Z" fill="#fff5d7"/>
+                <path d="M54 22 65 39m-41-1 13-14" stroke="#fc755f" stroke-width="5"/>
+                <path d="M10 45h50l17-6q0 16-16 24H23Z" fill="#be7138"/>
+                <path d="M16 50h43l13-4" stroke="#ffdf68" fill="none"/>
+                <path d="M8 61q8 10 18 0 10 11 19 0 9 10 19 0 8 9 17 1l-2 8H10Z" fill="#48c8e6"/>
+                <path d="M27 56h2m10 0h2m10 0h2" stroke-width="4"/>
+              </svg>
+            </span>
+            <span class="step-label">Korsan Dansı</span>
+          </button>
+          <button hidden type="button" class="song-step" data-song-id="uzay-treni" aria-current="false" aria-label="10. Uzay Treni">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">10</span>
+            <span class="step-art step-art-uzay-treni" aria-hidden="true">
+              <svg viewBox="0 0 88 76" fill="none" stroke="#24324E" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M34 44Q10 48 9 70q25-3 30-20Z" fill="#ff8253"/>
+                <path d="M31 50 18 62" stroke="#fff675" stroke-width="5"/>
+                <path d="M29 30Q12 26 8 45l20-3m23 6q6 17-17 22l4-19" fill="#ff6386"/>
+                <path d="M24 37Q46 4 78 4 75 38 41 55Z" fill="#fff3dd"/>
+                <path d="M56 9q13-5 22-5-1 11-6 22Z" fill="#e8596f"/>
+                <circle cx="51" cy="29" r="9" fill="#4acbff"/>
+                <path d="M47 27q1-4 5-3" stroke="white" fill="none"/>
+                <path d="M18 7v12m-6-6h12m46 39v10m-5-5h10" stroke="#fff0a0" stroke-width="4"/>
+              </svg>
+            </span>
+            <span class="step-label">Uzay Treni</span>
+          </button>
+          </div>
+          <button type="button" class="song-arrow" id="btn-song-next" aria-label="Sonraki beş şarkı"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="m14 7 11 11-11 11"/></svg></button>
         </div>
-
+        <div class="play-ticket">
+        <span id="song-page" aria-live="polite" aria-label="Şarkı sayfası">1 / 2</span>
         <!-- 3. İmza Büyük Parlak Yeşil ▶ Oyna Butonu -->
         <button type="button" id="btn-start" class="big-play-btn" aria-label="Oyuna başla">
           <svg class="play-triangle-svg" viewBox="0 0 60 60" aria-hidden="true">
             <path d="M18 11 C18 7.5 22 5.5 25 7.4 L51 25.4 C53.8 27.3 53.8 31.7 51 33.6 L25 51.6 C22 53.5 18 51.5 18 48 Z"
                   fill="#FFFFFF" stroke="#24324E" stroke-width="4" stroke-linejoin="round"/>
           </svg>
+          <span class="start-word">Başla</span>
         </button>
+        </div>
       </div>
     </div>
   </div>
@@ -487,7 +602,43 @@
   <!-- Kutlama Overlay -->
   <div id="celebration-overlay" class="overlay celebration-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cel-title">
     <div class="overlay-card celebration-card">
-      <div class="cel-confetti" aria-hidden="true">✦ ♫ ✧ ♪ ✦</div>
+      <button type="button" id="btn-cel-home" class="ticket-home" title="Şarkılar" aria-label="Şarkılar">
+          <svg class="topbar-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 11.2 L12 4 L20.5 11.2" fill="none" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6 10.2 V19.5 A1.5 1.5 0 0 0 7.5 21 H16.5 A1.5 1.5 0 0 0 18 19.5 V10.2" fill="#FFF3D6" stroke="#854D0E" stroke-width="1.6"/>
+            <rect x="10.2" y="14" width="3.6" height="7" rx="1" fill="#D9822B"/>
+          </svg>
+        <span>Şarkılar</span></button>
+      <div class="cel-ribbon"><span id="cel-song">Feza’nın Konseri</span></div>
+      <svg class="cel-friend owl-cheers" viewBox="0 0 110 112" aria-hidden="true" fill="none" stroke="#272441" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+        <path d="m14 24 1-15m-8 7h16m60 8 8-9m-2 13 14-4" stroke="#d1841b" stroke-width="4"/>
+        <path d="M36 66Q0 37 6 58q2 16 25 22m39-13q39-31 32-8-3 14-30 21" fill="#a678f4"/>
+        <path d="M47 32Q45 9 26 15q-16 3 1 21m32-4Q64 9 81 15 94 20 80 39" fill="#9c72df"/>
+        <path d="M54 25q34 0 34 36T55 97Q20 98 20 61q0-36 34-36Z" fill="#ae8cf3"/>
+        <ellipse cx="54" cy="77" rx="20" ry="17" fill="#fff8dc" stroke="none"/>
+        <circle cx="40" cy="50" r="15" fill="#fffaee"/><circle cx="68" cy="50" r="15" fill="#fffaee"/>
+        <path d="M32 52q8-14 16 0m12 0q8-14 16 0" stroke-width="4"/>
+        <path d="m47 58 7 8 7-8q-6-8-14 0Z" fill="#ffbd34"/>
+        <path d="m54 73-12-5v11l12-6 12-5v11Z" fill="#fe7172"/>
+        <path d="M42 94h-7m30 0h7" stroke="#c28327" stroke-width="7"/>
+        <path d="M50 8v9m-4-4h8" stroke="#ee6570"/>
+      </svg>
+      <svg class="cel-friend frog-cheers" viewBox="0 0 110 112" aria-hidden="true" fill="none" stroke="#272441" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+        <path d="M24 18 16 9m5 15L7 21m86-10v14m-7-7h14" stroke="#d1841b" stroke-width="4"/>
+        <path d="M28 71Q12 64 8 47M81 71q17-5 18-26" stroke-width="11"/>
+        <path d="M28 71Q12 64 8 47M81 71q17-5 18-26" stroke="#4adbaf" stroke-width="6"/>
+        <circle cx="9" cy="46" r="6" fill="#4adbaf"/><circle cx="99" cy="46" r="6" fill="#4adbaf"/>
+        <ellipse cx="54" cy="66" rx="33" ry="31" fill="#48cea3"/>
+        <ellipse cx="54" cy="76" rx="21" ry="19" fill="#fff6ce" stroke="none"/>
+        <path d="M20 51q0-23 34-23t34 23q0 16-34 16T20 51Z" fill="#4ad5ad"/>
+        <circle cx="37" cy="35" r="13" fill="#fff8ee"/><circle cx="71" cy="35" r="13" fill="#fff8ee"/>
+        <path d="M30 37q7-12 14 0m20 0q7-12 14 0" stroke-width="4"/>
+        <path d="M43 49q11 18 22 0Z" fill="#ff8889"/>
+        <path d="M29 51h4m42 0h4" stroke="#ff9795" stroke-width="6"/>
+        <path d="m54 72-12-5v11l12-6 12-5v11Z" fill="#ff5e64"/>
+        <path d="M41 94h-9m34 0h10" stroke="#19987a" stroke-width="7"/>
+        <path d="M59 6v10m-5-5h10" stroke="#ee6570"/>
+      </svg>
       <h2 id="cel-title" class="cel-title">Tebrikler Feza!</h2>
       <div id="cel-stars" class="cel-stars" aria-label="Kazanılan yıldızlar">
         <span class="cel-star lit">★</span>
@@ -511,17 +662,17 @@
   </div>
 
   <!-- Oyun Modülleri (file:// uyumlu, sıralı klasik script yüklemesi) -->
-  <script src="src/music-theory.js?v=ritim3"></script>
-  <script src="src/data-songs.js?v=ritim3"></script>
-  <script src="src/upright.js?v=ritim3"></script>
-  <script src="src/audio-engine.js?v=ritim3"></script>
-  <script src="src/voice.js?v=ritim3"></script>
-  <script src="src/staff-renderer.js?v=ritim3"></script>
-  <script src="src/characters.js?v=ritim3"></script>
-  <script src="src/highway-canvas.js?v=ritim3"></script>
-  <script src="src/piano-ui.js?v=ritim3"></script>
-  <script src="src/menu-scene.js?v=ritim3"></script>
-  <script src="src/game.js?v=ritim3"></script>
+  <script src="src/music-theory.js?v=konser10"></script>
+  <script src="src/data-songs.js?v=konser10"></script>
+  <script src="src/upright.js?v=konser10"></script>
+  <script src="src/audio-engine.js?v=konser10"></script>
+  <script src="src/voice.js?v=konser10"></script>
+  <script src="src/staff-renderer.js?v=konser10"></script>
+  <script src="src/characters.js?v=konser10"></script>
+  <script src="src/highway-canvas.js?v=konser10"></script>
+  <script src="src/piano-ui.js?v=konser10"></script>
+  <script src="src/menu-scene.js?v=konser10"></script>
+  <script src="src/game.js?v=konser10"></script>
 
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
