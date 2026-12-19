@@ -1,0 +1,31 @@
+{
+  "name": "Feza'nın Piyano Sahnesi",
+  "short_name": "Piyano Sahnesi",
+  "description": "5 yaş için büyülü piyano öğrenme ve konser sahnesi. Yaşlı Cücelerin Marşı ile notaları keşfet!",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#141B3D",
+  "theme_color": "#141B3D",
+  "icons": [
+    {
+      "src": "icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

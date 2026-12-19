@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#141B3D">
+  <meta name="description" content="Feza için 5 yaş dostu, büyülü piyano öğrenme ve konser sahnesi. Yaşlı Cücelerin Marşı ile notaları keşfet!">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Piyano Sahnesi">
+  <title>Feza'nın Piyano Sahnesi</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Üst Kontrol Çubuğu -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="btn-menu" class="icon-btn menu-btn" title="Menüye dön" aria-label="Menüye dön">
+          <svg class="topbar-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 11.2 L12 4 L20.5 11.2" fill="none" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6 10.2 V19.5 A1.5 1.5 0 0 0 7.5 21 H16.5 A1.5 1.5 0 0 0 18 19.5 V10.2" fill="#FFF3D6" stroke="#854D0E" stroke-width="1.6"/>
+            <rect x="10.2" y="14" width="3.6" height="7" rx="1" fill="#D9822B"/>
+          </svg>
+        </button>
+        <div class="song-pill">
+          <span class="song-icon" aria-hidden="true">♪</span>
+          <span id="song-title">Tren</span>
+          <span id="song-badge" class="meter-badge">2/4</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <nav class="mode-tabs" aria-label="Oyun Modları">
+          <button type="button" class="mode-tab active" data-mode="play-mode">
+            <svg class="mode-svg" viewBox="0 0 26 26" aria-hidden="true">
+              <rect x="2" y="14" width="22" height="9.5" rx="2.6" fill="#FFF8EC" stroke="#5A3E24" stroke-width="1.6"/>
+              <line x1="9.3" y1="14" x2="9.3" y2="23.5" stroke="#C9B28B" stroke-width="1.3"/>
+              <line x1="16.7" y1="14" x2="16.7" y2="23.5" stroke="#C9B28B" stroke-width="1.3"/>
+              <rect x="7.4" y="14" width="3.8" height="5.2" rx="1" fill="#2D221C"/>
+              <rect x="14.8" y="14" width="3.8" height="5.2" rx="1" fill="#2D221C"/>
+              <path d="M13 3.2 L13 11.4" stroke="#B45309" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M13 3.4 Q17.6 4.4 17.6 7.4" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="10.8" cy="11.6" rx="3.1" ry="2.2" transform="rotate(-18 10.8 11.6)" fill="#F59E0B" stroke="#78350F" stroke-width="1.2"/>
+              <path d="M13 13.5 L13 16" stroke="#10B981" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="tab-label">Çal</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="free">
+            <svg class="mode-svg" viewBox="0 0 26 26" aria-hidden="true">
+              <rect x="3" y="15.5" width="20" height="8" rx="2.4" fill="#FFF8EC" stroke="#5A3E24" stroke-width="1.5"/>
+              <line x1="9.7" y1="15.5" x2="9.7" y2="23.5" stroke="#C9B28B" stroke-width="1.2"/>
+              <line x1="16.3" y1="15.5" x2="16.3" y2="23.5" stroke="#C9B28B" stroke-width="1.2"/>
+              <circle cx="7.2" cy="9.8" r="2.5" fill="#8B5CF6"/>
+              <path d="M9.4 9.5 L9.4 4.5" stroke="#8B5CF6" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="13.2" cy="6.6" r="2.4" fill="#F59E0B"/>
+              <path d="M15.3 6.3 L15.3 2.1" stroke="#D97706" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="19.2" cy="10.2" r="2.4" fill="#10B981"/>
+              <path d="M21.2 9.9 L21.2 5.2" stroke="#047857" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span class="tab-label">Serbest</span>
+          </button>
+          <button type="button" class="mode-tab mode-tab-listen" data-mode="listen" title="Önce şarkıyı dinle">
+            <svg class="mode-svg" viewBox="0 0 26 26" aria-hidden="true">
+              <path d="M13 6 C8.6 6 5.2 9.3 5.2 13.7 C5.2 17.5 7.7 20.6 11 21.1 C12.4 21.3 13.4 20.4 13.4 19 C13.4 17.7 12.1 17 11.4 15.8 C10.6 14.5 11.2 12.3 13.2 12.3 C15.1 12.3 16 13.7 15.6 15.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M18.2 9.2 C20 10.9 20.6 13.6 19.6 15.9" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+              <path d="M21.1 6.8 C23.7 9.6 24.4 14 22.8 17.5" fill="none" stroke="#FCD34D" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="13" cy="15.3" r="1.4" fill="#F59E0B"/>
+            </svg>
+            <span class="tab-label">Dinle</span>
+          </button>
+        </nav>
+
+        <div id="play-style-toggle" class="play-style-toggle" role="group" aria-label="Çalma yardımı">
+          <button type="button" class="style-pill active" data-play-style="rhythm" title="Müzikle birlikte akar">
+            <svg class="style-svg" viewBox="0 0 22 22" aria-hidden="true">
+              <path d="M3 13 Q7 7 11 13 T19 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M16 9 L19.5 13 L15.5 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="style-label">Ritim</span>
+          </button>
+          <button type="button" class="style-pill" data-play-style="wait" title="Nota çizgide bekler">
+            <svg class="style-svg" viewBox="0 0 22 22" aria-hidden="true">
+              <rect x="6.5" y="5" width="3.5" height="12" rx="1.4" fill="currentColor"/>
+              <rect x="12" y="5" width="3.5" height="12" rx="1.4" fill="currentColor"/>
+            </svg>
+            <span class="style-label">Bekle</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="tempo-toggle" class="tempo-toggle" role="group" aria-label="Hız seçimi">
+          <button type="button" class="tempo-step-btn" data-tempo="very-slow" title="Çok yavaş (1)">
+            <svg class="tempo-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 15 C5 10.5 8.2 8 12.2 8 C16.2 8 19 10.6 19 15 Z" fill="#34D399" stroke="#065F46" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="20" cy="13.5" r="2.2" fill="#6EE7B7" stroke="#065F46" stroke-width="1.3"/>
+              <circle cx="20.7" cy="13" r="0.6" fill="#065F46"/>
+              <rect x="6.5" y="15" width="3" height="3.2" rx="1.2" fill="#059669"/>
+              <rect x="14.5" y="15" width="3" height="3.2" rx="1.2" fill="#059669"/>
+            </svg>
+            <span class="tempo-num">1</span>
+          </button>
+          <button type="button" class="tempo-step-btn active" data-tempo="slow" title="Orta yavaş (2)">
+            <svg class="tempo-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="6.8" fill="#FDE047" stroke="#92400E" stroke-width="1.6"/>
+              <path d="M7.5 7.5 L6.8 3.6 L10.6 6" fill="#FDE047" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M16.5 7.5 L17.2 3.6 L13.4 6" fill="#FDE047" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/>
+              <circle cx="9.8" cy="11.2" r="0.95" fill="#422006"/>
+              <circle cx="14.2" cy="11.2" r="0.95" fill="#422006"/>
+              <path d="M10.8 14 Q12 15.2 13.2 14" fill="none" stroke="#924006" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span class="tempo-num">2</span>
+          </button>
+          <button type="button" class="tempo-step-btn" data-tempo="normal" title="Normal hız (3)">
+            <svg class="tempo-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <ellipse cx="9.5" cy="6.6" rx="2.1" ry="4.4" transform="rotate(-10 9.5 6.6)" fill="#F3E8FF" stroke="#5B21B6" stroke-width="1.4"/>
+              <ellipse cx="14.8" cy="6.6" rx="2.1" ry="4.4" transform="rotate(10 14.8 6.6)" fill="#F3E8FF" stroke="#5B21B6" stroke-width="1.4"/>
+              <circle cx="12.2" cy="14" r="5.8" fill="#F8FAFC" stroke="#5B21B6" stroke-width="1.6"/>
+              <circle cx="10.2" cy="13.2" r="0.9" fill="#3B0764"/>
+              <circle cx="14.2" cy="13.2" r="0.9" fill="#3B0764"/>
+              <circle cx="12.2" cy="15.2" r="0.9" fill="#EC4899"/>
+            </svg>
+            <span class="tempo-num">3</span>
+          </button>
+        </div>
+
+        <div id="score-stars" class="score-pill" aria-label="Puan ve yıldızlar">
+          <span class="star-glyph" aria-hidden="true">★</span>
+          <span id="score-value">0</span>
+        </div>
+
+        <button type="button" id="btn-play-pause" class="action-btn play-btn" aria-label="Başlat">
+          <span class="btn-icon" aria-hidden="true">▶</span>
+          <span class="btn-text">Başlat</span>
+        </button>
+
+        <button type="button" id="btn-mute" class="icon-btn mute-btn" title="Sesi aç veya kapat" aria-label="Sesi aç veya kapat">
+          <span aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Orta-Üst Satır: Canlı Büyük Dizek + Cüceler Marş Sahnesi -->
+    <section class="stage-top">
+      <div class="staff-panel">
+        <div id="staff-container" aria-label="Canlı Büyük Dizek"></div>
+      </div>
+
+      <div class="characters-panel" aria-label="Cüceler Marş Sahnesi">
+        <canvas id="characters-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Orta Alan: Guitar Hero Nota Şelalesi -->
+    <section class="highway-wrap">
+      <canvas id="highway-canvas"></canvas>
+      <div id="feedback-banner" class="feedback-banner" aria-live="polite"></div>
+    </section>
+
+    <!-- Alt Alan: Büyük Dokunmatik Piyano Klavyesi -->
+    <section class="piano-wrap">
+      <div id="piano-container"></div>
+    </section>
+  </div>
+
+  <!-- Karşılama Overlay (Canlı Menü Sahnesi) -->
+  <div id="welcome-overlay" class="overlay welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <canvas id="menu-canvas" class="menu-canvas" aria-hidden="true"></canvas>
+
+    <div class="menu-shell">
+      <h1 id="welcome-title" class="sr-only">Feza'nın Piyano Sahnesi</h1>
+
+      <!-- 1. ÜST ORTA: Kalın Konturlu Çizgi Film Oyun Logosu -->
+      <div class="menu-logo-wrap" aria-hidden="true">
+        <svg class="menu-logo-svg" viewBox="0 0 780 206" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="logo-drop" x="-8%" y="-12%" width="116%" height="132%">
+              <feDropShadow dx="0" dy="6" stdDeviation="3.5" flood-color="#182238" flood-opacity="0.38"/>
+            </filter>
+          </defs>
+
+          <!-- Sol/Sağ Zıplayan Yıldızlar & Notalar -->
+          <g class="logo-deco logo-deco-a">
+            <path d="M58 58 L64 73 L80 74 L67 84 L71 100 L58 91 L45 100 L49 84 L36 74 L52 73 Z"
+                  fill="#FDE047" stroke="#24324E" stroke-width="5" stroke-linejoin="round"/>
+          </g>
+          <g class="logo-deco logo-deco-b">
+            <path d="M722 44 L727 57 L741 58 L730 67 L733 80 L722 72 L711 80 L714 67 L703 58 L717 57 Z"
+                  fill="#FFD166" stroke="#24324E" stroke-width="4.5" stroke-linejoin="round"/>
+          </g>
+          <g class="logo-deco logo-deco-c">
+            <circle cx="96" cy="144" r="10" fill="#FDA4AF" stroke="#24324E" stroke-width="4.5"/>
+            <path d="M105 142 L105 110 L127 104 L127 134" fill="none" stroke="#24324E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M105 112 L127 106" fill="none" stroke="#FF7E67" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="118" cy="136" r="10" fill="#7DD3FC" stroke="#24324E" stroke-width="4.5"/>
+          </g>
+          <g class="logo-deco logo-deco-d">
+            <circle cx="700" cy="148" r="10" fill="#6EE7B7" stroke="#24324E" stroke-width="4.5"/>
+            <path d="M709 146 L709 112 Q725 114 725 129" fill="none" stroke="#24324E" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g class="logo-deco logo-deco-e">
+            <path d="M148 24 L152 33 L161 34 L154 40 L156 49 L148 44 L140 49 L142 40 L135 34 L144 33 Z"
+                  fill="#7DD3FC" stroke="#24324E" stroke-width="3.5" stroke-linejoin="round"/>
+          </g>
+          <g class="logo-deco logo-deco-f">
+            <path d="M642 20 L646 29 L655 30 L648 36 L650 45 L642 40 L634 45 L636 36 L629 30 L638 29 Z"
+                  fill="#FF7E67" stroke="#24324E" stroke-width="3.5" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Logo Yazısı (Beyaz sticker dış kontur + #24324E koyu iç kontur + renkli harfler) -->
+          <g filter="url(#logo-drop)" font-family="'Arial Rounded MT Bold', 'Nunito', 'Fredoka', 'Trebuchet MS', system-ui, sans-serif" font-weight="900" text-anchor="middle">
+            <!-- Satır 1: FEZA'NIN (Arka beyaz sticker) -->
+            <text x="390" y="84" font-size="78" letter-spacing="3"
+                  fill="#FFFFFF" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round" stroke-linecap="round">FEZA'NIN</text>
+            <!-- Satır 1: FEZA'NIN (Koyu kontur + canlı harf renkleri) -->
+            <text x="390" y="84" font-size="78" letter-spacing="3"
+                  stroke="#24324E" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill">
+              <tspan fill="#FF7E67">F</tspan><tspan fill="#FFD166">E</tspan><tspan fill="#6EE7B7">Z</tspan><tspan fill="#7DD3FC">A</tspan><tspan fill="#C4B5FD">'</tspan><tspan fill="#FF7E67">N</tspan><tspan fill="#FDE047">I</tspan><tspan fill="#6EE7B7">N</tspan>
+            </text>
+
+            <!-- Satır 2: PİYANO SAHNESİ (Arka beyaz sticker) -->
+            <text x="390" y="166" font-size="68" letter-spacing="2"
+                  fill="#FFFFFF" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="round" stroke-linecap="round">PİYANO SAHNESİ</text>
+            <!-- Satır 2: PİYANO SAHNESİ (Koyu kontur + canlı harf renkleri) -->
+            <text x="390" y="166" font-size="68" letter-spacing="2"
+                  stroke="#24324E" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill">
+              <tspan fill="#7DD3FC">P</tspan><tspan fill="#C4B5FD">İ</tspan><tspan fill="#FF7E67">Y</tspan><tspan fill="#FDE047">A</tspan><tspan fill="#6EE7B7">N</tspan><tspan fill="#FDA4AF">O</tspan><tspan fill="#FFFFFF"> </tspan><tspan fill="#FFD166">S</tspan><tspan fill="#7DD3FC">A</tspan><tspan fill="#C4B5FD">H</tspan><tspan fill="#6EE7B7">N</tspan><tspan fill="#FF7E67">E</tspan><tspan fill="#FDE047">S</tspan><tspan fill="#FDA4AF">İ</tspan>
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 2 & 3. ALT ORTA: 5 Resimli Şarkı Madalyonu + Büyük Parlak Yeşil ▶ Oyna Butonu -->
+      <div class="menu-bottom-dock">
+        <div class="song-path" aria-label="Şarkı yolu">
+          <!-- 1: Tren -->
+          <button type="button" class="song-step current" data-song-id="tren" aria-current="true" aria-label="1. Tren">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">1</span>
+            <span class="step-art step-art-tren" aria-hidden="true">
+              <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
+                <!-- Buhar -->
+                <circle cx="63" cy="14" r="6" fill="#FFFFFF" opacity="0.92"/>
+                <circle cx="53" cy="10" r="8" fill="#FFFFFF" opacity="0.88"/>
+                <!-- Baca -->
+                <rect x="57" y="19" width="12" height="16" rx="3" fill="#34D399" stroke="#24324E" stroke-width="3"/>
+                <rect x="55" y="17" width="16" height="6" rx="2.5" fill="#6EE7B7" stroke="#24324E" stroke-width="2.6"/>
+                <!-- Kubbe -->
+                <circle cx="46" cy="30" r="7" fill="#FDE047" stroke="#24324E" stroke-width="2.8"/>
+                <!-- Kabin -->
+                <rect x="13" y="21" width="24" height="31" rx="5" fill="#FFF8EB" stroke="#24324E" stroke-width="3.2"/>
+                <path d="M9 21 Q25 14 41 21 L39 26 L11 26 Z" fill="#6EE7B7" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="18" y="29" width="14" height="12" rx="3" fill="#7DD3FC" stroke="#24324E" stroke-width="2.5"/>
+                <!-- Kırmızı Gövde -->
+                <rect x="35" y="32" width="38" height="22" rx="8" fill="#FF5C5C" stroke="#24324E" stroke-width="3.2"/>
+                <rect x="44" y="32" width="5" height="22" fill="#FFD166" stroke="#24324E" stroke-width="2"/>
+                <!-- Far & Tampon -->
+                <circle cx="71" cy="43" r="5" fill="#FEF08A" stroke="#24324E" stroke-width="2.6"/>
+                <path d="M72 50 L81 58 L70 58 Z" fill="#60A5FA" stroke="#24324E" stroke-width="2.6" stroke-linejoin="round"/>
+                <!-- Şase -->
+                <rect x="10" y="51" width="64" height="7" rx="3.5" fill="#60A5FA" stroke="#24324E" stroke-width="3"/>
+                <!-- Tekerlekler -->
+                <circle cx="24" cy="60" r="9.5" fill="#FF7E67" stroke="#24324E" stroke-width="3"/>
+                <circle cx="24" cy="60" r="3.6" fill="#FFFFFF" stroke="#24324E" stroke-width="2"/>
+                <circle cx="44" cy="60" r="9.5" fill="#FFD166" stroke="#24324E" stroke-width="3"/>
+                <circle cx="44" cy="60" r="3.6" fill="#FFFFFF" stroke="#24324E" stroke-width="2"/>
+                <circle cx="63" cy="61" r="8" fill="#C4B5FD" stroke="#24324E" stroke-width="3"/>
+                <circle cx="63" cy="61" r="3" fill="#FFFFFF" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-label">Tren</span>
+          </button>
+
+          <!-- 2: Gel Keyfim Gel -->
+          <button type="button" class="song-step" data-song-id="gel-keyfim-gel" aria-current="false" aria-label="2. Gel Keyfim">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">2</span>
+            <span class="step-art step-art-keyfim" aria-hidden="true">
+              <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
+                <!-- Mor Sİ Bayrağı -->
+                <line x1="60" y1="12" x2="60" y2="62" stroke="#5A3E24" stroke-width="4" stroke-linecap="round"/>
+                <path d="M60 14 L84 23 L60 35 Z" fill="#8B5CF6" stroke="#24324E" stroke-width="2.8" stroke-linejoin="round"/>
+                <text x="68" y="27" font-family="'Arial Rounded MT Bold', system-ui, sans-serif" font-size="9.5" font-weight="900" fill="#FFFFFF" text-anchor="middle">Sİ</text>
+                <!-- Cüce Gövde -->
+                <ellipse cx="36" cy="59" rx="17" ry="13" fill="#7C3AED" stroke="#24324E" stroke-width="3"/>
+                <rect x="21" y="54" width="30" height="5" rx="2.5" fill="#FDE047" stroke="#24324E" stroke-width="2"/>
+                <!-- Sağ kol bayrağa uzanır -->
+                <path d="M47 50 Q55 46 60 44" fill="none" stroke="#8B5CF6" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="60" cy="44" r="4.5" fill="#FDE2C8" stroke="#24324E" stroke-width="2.4"/>
+                <!-- Beyaz Sakal -->
+                <path d="M21 40 Q20 55 36 58 Q52 55 51 40 Z" fill="#FFFFFF" stroke="#24324E" stroke-width="2.8" stroke-linejoin="round"/>
+                <!-- Yüz -->
+                <circle cx="36" cy="36" r="14" fill="#FDE2C8" stroke="#24324E" stroke-width="3"/>
+                <!-- Yanaklar & Gözler & Gülümseme -->
+                <circle cx="28" cy="39" r="3" fill="#FDA4AF" opacity="0.7"/>
+                <circle cx="44" cy="39" r="3" fill="#FDA4AF" opacity="0.7"/>
+                <circle cx="31" cy="34" r="2.4" fill="#24324E"/>
+                <circle cx="41" cy="34" r="2.4" fill="#24324E"/>
+                <path d="M32 42 Q36 46 40 42" fill="none" stroke="#24324E" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Mor Sivri Cüce Şapkası -->
+                <path d="M18 30 Q36 4 54 30 Z" fill="#8B5CF6" stroke="#24324E" stroke-width="3.2" stroke-linejoin="round"/>
+                <circle cx="36" cy="9" r="4.5" fill="#FDE047" stroke="#24324E" stroke-width="2.4"/>
+                <rect x="17" y="27" width="38" height="6" rx="3" fill="#C4B5FD" stroke="#24324E" stroke-width="2.6"/>
+              </svg>
+            </span>
+            <span class="step-label">Gel Keyfim</span>
+          </button>
+
+          <!-- 3: Yaşlı Cücelerin Marşı -->
+          <button type="button" class="song-step" data-song-id="yasli-cucelerin-marsi" aria-current="false" aria-label="3. Cüce Marşı">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">3</span>
+            <span class="step-art step-art-marsi" aria-hidden="true">
+              <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
+                <!-- Mor nota (sol) -->
+                <circle cx="16" cy="30" r="6" fill="#8B5CF6" stroke="#24324E" stroke-width="2.6"/>
+                <path d="M21 29 L21 10 L31 13" fill="none" stroke="#24324E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Yeşil nota (sağ) -->
+                <circle cx="71" cy="28" r="6" fill="#10B981" stroke="#24324E" stroke-width="2.6"/>
+                <path d="M76 27 L76 8 L83 12" fill="none" stroke="#24324E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Altın Taç -->
+                <path d="M30 27 L32 13 L40 21 L44 9 L48 21 L56 13 L58 27 Z" fill="#FDE047" stroke="#24324E" stroke-width="2.8" stroke-linejoin="round"/>
+                <!-- Kırmızı Davul -->
+                <path d="M18 35 L18 59 Q44 70 70 59 L70 35 Z" fill="#EF4444" stroke="#24324E" stroke-width="3.2" stroke-linejoin="round"/>
+                <!-- Altın Zikzak İpler -->
+                <path d="M22 41 L33 60 L44 41 L55 60 L66 41" fill="none" stroke="#FDE047" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Davul Üst Deri -->
+                <ellipse cx="44" cy="35" rx="26" ry="9" fill="#FFF8EB" stroke="#24324E" stroke-width="3.2"/>
+                <!-- Davul Bagetleri -->
+                <line x1="25" y1="26" x2="40" y2="36" stroke="#D97706" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="40" cy="36" r="3.4" fill="#FDE047" stroke="#24324E" stroke-width="2"/>
+                <line x1="63" y1="26" x2="48" y2="36" stroke="#D97706" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="48" cy="36" r="3.4" fill="#FDE047" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-label">Cüce Marşı</span>
+          </button>
+
+          <!-- 4: Arı Vız Vız -->
+          <button type="button" class="song-step" data-song-id="ari-viz-viz" aria-current="false" aria-label="4. Arı Vız Vız">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">4</span>
+            <span class="step-art step-art-ari" aria-hidden="true">
+              <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
+                <!-- Papatya (sağ alt) -->
+                <path d="M65 51 L65 70" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>
+                <ellipse cx="59" cy="64" rx="6" ry="3.2" transform="rotate(-24 59 64)" fill="#34D399" stroke="#24324E" stroke-width="2"/>
+                <g transform="translate(65 44)">
+                  <circle cx="0" cy="-10" r="6" fill="#FFFFFF" stroke="#24324E" stroke-width="2.2"/>
+                  <circle cx="9.5" cy="-3" r="6" fill="#FFFFFF" stroke="#24324E" stroke-width="2.2"/>
+                  <circle cx="6" cy="8" r="6" fill="#FFFFFF" stroke="#24324E" stroke-width="2.2"/>
+                  <circle cx="-6" cy="8" r="6" fill="#FFFFFF" stroke="#24324E" stroke-width="2.2"/>
+                  <circle cx="-9.5" cy="-3" r="6" fill="#FFFFFF" stroke="#24324E" stroke-width="2.2"/>
+                  <circle cx="0" cy="0" r="6.5" fill="#FDE047" stroke="#24324E" stroke-width="2.4"/>
+                </g>
+                <!-- Kanatlar -->
+                <ellipse cx="29" cy="24" rx="10" ry="13" transform="rotate(-25 29 24)" fill="#E0F2FE" stroke="#24324E" stroke-width="2.8"/>
+                <ellipse cx="44" cy="21" rx="9" ry="12" transform="rotate(18 44 21)" fill="#BAE6FD" stroke="#24324E" stroke-width="2.8"/>
+                <!-- Antenler -->
+                <path d="M22 28 Q16 18 13 18" fill="none" stroke="#24324E" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="12" cy="18" r="3" fill="#24324E"/>
+                <!-- Arı Gövde -->
+                <ellipse cx="36" cy="40" rx="20" ry="14" fill="#FDE047" stroke="#24324E" stroke-width="3.2"/>
+                <!-- Siyah çizgiler -->
+                <path d="M31 27 L31 53" stroke="#24324E" stroke-width="5.2"/>
+                <path d="M41 27 L41 53" stroke="#24324E" stroke-width="5.2"/>
+                <path d="M51 32 L51 48" stroke="#24324E" stroke-width="4.2"/>
+                <!-- İğne -->
+                <path d="M55 40 L61 40 L55 43 Z" fill="#24324E"/>
+                <!-- Gülen Yüz -->
+                <circle cx="23" cy="37" r="2.6" fill="#24324E"/>
+                <circle cx="22.3" cy="36" r="1" fill="#FFFFFF"/>
+                <circle cx="21" cy="43" r="2.6" fill="#FDA4AF" opacity="0.8"/>
+                <path d="M18 41 Q21 46 25 42" fill="none" stroke="#24324E" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="step-label">Arı Vız Vız</span>
+          </button>
+
+          <!-- 5: Ceviz Adam -->
+          <button type="button" class="song-step" data-song-id="ceviz-adam" aria-current="false" aria-label="5. Ceviz Adam">
+            <span class="step-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 28" width="32" height="24">
+                <path d="M5 20 L8 7 L14 14 L18 4 L22 14 L28 7 L31 20 Z" fill="#FDE047" stroke="#24324E" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="8" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+                <circle cx="18" cy="4" r="2.8" fill="#7DD3FC" stroke="#24324E" stroke-width="2"/>
+                <circle cx="28" cy="7" r="2.6" fill="#FF7E67" stroke="#24324E" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="step-num">5</span>
+            <span class="step-art step-art-ceviz" aria-hidden="true">
+              <svg viewBox="0 0 88 76" xmlns="http://www.w3.org/2000/svg">
+                <!-- Papyon -->
+                <path d="M44 63 L31 57 L31 69 Z" fill="#FF5C5C" stroke="#24324E" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M44 63 L57 57 L57 69 Z" fill="#FF5C5C" stroke="#24324E" stroke-width="2.6" stroke-linejoin="round"/>
+                <circle cx="44" cy="63" r="4" fill="#FDE047" stroke="#24324E" stroke-width="2.4"/>
+                <!-- Ceviz Yapraklı Şapka -->
+                <path d="M44 17 Q33 4 23 14 Q34 21 44 17 Z" fill="#34D399" stroke="#24324E" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M44 17 Q55 4 65 14 Q54 21 44 17 Z" fill="#10B981" stroke="#24324E" stroke-width="2.6" stroke-linejoin="round"/>
+                <!-- Ceviz Gövde/Kafa -->
+                <path d="M44 14 C64 14 70 28 69 40 C68 53 58 61 44 61 C30 61 20 53 19 40 C18 28 24 14 44 14 Z"
+                      fill="#C68B59" stroke="#24324E" stroke-width="3.2" stroke-linejoin="round"/>
+                <!-- Kabuk dokusu -->
+                <path d="M44 16 L44 25" stroke="#8C582B" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M27 25 Q32 22 36 26" fill="none" stroke="#8C582B" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M52 26 Q56 22 61 25" fill="none" stroke="#8C582B" stroke-width="2.4" stroke-linecap="round"/>
+                <!-- Açık iç yüz -->
+                <ellipse cx="44" cy="41" rx="18" ry="14.5" fill="#F3D5B5" stroke="#8C582B" stroke-width="2"/>
+                <!-- Gözler, yanaklar ve kocaman gülüş -->
+                <circle cx="37" cy="37" r="3.1" fill="#24324E"/>
+                <circle cx="36" cy="35.8" r="1.1" fill="#FFFFFF"/>
+                <circle cx="51" cy="37" r="3.1" fill="#24324E"/>
+                <circle cx="50" cy="35.8" r="1.1" fill="#FFFFFF"/>
+                <circle cx="31" cy="43" r="3.4" fill="#FDA4AF" opacity="0.78"/>
+                <circle cx="57" cy="43" r="3.4" fill="#FDA4AF" opacity="0.78"/>
+                <path d="M36 45 Q44 54 52 45" fill="none" stroke="#24324E" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="step-label">Ceviz Adam</span>
+          </button>
+        </div>
+
+        <!-- 3. İmza Büyük Parlak Yeşil ▶ Oyna Butonu -->
+        <button type="button" id="btn-start" class="big-play-btn" aria-label="Oyuna başla">
+          <svg class="play-triangle-svg" viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M18 11 C18 7.5 22 5.5 25 7.4 L51 25.4 C53.8 27.3 53.8 31.7 51 33.6 L25 51.6 C22 53.5 18 51.5 18 48 Z"
+                  fill="#FFFFFF" stroke="#24324E" stroke-width="4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kutlama Overlay -->
+  <div id="celebration-overlay" class="overlay celebration-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cel-title">
+    <div class="overlay-card celebration-card">
+      <div class="cel-confetti" aria-hidden="true">✦ ♫ ✧ ♪ ✦</div>
+      <h2 id="cel-title" class="cel-title">Tebrikler Feza!</h2>
+      <div id="cel-stars" class="cel-stars" aria-label="Kazanılan yıldızlar">
+        <span class="cel-star lit">★</span>
+        <span class="cel-star lit">★</span>
+        <span class="cel-star lit">★</span>
+      </div>
+      <p id="cel-stats" class="cel-stats">Şarkıyı harika çaldın!</p>
+      <div class="cel-actions">
+        <button type="button" id="btn-replay" class="big-start-btn">
+          <span aria-hidden="true">↻</span> Tekrar Çal
+        </button>
+        <button type="button" id="btn-cel-next" class="secondary-big-btn cel-next-btn">
+          <span aria-hidden="true">⏭</span> Sonraki Şarkı
+        </button>
+        <button type="button" id="btn-cel-mode" class="secondary-big-btn">
+          <span aria-hidden="true">🐇</span> Ritimle Çal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Oyun Modülleri (file:// uyumlu, sıralı klasik script yüklemesi) -->
+  <script src="src/music-theory.js"></script>
+  <script src="src/data-songs.js"></script>
+  <script src="src/audio-engine.js"></script>
+  <script src="src/voice.js"></script>
+  <script src="src/staff-renderer.js"></script>
+  <script src="src/characters.js"></script>
+  <script src="src/highway-canvas.js"></script>
+  <script src="src/piano-ui.js"></script>
+  <script src="src/menu-scene.js"></script>
+  <script src="src/game.js"></script>
+
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
