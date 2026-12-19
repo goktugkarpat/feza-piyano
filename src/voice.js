@@ -18,7 +18,7 @@
     ovgu5: 'Aferin sana!',
     sol_el: 'Şimdi sol el!',
     sag_el: 'Şimdi sağ el!',
-    final: 'Tebrikler Feza! Yaşlı Cücelerin Marşı harika oldu!'
+    final: 'Bravo Feza! Ne güzel çaldın!'
     /*SESLER-SON*/
   };
 
@@ -73,6 +73,7 @@
 
     try {
       var audio = new global.Audio('sesler/' + key + '.mp3');
+      audio.volume = .58;
       audio.preload = 'auto';
       currentAudio = audio;
 

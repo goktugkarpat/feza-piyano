@@ -76,14 +76,14 @@
         </nav>
 
         <div id="play-style-toggle" class="play-style-toggle" role="group" aria-label="Çalma yardımı">
-          <button type="button" class="style-pill active" data-play-style="rhythm" title="Müzikle birlikte akar">
+          <button type="button" class="style-pill" data-play-style="rhythm" title="Müzikle birlikte akar">
             <svg class="style-svg" viewBox="0 0 22 22" aria-hidden="true">
               <path d="M3 13 Q7 7 11 13 T19 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
               <path d="M16 9 L19.5 13 L15.5 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <span class="style-label">Ritim</span>
           </button>
-          <button type="button" class="style-pill" data-play-style="wait" title="Nota çizgide bekler">
+          <button type="button" class="style-pill active" data-play-style="wait" title="Nota çizgide bekler">
             <svg class="style-svg" viewBox="0 0 22 22" aria-hidden="true">
               <rect x="6.5" y="5" width="3.5" height="12" rx="1.4" fill="currentColor"/>
               <rect x="12" y="5" width="3.5" height="12" rx="1.4" fill="currentColor"/>
@@ -134,6 +134,7 @@
           <span id="score-value">0</span>
         </div>
 
+        <button type="button" id="btn-new-take" title="Yeni melodi" aria-label="Yeni melodi" class="icon-btn" hidden>↻</button>
         <button type="button" id="btn-play-pause" class="action-btn play-btn" aria-label="Başlat">
           <span class="btn-icon" aria-hidden="true">▶</span>
           <span class="btn-text">Başlat</span>
@@ -158,6 +159,11 @@
 
     <!-- Orta Alan: Guitar Hero Nota Şelalesi -->
     <section class="highway-wrap">
+      <div class="pause-options" hidden role="group" aria-label="Mola">
+        <button type="button" id="btn-resume">▶ Devam et</button>
+        <button type="button" id="btn-excerpt">♫ Burayı çalış</button>
+        <button type="button" id="btn-from-top">↻ Baştan çal</button>
+      </div>
       <canvas id="highway-canvas"></canvas>
       <div id="feedback-banner" class="feedback-banner" aria-live="polite"></div>
     </section>
@@ -482,6 +488,7 @@
         <button type="button" id="btn-cel-next" class="secondary-big-btn cel-next-btn">
           <span aria-hidden="true">⏭</span> Sonraki Şarkı
         </button>
+        <button type="button" id="btn-practice" class="secondary-big-btn">♫ Mini prova</button>
         <button type="button" id="btn-cel-mode" class="secondary-big-btn">
           <span aria-hidden="true">🐇</span> Ritimle Çal
         </button>
@@ -492,6 +499,7 @@
   <!-- Oyun Modülleri (file:// uyumlu, sıralı klasik script yüklemesi) -->
   <script src="src/music-theory.js"></script>
   <script src="src/data-songs.js"></script>
+  <script src="src/upright.js"></script>
   <script src="src/audio-engine.js"></script>
   <script src="src/voice.js"></script>
   <script src="src/staff-renderer.js"></script>

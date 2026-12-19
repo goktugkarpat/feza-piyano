@@ -1533,3 +1533,76 @@ button {
     font-size: 10px;
   }
 }
+
+/* Prova ve mola */
+.pause-options:not([hidden]) {
+  position:absolute; inset:0; z-index:6; display:flex; gap:clamp(4px,1vw,16px);
+  align-items:center; justify-content:center;
+  background:linear-gradient(#140e24aa,#211733df);
+}
+.pause-options button {
+  border-radius:22px; border:2px solid #231930; background:#ffedcd;
+  box-shadow:0 4px #241934, inset 0 -4px #e4bd88;
+  color:#27203d; font:inherit; font-weight:900; font-size:clamp(12px,1.7vw,22px);
+  padding:0 clamp(5px,1.6vw,24px); min-height:50px; cursor:pointer;
+}
+#btn-resume {background:#8ee8cb;box-shadow:0 4px #241934,inset 0 -4px #51b699}
+.pause-options button:active {transform:translateY(3px)}
+.song-step .won-stars {
+  position:absolute; left:50%; bottom:-13px; transform:translateX(-50%);
+  color:#ffd765; font:900 15px/1.2 system-ui; letter-spacing:1px; white-space:nowrap;
+  background:#24324e; border:1px solid #ffe4a4; border-radius:14px; padding:0 7px;
+}
+.cel-actions {gap:10px}
+.cel-actions button {font-size:clamp(15px,1.65vw,21px);padding:9px 16px;min-height:48px}
+.celebration-overlay .cel-actions #btn-practice {background:linear-gradient(#a2f2df,#75d8ca);color:#203254}
+
+#btn-new-take[hidden] {display:none}
+#btn-new-take {font-size:23px}
+#btn-play-pause:disabled {opacity:.5}
+
+.topbar-right {flex-shrink:0}
+.song-pill {min-width:0}
+#song-title {text-overflow:ellipsis; overflow:hidden}
+@media(max-width:1080px) {
+  .meter-badge,.song-icon {display:none}
+  .topbar,.topbar-left,.topbar-right,.topbar-center {gap:4px}
+  .song-pill {padding-inline:6px}
+  .mode-tab,.style-pill,.icon-btn,.action-btn {padding-inline:6px}
+  .topbar {padding-inline:4px}
+}
+@media(max-height:660px) {
+  #app {gap:4px;padding-block:3px max(5px,env(safe-area-inset-bottom))}
+  .stage-top {height:25dvh;min-height:0;gap:5px}
+  .highway-wrap {min-height:0}
+  .piano-wrap {height:30dvh;padding:2px 5px 6px}
+  #app .fpo-piano-shell {min-height:0;padding:3px 12px 4px}
+  #app .fpo-crown-svg {width:19px}
+  #app .fpo-key-white {padding-bottom:8px}
+  #app .fpo-key-white .fpo-key-label {font-size:14px;margin-top:0}
+  #app .fpo-finger-badge {width:20px;height:20px;font-size:13px}
+  .menu-logo-wrap {width:min(85vw,86dvh)}
+  .song-path {padding-block:21px 13px}
+  .song-step {width:75px;padding:2px 4px}
+  .step-art {width:47px;height:45px}
+  .step-label {font-size:10px}
+  .menu-bottom-dock {gap:3px}
+  .big-play-btn {height:51px;width:134px}
+}
+@media(max-width:780px) {
+ .song-pill {display:none}
+ .mode-tab,.style-pill,.icon-btn,.action-btn,.tempo-step-btn {padding-inline:4px}
+}
+
+#app .fpo-key-white {padding-bottom:17px}
+@media(max-height:660px) {
+  #app .fpo-key-white {padding-bottom:12px}
+  #app .fpo-key-white::after {height:4px;bottom:3px}
+  #app .fpo-finger-badge {top:2%}
+  .celebration-overlay .celebration-card {padding:12px}
+  .cel-stars,.cel-stats {margin:6px 0}
+  .cel-star {font-size:32px}
+  .cel-actions {gap:6px}
+  .cel-actions button {min-height:41px;padding:6px 12px}
+}
+@media(prefers-reduced-motion:reduce) {.cel-star.lit {animation:none}}

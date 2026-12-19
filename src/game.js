@@ -17,14 +17,30 @@
     'ceviz-adam'
   ];
   var DEFAULT_MODE = 'play-mode';
-  var DEFAULT_PLAY_STYLE = 'rhythm';
+  var DEFAULT_PLAY_STYLE = 'wait';
+  var SAVE_KEY = 'feza-piyano:konser:1';
+  var progress = {last: DEFAULT_SONG_ID, best: {}};
+  var trouble = {};
+  var freeTake = [];
+  var preview = null;
+  function restoreProgress() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(SAVE_KEY) || '{}');
+      if (SONG_ORDER.indexOf(saved.last) !== -1) progress.last = saved.last;
+      SONG_ORDER.forEach(function (id) {
+        var rating = saved.best && saved.best[id];
+        if ([1,2,3].indexOf(rating) !== -1) progress.best[id] = rating;
+      });
+    } catch (_) { /* Gizli sekmede kayıt kapalı olabilir. */ }
+  }
+  function saveProgress() {
+    progress.last = state.songId;
+    try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (_) {}
+  }
   var GREAT_WINDOW_MS = 220;
   var HIT_WINDOW_MS = 420;
   var END_TAIL_BEATS = 1.5;
   var MAX_DT = 0.05; // saniye (sekme değişince sıçramayı önler)
-  var PRAISE_EVERY_MIN = 4;
-  var PRAISE_EVERY_MAX = 7;
-
   var NOTE_NAMES_TR = {
     C: 'DO',
     D: 'RE',
@@ -90,7 +106,6 @@
     streak: 0,
     maxStreak: 0,
     freeNotesPlayed: 0,
-    nextPraiseAt: PRAISE_EVERY_MIN,
     bannerText: '',
     bannerTone: 'info',
     bannerUntilMs: 0,
@@ -205,17 +220,6 @@
     return beatsToSeconds(beats) * 1000;
   }
 
-  function pickNextPraiseInterval() {
-    return PRAISE_EVERY_MIN + Math.floor(Math.random() * (PRAISE_EVERY_MAX - PRAISE_EVERY_MIN + 1));
-  }
-
-  function maybePraise() {
-    if (state.streak > 0 && state.streak >= state.nextPraiseAt) {
-      safeCall(FPO.Voice, 'praiseMaybe');
-      state.nextPraiseAt = state.streak + pickNextPraiseInterval();
-    }
-  }
-
   function getEffectiveMode() {
     if (state.mode === 'play-mode') {
       return state.playStyle === 'rhythm' ? 'play' : 'learn';
@@ -316,16 +320,22 @@
   }
 
   function updatePlayPauseUI() {
+    document.querySelector('.pause-options').hidden = !(state.started && state.playing && state.paused);
+    document.getElementById('btn-excerpt').textContent = state.song && state.song.isPractice ? '♫ Tüm şarkı' : '♫ Burayı çalış';
     if (!dom.btnPlayPause) {
       return;
     }
     var effMode = getEffectiveMode();
     if (effMode === 'free') {
-      dom.btnPlayPause.textContent = '🎹';
-      dom.btnPlayPause.title = 'Serbest Çal';
-      dom.btnPlayPause.setAttribute('aria-label', 'Serbest çal');
+      dom.btnPlayPause.textContent = preview ? '■' : '▶';
+      dom.btnPlayPause.title = preview ? 'Durdur' : 'Melodimi dinle';
+      dom.btnPlayPause.setAttribute('aria-label', dom.btnPlayPause.title);
+      dom.btnPlayPause.disabled = !freeTake.length;
+      document.getElementById('btn-new-take').hidden = !freeTake.length;
       return;
     }
+    dom.btnPlayPause.disabled = false;
+    document.getElementById('btn-new-take').hidden = true;
     var isRunning = state.playing && !state.paused && !state.finished;
     dom.btnPlayPause.textContent = isRunning ? '⏸' : '▶';
     dom.btnPlayPause.title = isRunning ? 'Duraklat' : 'Devam et';
@@ -377,11 +387,16 @@
     if (!state.song) {
       return;
     }
+    if (getEffectiveMode() === 'free') {
+      dom.songTitle.textContent = 'Benim melodim';
+      dom.songBadge.textContent = preview ? 'Dinliyorum' : 'Serbest';
+      return;
+    }
     if (dom.songTitle) {
       dom.songTitle.textContent = state.song.title || 'Piyano Sahnesi';
     }
     if (dom.songBadge) {
-      var ts = state.song.timeSig || '2/4';
+      var ts = Array.isArray(state.song.timeSig) ? state.song.timeSig.join('/') : (state.song.timeSig || '2/4');
       var count = (state.song.notes && state.song.notes.length) || 0;
       dom.songBadge.textContent = ts + ' · ' + count + ' nota';
     }
@@ -393,7 +408,7 @@
     }
     var effMode = getEffectiveMode();
     if (effMode === 'free') {
-      dom.scoreStars.textContent = '⭐ ' + state.freeNotesPlayed;
+      dom.scoreStars.textContent = '♫ ' + freeTake.length + '/32';
       return;
     }
     var total = (state.song && state.song.notes && state.song.notes.length) || 0;
@@ -442,12 +457,21 @@
       }
     }
 
+    if (effMode !== 'listen' && state.score > 0 && !state.song.isPractice) {
+      progress.best[state.songId] = Math.max(progress.best[state.songId] || 0, stars);
+      saveProgress();
+      updateSongSelectionUI(state.songId);
+    }
+    document.getElementById('btn-practice').textContent = state.song.isPractice ? '♫ Tüm şarkı' : '♫ Mini prova';
+    document.getElementById('cel-title').textContent = state.song.isPractice ? 'Prova bitti!' :
+      effMode === 'listen' ? 'Şimdi sıra sende!' : state.score > 0 ? 'Tebrikler Feza!' : 'Birlikte deneyelim!';
     if (dom.celStars) {
       var starHtml = '';
       for (var i = 0; i < 3; i++) {
-        starHtml += i < stars ? '⭐' : '☆';
+        starHtml += '<span class="cel-star' + (i < stars ? ' lit' : '') + '">★</span>';
       }
-      dom.celStars.textContent = starHtml;
+      dom.celStars.innerHTML = starHtml;
+      dom.celStars.setAttribute('aria-label', stars + ' yıldız');
     }
     if (dom.celStats) {
       dom.celStats.textContent = statsText;
@@ -463,6 +487,7 @@
       dom.btnCelMode.textContent = MODE_NEXT_LABEL[effMode] || 'Diğer Mod';
     }
 
+    dom.celebrationOverlay.classList.remove('hidden');
     dom.celebrationOverlay.style.display = '';
     dom.celebrationOverlay.classList.add('is-visible', 'show', 'open');
     dom.celebrationOverlay.setAttribute('aria-hidden', 'false');
@@ -485,6 +510,9 @@
   }
 
   function resetPlaybackState() {
+    preview = null;
+    safeCall(FPO.Audio, 'silence');
+    updateSongHeaderUI();
     clearAllAutoPressed();
     clearGuides();
     safeCall(FPO.Piano, 'clearPressed');
@@ -492,6 +520,7 @@
 
     state.pressedKeys = {};
     state.liveNotes = [];
+    trouble = {};
     state.hitMap = {};
     state.autoPlayedMap = {};
     state.chordPlayedMap = {};
@@ -505,7 +534,6 @@
     state.missCount = 0;
     state.streak = 0;
     state.maxStreak = 0;
-    state.nextPraiseAt = pickNextPraiseInterval();
     state.finished = false;
     state.paused = false;
 
@@ -546,7 +574,19 @@
     }
     for (var i = 0; i < dom.songButtons.length; i++) {
       var btn = dom.songButtons[i];
-      var isCurrent = btn.getAttribute('data-song-id') === songId;
+      var id = btn.getAttribute('data-song-id');
+      var isCurrent = id === songId;
+      var best = progress.best[id];
+      if (best) {
+        var ribbon = btn.querySelector('.won-stars');
+        if (!ribbon) {
+          ribbon = document.createElement('span');
+          ribbon.className = 'won-stars';
+          btn.appendChild(ribbon);
+        }
+        ribbon.textContent = '★★★'.slice(0, best);
+        btn.setAttribute('aria-label', (i+1) + '. ' + btn.querySelector('.step-label').textContent + ', ' + best + ' yıldız');
+      }
       var badge = btn.querySelector('.step-badge');
       if (isCurrent) {
         btn.classList.add('current');
@@ -566,6 +606,41 @@
     }
   }
 
+  // İki ölçülük prova. Başarı puanı yalnızca tam şarkıda kaydedilir.
+  function practice() {
+    if (state.song.isPractice) { loadSong(state.songId); return; }
+    var song = state.song;
+    var size = 2 * getBeatsPerMeasure(song);
+    var start = Math.floor(Math.max(0, Math.min(song.totalBeats - 0.01, state.beat)) / size) * size;
+    if (state.finished) {
+      var misses = {};
+      var max = 0;
+      start = 0;
+      song.notes.forEach(function(n) {
+        var block = Math.floor(n.beat / size) * size;
+        var errors = state.hitMap[n.id] === 'miss' ? 1 : trouble[n.id] || 0;
+        misses[block] = (misses[block] || 0) + errors;
+        if (misses[block] > max) { max = misses[block]; start = block; }
+      });
+    }
+    function excerpt(notes) {
+      return notes.filter(function(n) {return n.beat >= start && n.beat < start + size;})
+        .map(function(n) {
+          var part = Object.assign({}, n, {beat:n.beat - start});
+          if (part.measure) part.measure -= start / (size / 2);
+          return part;
+        });
+    }
+    var cut = Object.assign({}, song, {isPractice:true, title:'Prova · ' + song.title,
+      notes:excerpt(song.notes), chords:excerpt(song.chords || []),
+      totalBeats:Math.min(size, song.totalBeats-start)});
+    if (!cut.notes.length) return;
+    state.mode = 'play-mode';
+    state.playStyle = 'wait';
+    updateModeTabsUI();
+    applySong(cut);
+  }
+
   function loadSong(songId) {
     var song = safeCall(FPO.Songs, 'getSong', songId);
     if (!song && FPO.Songs && typeof FPO.Songs.listSongs === 'function') {
@@ -578,6 +653,11 @@
       return false;
     }
     state.songId = song.id || songId;
+    saveProgress();
+    return applySong(song);
+  }
+
+  function applySong(song) {
     state.song = song;
     state.bpm = getBpmForTempo(song, state.tempoMode);
 
@@ -752,7 +832,9 @@
 
     safeCall(FPO.Audio, 'playSfx', 'fanfare');
     safeCall(FPO.Characters, 'triggerCelebrate');
-    safeCall(FPO.Voice, 'play', 'final');
+    if (getEffectiveMode() !== 'listen' && !state.song.isPractice && state.score >= state.song.notes.length * 0.8) {
+      safeCall(FPO.Voice, 'play', 'final');
+    }
     setBanner();
     showCelebration();
   }
@@ -786,7 +868,7 @@
           safeCall(FPO.Audio, 'playPiano', n.key, durSec, 0.85);
           pressAutoKey(n.key, n.hand, n.duration || 1);
           safeCall(FPO.Highway, 'spawnHitEffect', n.key, n.hand, 'great');
-          safeCall(FPO.Characters, 'triggerHit', n.hand, 'great');
+          safeCall(FPO.Characters, 'triggerHit', n.hand, 'great', n.key);
           state.lastHitMs = state.nowMs;
           state.lastHand = n.hand || 'right';
           updateScoreUI();
@@ -836,7 +918,7 @@
 
     state.beat = nextBeat;
 
-    if (state.beat >= (song.totalBeats || 0) + END_TAIL_BEATS) {
+    if (!earliest && (!notes.length || state.beat >= notes[notes.length-1].beat + state.bpm / 60)) {
       finishSong();
     }
   }
@@ -878,7 +960,41 @@
   }
 
   // --- Piyano Tuş Olayları ---
+  // Yalnızca nota, vuruş zamanı ve süre tutulur. Mikrofon ya da ses kaydı yok.
+  function endPreview() {
+    preview = null;
+    clearAllAutoPressed();
+    updateSongHeaderUI();
+    updatePlayPauseUI();
+  }
+
+  function togglePreview() {
+    if (preview) {
+      safeCall(FPO.Audio, 'silence');
+      endPreview();
+    } else if (freeTake.length) {
+      preview = {index:0, due:state.nowMs};
+      updateSongHeaderUI();
+      updatePlayPauseUI();
+    }
+  }
+
+  function stepPreview() {
+    while (preview && state.nowMs >= preview.due) {
+      var n = freeTake[preview.index++];
+      if (!n) { endPreview(); return; }
+      safeCall(FPO.Audio, 'playPiano', n.key, n.duration, 0.9);
+      pressAutoKey(n.key, n.hand, n.duration * state.bpm / 60);
+      safeCall(FPO.Highway, 'spawnHitEffect', n.key, n.hand, 'great');
+      safeCall(FPO.Characters, 'triggerHit', n.hand, 'great', n.key);
+      var next = freeTake[preview.index];
+      preview.due += next ? Math.min(1500, next.at - n.at) : Math.max(360, n.duration * 1000);
+    }
+  }
+
   function handleNoteDown(keyId) {
+    if (!state.started || state.finished || state.paused) return;
+    if (preview) togglePreview();
     // Kullanıcı dokunduğunda ses motoru hazır değilse başlat
     safeCall(FPO.Audio, 'init');
 
@@ -893,6 +1009,11 @@
 
     var effMode = getEffectiveMode();
     if (effMode === 'free') {
+      var takeNote = {key:keyId, hand:hand, at:performance.now(), duration:0.4};
+      state.pressedKeys[keyId].takeNote = takeNote;
+      freeTake.push(takeNote);
+      if (freeTake.length > 32) freeTake.shift();
+      updatePlayPauseUI();
       state.freeNotesPlayed += 1;
       state.lastHitMs = state.nowMs;
       state.lastHand = hand;
@@ -908,7 +1029,7 @@
         state.liveNotes.shift();
       }
       safeCall(FPO.Highway, 'spawnHitEffect', keyId, hand, 'hit');
-      safeCall(FPO.Characters, 'triggerHit', hand, 'hit');
+      safeCall(FPO.Characters, 'triggerHit', hand, 'hit', keyId);
       updateScoreUI();
       return;
     }
@@ -939,10 +1060,9 @@
           state.lastHand = matchedNote.hand || hand;
 
           safeCall(FPO.Highway, 'spawnHitEffect', matchedNote.key, matchedNote.hand, 'great');
-          safeCall(FPO.Characters, 'triggerHit', matchedNote.hand, 'great');
+          safeCall(FPO.Characters, 'triggerHit', matchedNote.hand, 'great', keyId);
           safeCall(FPO.Audio, 'playSfx', 'great');
           updateScoreUI();
-          maybePraise();
 
           if (state.waitingNotes.length === 0) {
             triggerChordsAtBeat(matchedNote.beat);
@@ -952,6 +1072,8 @@
             setWaitingNotes(state.waitingNotes);
           }
         } else {
+          var id = state.waitingNotes[0].id;
+          trouble[id] = (trouble[id] || 0) + 1;
           // Yanlış tuş: ceza yok, parlayan rehber tuş zaten görünüyor
           setBanner();
         }
@@ -1000,18 +1122,19 @@
         state.lastHand = bestNote.hand || hand;
 
         safeCall(FPO.Highway, 'spawnHitEffect', bestNote.key, bestNote.hand, quality);
-        safeCall(FPO.Characters, 'triggerHit', bestNote.hand, quality);
+        safeCall(FPO.Characters, 'triggerHit', bestNote.hand, quality, keyId);
         safeCall(FPO.Audio, 'playSfx', quality);
         updateScoreUI();
-        maybePraise();
       } else {
         // Zamanlama dışı basışta yumuşak görsel tepki, ceza yok
-        safeCall(FPO.Characters, 'triggerHit', hand, 'hit');
+        safeCall(FPO.Characters, 'triggerHit', hand, 'hit', keyId);
       }
     }
   }
 
   function handleNoteUp(keyId) {
+    var n = state.pressedKeys[keyId] && state.pressedKeys[keyId].takeNote;
+    if (n) n.duration = Math.min(2, Math.max(0.2, (performance.now() - n.at) / 1000));
     safeCall(FPO.Audio, 'noteOff', keyId);
     delete state.pressedKeys[keyId];
   }
@@ -1063,6 +1186,7 @@
     state.nowMs = nowMs;
 
     updateAutoReleases(nowMs);
+    if (preview) stepPreview();
 
     var effMode = getEffectiveMode();
     if (state.bannerUntilMs && nowMs >= state.bannerUntilMs) {
@@ -1104,7 +1228,6 @@
     safeCall(FPO.Audio, 'setMuted', state.muted);
     safeCall(FPO.Voice, 'init');
     safeCall(FPO.Voice, 'setMuted', state.muted);
-    safeCall(FPO.Voice, 'play', 'hosgeldin');
 
     if (menuCloseTimer) {
       window.clearTimeout(menuCloseTimer);
@@ -1127,6 +1250,10 @@
   }
 
   function openMenu() {
+    preview = null;
+    safeCall(FPO.Audio, 'silence');
+    state.started = false;
+    if (state.song && state.song.isPractice) loadSong(state.songId);
     if (menuCloseTimer) {
       window.clearTimeout(menuCloseTimer);
       menuCloseTimer = null;
@@ -1197,7 +1324,6 @@
     state.tempoMode = next;
     state.bpm = getBpmForTempo(state.song, state.tempoMode);
     updateTempoUI();
-    resetPlaybackState();
   }
 
   function setTempo(tempoMode) {
@@ -1210,7 +1336,6 @@
     state.tempoMode = tempoMode;
     state.bpm = getBpmForTempo(state.song, state.tempoMode);
     updateTempoUI();
-    resetPlaybackState();
   }
 
   function toggleMute() {
@@ -1226,8 +1351,7 @@
       return;
     }
     if (getEffectiveMode() === 'free') {
-      state.liveNotes = [];
-      setBanner();
+      togglePreview();
       return;
     }
     if (state.finished) {
@@ -1236,6 +1360,7 @@
     }
     state.paused = !state.paused;
     if (state.paused) {
+      safeCall(FPO.Audio, 'silence');
       clearAllAutoPressed();
     }
     setBanner();
@@ -1272,6 +1397,20 @@
 
   // --- Olay Bağlayıcılar ---
   function bindEvents() {
+    document.getElementById('btn-new-take').addEventListener('click', function() {
+      freeTake = [];
+      state.freeNotesPlayed = 0;
+      resetPlaybackState();
+    });
+    document.getElementById('btn-practice').addEventListener('click', practice);
+    document.getElementById('btn-excerpt').addEventListener('click', practice);
+    document.getElementById('btn-from-top').addEventListener('click', replay);
+    document.getElementById('btn-resume').addEventListener('click', togglePlayPause);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && preview) togglePreview();
+      if (document.hidden) safeCall(FPO.Audio, 'silence');
+      if (document.hidden && state.started && state.playing && !state.paused) togglePlayPause();
+    });
     if (dom.btnStart) {
       dom.btnStart.addEventListener('click', startGame);
     }
@@ -1369,7 +1508,8 @@
     hideCelebration();
     bindEvents();
 
-    loadSong(DEFAULT_SONG_ID);
+    restoreProgress();
+    loadSong(progress.last);
     handleResize();
     startLoop();
   }

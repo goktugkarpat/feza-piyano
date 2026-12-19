@@ -8,12 +8,6 @@ import sys
 import tempfile
 
 import edge_tts
-import edge_tts.communicate as _etc
-
-# Eski okuma sunucusu bazı bölgelerde 403 veriyor; aynı anahtar Edge'in yeni sunucusunda çalışıyor.
-_ANAHTAR = "6A5AA1D4EAFF4E9FB37E23D68491D6F4"
-_etc.WSS_URL = "wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?Ocp-Apim-Subscription-Key=" + _ANAHTAR
-_etc.WSS_HEADERS["Ocp-Apim-Subscription-Key"] = _ANAHTAR
 
 KOK = os.path.dirname(os.path.abspath(__file__))
 SES = "tr-TR-EmelNeural"

@@ -1,5 +1,5 @@
 const ONEK = 'feza-piyano-';
-const CACHE = ONEK + 'v1';
+const CACHE = ONEK + 'v2-akustik-1';
 
 const CORE = [
   './',
@@ -13,6 +13,8 @@ const CORE = [
   './resim/feza_sevin.png',
   './src/music-theory.js',
   './src/data-songs.js',
+  './src/upright.js',
+  './sesler/final.mp3',
   './src/audio-engine.js',
   './src/voice.js',
   './src/staff-renderer.js',
@@ -25,7 +27,7 @@ const CORE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => cache.addAll(CORE.map(path => new Request(path, {cache:'reload'})))).then(() => self.skipWaiting())
   );
 });
 
@@ -46,7 +48,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (!url.href.startsWith(self.registration.scope)) return;
 
   const isHtml =
     req.mode === 'navigate' ||
@@ -64,14 +66,14 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+        .catch(() => caches.open(CACHE).then(c => c.match(req)).then((cached) => cached || caches.open(CACHE).then(c => c.match('./index.html'))))
     );
     return;
   }
 
   // Diğer tüm dosyalar için önce önbellek, yoksa ağ
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.open(CACHE).then(c => c.match(req)).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
         if (res && res.status === 200) {

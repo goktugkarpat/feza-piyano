@@ -336,7 +336,21 @@
 
   // ---- GÜNCELLEME ----
 
+  var songKey = '', songTime = 0;
   function update(dt) {
+    var song = FPO.Game && FPO.Game.getState ? FPO.Game.getState().songId : 'tren';
+    if (songKey !== song) {
+      if (songKey) {
+        fezaState.jumpProgress = 0;
+        fezaState.happyHold = 0.95;
+        leftMascot.hop = rightMascot.hop = 1;
+        spawnFloatingNote('left', 3);
+        spawnFloatingNote('right', 10);
+      }
+      songKey = song;
+      songTime = 0;
+    }
+    songTime += dt;
     time += dt;
 
     // Melodi zamanlayıcısı
@@ -531,6 +545,7 @@
     }
 
     // 6. Sahne arkasında yumuşak tepeler
+    drawToyTown(layout);
     drawBackgroundHills(layout);
 
     // 7. 2 sıcak hareketli sahne spot hüzmesi
@@ -606,6 +621,155 @@
     ctx.beginPath();
     ctx.ellipse(6, -10, 26, 9, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+  }
+
+  // Minyatür kasaba sahne dekorunun bir parçası. Kamera sabit, oyuncaklar ray boyunca hareket eder.
+  var toyPictures = Object.create(null);
+  function drawSongPuppet(w, rail) {
+    var art = toyPictures[songKey];
+    if (!art) {
+      var tile = document.querySelector('[data-song-id="' + songKey + '"] .step-art svg');
+      if (!tile) return;
+      var svg = tile.cloneNode(true);
+      svg.setAttribute('width', '176');
+      svg.setAttribute('height', '152');
+      art = toyPictures[songKey] = new Image();
+      art.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    }
+    if (!art.complete || !art.naturalWidth) return;
+    var bee = songKey === 'ari-viz-viz';
+    var march = songKey === 'yasli-cucelerin-marsi';
+    var t = songTime;
+    var swing = Math.cos(t * 2.7) * Math.exp(-t * .8);
+    var x = w * .234 + (bee ? 43 * Math.sin(t*1.7) : 14 * swing);
+    var y = rail - 47 + (bee ? 14 * Math.sin(t*3.4) : 7 * Math.sin(t*2));
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(bee ? Math.cos(t*1.7)*.17 : .18 * swing + .075 * Math.sin(t*2));
+    if (!bee) {
+      ctx.strokeStyle = '#deb076';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(0, -23);
+      ctx.lineTo(0, -rail);
+      ctx.stroke();
+      ctx.fillStyle = '#ffe28a';
+      ctx.strokeStyle = '#302555';
+      ctx.beginPath(); ctx.arc(0,-26,5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffefd2';
+      ctx.beginPath(); ctx.arc(0,0,26,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#ffc965';
+      ctx.lineWidth = 3; ctx.stroke();
+    }
+    var pop = march ? .94 + .1 * Math.abs(Math.cos(t*4)) : 1;
+    ctx.scale(1,pop);
+    ctx.drawImage(art,-26,-22,52,45);
+    ctx.restore();
+  }
+
+  function drawToyTown(layout) {
+    var s = Math.min(width / 960, height / 635);
+    var w = width / s, h = layout.stageY / s;
+    var rail = h * 0.655;
+    ctx.save();
+    ctx.scale(s, s);
+    ctx.lineJoin = 'round';
+    var twilight = ctx.createLinearGradient(0, rail - 74, 0, h);
+    twilight.addColorStop(0, 'rgba(216,133,250,0)');
+    twilight.addColorStop(0.53, 'rgba(245,161,193,.45)');
+    twilight.addColorStop(1, 'rgba(249,184,93,0)');
+    ctx.fillStyle = twilight;
+    ctx.fillRect(0, rail - 74, w, h - rail + 74);
+
+    // Gecenin içinde şarkı temposunda parlayan pencereler
+    for (var i = 0; i < w / 31; i++) {
+      var x = 31 * i;
+      var y = rail + 29 + Math.sin(i * 1.16) * 21;
+      ctx.fillStyle = ['#47467e', '#525185', '#424078'][i % 3];
+      ctx.beginPath();
+      ctx.moveTo(x, h);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + 16, y - (i % 4 === 0 ? 29 : 13));
+      ctx.lineTo(x + 32, y);
+      ctx.lineTo(x + 32, h);
+      ctx.fill();
+      ctx.fillStyle = '#ffce83';
+      ctx.globalAlpha = .55 + .24 * Math.sin(i + time * 2);
+      ctx.fillRect(x + 7, y + 7, 5, 8);
+      if (i % 3 !== 1) ctx.fillRect(x + 19, y + 7, 5, 8);
+      ctx.globalAlpha = 1;
+    }
+    if (songKey === 'tren') {
+      ctx.fillStyle = '#303067';
+      ctx.fillRect(0, rail, w, 5);
+      ctx.fillStyle = '#9270a2';
+      ctx.fillRect(0, rail, w, 1.5);
+      ctx.strokeStyle = '#303067';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      for (var j = 0; j < w; j += 54) {
+        ctx.moveTo(j, h);
+        ctx.lineTo(j, rail + 29);
+        ctx.arc(j + 27, rail + 29, 27, Math.PI, Math.PI * 2);
+        ctx.lineTo(j + 54, h);
+      }
+      ctx.stroke();
+      var nose = ((songTime * 63 + w * .23) % (w + 140)) - 12;
+      ctx.translate(nose, rail);
+      ctx.strokeStyle = '#25234c';
+      ctx.lineWidth = 2;
+      for (var a = 0; a < 3; a++) {
+        ctx.save();
+        ctx.translate(-a * 40, 0);
+        ctx.fillStyle = ['#ef7159','#62bebc','#d79056'][a];
+        roundRect(ctx, -34, -20, 36, 15, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillRect(-32,-29,14,14);
+        ctx.strokeRect(-32,-29,14,11);
+        ctx.fillStyle = '#ffd27e';
+        ctx.fillRect(-29,-26,8,6);
+        if (a === 0) {
+          ctx.fillStyle = '#352855';
+          ctx.fillRect(-10, -29, 7, 9);
+          ctx.fillRect(-12, -30, 11, 3);
+          ctx.fillStyle = '#fff1ab';
+          ctx.fillRect(0,-16,4,6);
+        } else ctx.fillRect(-15,-17,12,7);
+        ctx.fillStyle = '#302755';
+        ctx.fillRect(-35,-31,19,4);
+        for (var b = 0; b < 2; b++) {
+          ctx.beginPath(); ctx.arc(-26 + b*20, -5, 5, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#ffcf7b';
+          ctx.fillRect(-28 + b*20 + Math.sin(time*12), -7 + Math.cos(time*12), 4, 4);
+          ctx.fillStyle = '#302755';
+        }
+        ctx.restore();
+      }
+      for (var p = 0; p < 5; p++) {
+        var t = (songTime * .6 + p * .2) % 1;
+        ctx.fillStyle = '#fbf6f6';
+        ctx.globalAlpha = (1-t)*.6;
+        ctx.beginPath(); ctx.arc(-6 - t * 50, -33 - 27 * t, 3 + t * 9, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      // Gök fenerleri
+      for (var n = 0; n < 6; n++) {
+        var f = (songTime * .09 + n * .17) % 1;
+        ctx.save();
+        ctx.translate(w * ([.15,.27,.82,.86,.19,.79][n]) + Math.sin(time + n) * 12,rail + 4 - f * 108);
+        ctx.rotate(.16 * Math.sin(time + n));
+        ctx.globalAlpha = Math.sin(f * Math.PI) * .94;
+        ctx.fillStyle = ({'gel-keyfim-gel':'#b69afa','yasli-cucelerin-marsi':'#fa8154','ari-viz-viz':'#ffc144','ceviz-adam':'#f79f75'})[songKey] || '#ffa652';
+        ctx.beginPath();ctx.ellipse(0,0,9,12,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle = '#fff4ae';
+        ctx.beginPath();ctx.ellipse(0,2,4,9,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle = '#452b55';ctx.fillRect(-5,10,10,3);
+        ctx.restore();
+      }
+      drawSongPuppet(w, rail);
+    }
     ctx.restore();
   }
 

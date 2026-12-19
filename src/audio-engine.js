@@ -121,7 +121,7 @@
           reverbNode = ctx.createConvolver();
           reverbNode.buffer = createRoomImpulse(ctx, 0.65, 2.8);
           reverbSend = ctx.createGain();
-          reverbSend.gain.value = 0.2;
+          reverbSend.gain.value = 0.105;
           reverbSend.connect(reverbNode);
           reverbNode.connect(masterGain);
         } catch (reverbErr) {
@@ -180,6 +180,57 @@
     return Date.now() / 1000;
   }
 
+  // Prepare the two dynamics before the first touch, without opening the speakers.
+  var samples = {H: [], L: []};
+  var sounding = new Set();
+  async function preparePiano() {
+    var Decoder = global.OfflineAudioContext || global.webkitOfflineAudioContext;
+    if (!FPO.upright || !Decoder) return 0;
+    var decoder = new Decoder(2, 1, 44100);
+    await Promise.all(Object.keys(FPO.upright).map(async function (id) {
+      try {
+        var bytes = Uint8Array.from(atob(FPO.upright[id]), function (c) { return c.charCodeAt(0); });
+        var buf = await decoder.decodeAudioData(bytes.buffer);
+        var a = buf.getChannelData(0), b = buf.getChannelData(1), i = 0;
+        while (i < buf.sampleRate / 8 && Math.max(Math.abs(a[i]), Math.abs(b[i])) < .005) i++;
+        samples[id.slice(-1)].push({root: parseInt(id,10), buf: buf, offset: Math.max(0,i / buf.sampleRate - .002)});
+      } catch (_) { /* use the oscillator piano if decoding is unavailable */ }
+    }));
+    return samples.H.length + samples.L.length;
+  }
+  var pianoReady = preparePiano().catch(function () { return 0; });
+
+  function sampledVoice(midi, vel, duration, held) {
+    var list = samples[vel >= .78 ? 'H' : 'L'];
+    if (!list.length) return null;
+    var tone = list.reduce(function (a,b) {
+      return Math.abs(a.root-midi) <= Math.abs(b.root-midi) ? a : b;
+    });
+    if (Math.abs(tone.root-midi) > 5) return null;
+    var src = ctx.createBufferSource(), amp = ctx.createGain(), start = ctx.currentTime;
+    src.buffer = tone.buf;
+    // Compensate for the slightly flat B3 attack in the forte recording.
+    if (tone.root === 59) src.detune.value = 7;
+    src.playbackRate.value = Math.pow(2,(midi-tone.root)/12);
+    amp.gain.value = .82 * vel;
+    src.connect(amp);
+    amp.connect(masterGain);
+    if (reverbSend) amp.connect(reverbSend);
+    function release(time, tail) {
+      amp.gain.cancelScheduledValues(time);
+      amp.gain.setTargetAtTime(0, time, tail/6);
+      src.stop(time+tail);
+    }
+    var voice = {stop: function (tail) {
+      if (sounding.has(voice)) release(Math.max(start+.085,ctx.currentTime),tail || .24);
+    }};
+    src.onended = function () { sounding.delete(voice); src.disconnect(); amp.disconnect(); };
+    src.start(start, tone.offset);
+    sounding.add(voice);
+    if (!held) release(start+clamp(duration || .4,.1,5), .36);
+    return voice;
+  }
+
   function createPianoVoice(keyId, durationSec, velocity, isHeld) {
     var audioCtx = init();
     if (!audioCtx || muted || !masterGain) {
@@ -190,6 +241,8 @@
     var info = getFreqAndMidi(keyId);
     var freq = info.freq;
     var midi = info.midi;
+    var sample = sampledVoice(midi,vel,durationSec,isHeld);
+    if (sample) return sample;
 
     // 0 = bas (C2 civarı), 1 = tiz (C6 civarı)
     var reg = clamp((midi - 36) / 48, 0, 1);
@@ -373,7 +426,7 @@
     var t0 = audioCtx.currentTime;
     var down = Boolean(isDownbeat);
     var baseFreq = down ? 860 : 650;
-    var peak = down ? 0.24 : 0.13;
+    var peak = down ? 0.115 : 0.065;
     var decay = down ? 0.075 : 0.05;
 
     // Ahşap blok (woodblock) tınısı: iki rezonant ton + yumuşak darbe
@@ -411,7 +464,7 @@
       cf.frequency.value = down ? 1800 : 1350;
       cf.Q.value = 3.2;
       var cg = audioCtx.createGain();
-      cg.gain.setValueAtTime(down ? 0.1 : 0.05, t0);
+      cg.gain.setValueAtTime(down ? 0.045 : 0.022, t0);
       cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.014);
       click.connect(cf);
       cf.connect(cg);
@@ -426,35 +479,7 @@
     if (!audioCtx || muted || !masterGain || !chordNotes || !chordNotes.length) return;
 
     var dur = (typeof durationSec === 'number' && isFinite(durationSec)) ? Math.max(0.1, durationSec) : 0.45;
-    var t0 = audioCtx.currentTime;
-    var perNoteGain = clamp(0.2 / Math.max(2, chordNotes.length), 0.05, 0.09);
-
-    var chordFilter = audioCtx.createBiquadFilter();
-    chordFilter.type = 'lowpass';
-    chordFilter.frequency.setValueAtTime(1150, t0);
-    chordFilter.frequency.exponentialRampToValueAtTime(620, t0 + dur);
-    chordFilter.Q.value = 0.6;
-
-    var chordEnv = audioCtx.createGain();
-    chordEnv.gain.setValueAtTime(0.0001, t0);
-    chordEnv.gain.linearRampToValueAtTime(perNoteGain, t0 + 0.016);
-    chordEnv.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.08);
-
-    chordFilter.connect(chordEnv);
-    chordEnv.connect(masterGain);
-    if (reverbSend) {
-      chordEnv.connect(reverbSend);
-    }
-
-    for (var i = 0; i < chordNotes.length; i++) {
-      var info = getFreqAndMidi(chordNotes[i]);
-      var osc = audioCtx.createOscillator();
-      osc.type = i === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(info.freq, t0);
-      osc.connect(chordFilter);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.12);
-    }
+    chordNotes.forEach(function (key) { createPianoVoice(key, dur, .185, false); });
   }
 
   function playChimeNote(audioCtx, freq, startTime, duration, volume, type) {
@@ -480,16 +505,8 @@
 
     var t0 = audioCtx.currentTime;
 
-    if (type === 'hit') {
-      // Yumuşak parıltılı zil / çınlama
-      playChimeNote(audioCtx, 1046.5, t0, 0.22, 0.09, 'sine'); // C6
-      playChimeNote(audioCtx, 1568.0, t0 + 0.015, 0.26, 0.045, 'sine'); // G6
-    } else if (type === 'great') {
-      // 2 notalı tatlı yıldız arpı
-      playChimeNote(audioCtx, 1174.7, t0, 0.28, 0.095, 'sine'); // D6
-      playChimeNote(audioCtx, 1760.0, t0 + 0.065, 0.36, 0.085, 'sine'); // A6
-      playChimeNote(audioCtx, 2349.3, t0 + 0.09, 0.28, 0.03, 'triangle'); // D7 ışıltı
-    } else if (type === 'pop') {
+    // Correct notes should be heard on their own, without extra pitches.
+    if (type === 'pop') {
       // Yumuşak baloncuk / tık
       var osc = audioCtx.createOscillator();
       var g = audioCtx.createGain();
@@ -510,8 +527,8 @@
       for (var i = 0; i < notes.length; i++) {
         var at = t0 + i * step;
         var isLast = i === notes.length - 1;
-        playChimeNote(audioCtx, notes[i], at, isLast ? 0.95 : 0.42, isLast ? 0.14 : 0.11, 'triangle');
-        playChimeNote(audioCtx, notes[i] * 2, at + 0.01, isLast ? 0.85 : 0.3, isLast ? 0.06 : 0.035, 'sine');
+        playChimeNote(audioCtx, notes[i], at, isLast ? 0.95 : 0.42, isLast ? 0.068 : 0.05, 'triangle');
+        playChimeNote(audioCtx, notes[i] * 2, at + 0.01, isLast ? 0.85 : 0.3, isLast ? 0.024 : 0.014, 'sine');
       }
       // Hafif akor desteği
       playAccompanimentChord(['C4', 'E4', 'G4'], 0.85);
@@ -519,6 +536,8 @@
   }
 
   FPO.Audio = {
+    ready: pianoReady,
+    silence: function () { sounding.forEach(function (voice) { voice.stop(.08); }); },
     init: init,
     isMuted: isMuted,
     setMuted: setMuted,

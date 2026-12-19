@@ -134,6 +134,8 @@
   }
 
   function getDwarf(key) {
+    if (key === 'lh') return dwarfs[0];
+    if (key === 'rh') return dwarfs[2];
     if (key === 'left' || key === 'bass' || key === 'L' || key === 'sol' || key === 'Sİ' || key === 'B3') {
       return dwarfs[0];
     }
@@ -143,16 +145,24 @@
     return dwarfs[1];
   }
 
+  var keyNames = { C: 'DO', D: 'RE', E: 'Mİ', F: 'FA', G: 'SOL', A: 'LA', B: 'Sİ' };
+  function stageName(key) {
+    if (!key || !keyNames[key[0]]) return '';
+    return keyNames[key[0]] + (key[1] === '#' ? '♯' : '');
+  }
   function resolveDwarfFromNote(note) {
     if (!note) return null;
     if (typeof note === 'string') {
       var u = note.toUpperCase();
+      if (/^[F-GAB]#?3$/.test(u)) return dwarfs[0];
+      if (/^[A-G]#?4$/.test(u) && u !== 'C4') return dwarfs[2];
       if (u.indexOf('C4') !== -1 || u === 'DO' || u === 'CENTER' || u === 'BOTH') return dwarfs[1];
       if (u.indexOf('B3') !== -1 || u === 'Sİ' || u === 'SI' || u === 'LEFT' || u === 'SOL') return dwarfs[0];
       if (u.indexOf('D4') !== -1 || u === 'RE' || u === 'RIGHT' || u === 'SAG' || u === 'SAĞ') return dwarfs[2];
       return dwarfs[1];
     }
     if (typeof note === 'object') {
+      if (note.key) return resolveDwarfFromNote(note.key);
       if (note.midi === 60 || note.isMiddleC || note.note === 'C4' || note.pitch === 'C4') return dwarfs[1];
       if (note.hand === 'left' || note.hand === 'L' || note.clef === 'bass' || note.midi === 59 || note.note === 'B3') return dwarfs[0];
       if (note.hand === 'right' || note.hand === 'R' || note.clef === 'treble' || note.midi === 62 || note.note === 'D4') return dwarfs[2];
@@ -165,17 +175,18 @@
     if (!note || typeof note !== 'object') {
       return dwarf.label + (dwarf.id === 'center' ? ' · 1' : ' · ' + dwarf.handLabel + ' 2');
     }
-    var name = note.trName || note.solfege || note.label || '';
+    var name = stageName(note.key) || note.trName || note.solfege || note.label || '';
     if (!name || /^[A-Ga-g][#b]?-?\d$/.test(String(name))) {
       name = dwarf.label;
     }
     name = String(name).toUpperCase();
     var finger = note.finger !== undefined && note.finger !== null ? String(note.finger) : (dwarf.id === 'center' ? '1' : '2');
-    if (dwarf.id === 'center') {
-      return name + ' · ' + finger;
-    }
-    var hText = note.hand === 'left' || note.clef === 'bass' ? 'Sol' : 'Sağ';
+    var hText = note.hand === 'lh' || note.hand === 'left' || note.clef === 'bass' ? 'Sol' : 'Sağ';
     return name + ' · ' + hText + ' ' + finger;
+  }
+
+  function actorScale() {
+    return Math.max(0.35, Math.min(1.08, width / 478, height / 215));
   }
 
   function spawnBeatBubble(numText) {
@@ -184,7 +195,7 @@
     var stageY = height * 0.77;
     beatBubbles.push({
       x: cx + rand(-24, 24),
-      y: stageY - 56,
+      y: Math.max(22, stageY - 130 * actorScale()),
       vx: rand(-14, 14),
       vy: rand(-58, -42),
       text: String(numText),
@@ -315,12 +326,58 @@
       var by = (1 - t) * (1 - t) * (height * 0.08) + 2 * (1 - t) * t * (height * 0.22) + t * t * (height * 0.08);
       var bulbCol = ['#FDE68A', '#C4B5FD', '#A7F3D0'][b % 3];
       ctx.fillStyle = bulbCol;
-      ctx.globalAlpha = 0.6 + 0.3 * Math.sin(time * 3 + b);
+      var pulse = dwarfs[Math.floor(t * 3)].glow;
+      ctx.globalAlpha = Math.min(1, 0.6 + 0.25 * Math.sin(time * 3 + b) + pulse * 0.55);
+      if (pulse > 0.1) {
+        ctx.globalAlpha *= 0.3 * pulse;
+        ctx.beginPath();
+        ctx.arc(bx, by + 3, 5 + pulse * 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
       ctx.beginPath();
       ctx.arc(bx, by + 3, 3.6, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+  }
+
+  // Açılış perdesi küçük sahnede de devam eder. Kordonların uçları bayrak alanının dışında.
+  function drawWings(stageY) {
+    for (var side = 0; side < 2; side++) {
+      ctx.save();
+      ctx.translate(side ? width : 0, 0);
+      if (side) ctx.scale(-1,1);
+      var w = width * .126;
+      var tie = w * (.24 + .025 * Math.sin(time * 1.7 + side));
+      var velvet = ctx.createLinearGradient(0,0,w,0);
+      velvet.addColorStop(0,'#661236');
+      velvet.addColorStop(.24,'#b52551');
+      velvet.addColorStop(.42,'#8e1645');
+      velvet.addColorStop(.68,'#da385c');
+      velvet.addColorStop(1,'#93204a');
+      ctx.beginPath();
+      ctx.moveTo(-3,-2);
+      ctx.lineTo(w,-2);
+      ctx.quadraticCurveTo(w * .79, stageY * .29, tie, stageY * .55);
+      ctx.quadraticCurveTo(tie * 1.65,stageY * .79,w * .51,stageY);
+      ctx.lineTo(-3,stageY);
+      ctx.fillStyle = velvet;
+      ctx.fill();
+      ctx.strokeStyle = '#241533';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd47c';
+      ctx.beginPath();
+      ctx.moveTo(0,stageY * .51);
+      ctx.quadraticCurveTo(tie * .4,stageY * .56,tie + 2,stageY * .545);
+      ctx.stroke();
+      ctx.fillStyle = '#ffe5a2';
+      ctx.beginPath();
+      ctx.arc(tie+1,stageY * .545,2.6,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   function drawStage(stageY) {
@@ -358,12 +415,18 @@
     for (var l = 0; l < lights; l++) {
       var lx = width * (0.1 + (l / (lights - 1)) * 0.8);
       var ly = height - 8;
+      var lit = dwarfs[Math.floor(l * 3 / lights)];
       var g = ctx.createRadialGradient(lx, ly, 1, lx, ly, 14);
+      if (lit.glow > 0.25) g.addColorStop(.34, hexToRgba(lit.light, lit.glow * .7));
       g.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
       g.addColorStop(1, 'rgba(245, 158, 11, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(lx, ly, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = lit.glow > .25 ? lit.light : '#ffe7a8';
+      ctx.beginPath();
+      ctx.arc(lx, ly, 2.5 + lit.glow * 1.6, 0, Math.PI*2);
       ctx.fill();
     }
   }
@@ -446,7 +509,7 @@
     ctx.font = '800 13px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, fw * 0.42, -38 + flutter * 0.45);
+    ctx.fillText(label, fw * 0.42, -38 + flutter * 0.45, 30);
 
     ctx.restore();
   }
@@ -582,6 +645,8 @@
     var tw = ctx.measureText(text).width;
     var bw = Math.max(76, tw + 24);
     var bh = 30;
+    cx = Math.max(bw / 2 + 4, Math.min(cx, width - bw / 2 - 4));
+    cy = Math.max(cy, bh + 4);
     var bx = cx - bw / 2;
     var by = cy - bh;
 
@@ -625,7 +690,7 @@
   function drawDwarf(d, stageY, s) {
     var cx = width * d.xFrac;
     var baseY = stageY + 6;
-    var scaleFactor = Math.max(0.72, Math.min(1.08, Math.min(width / 760, height / 250)));
+    var scaleFactor = actorScale();
 
     // Yerde yumuşak gölge
     var shadowScale = Math.max(0.55, 1 + d.yOffset / 110);
@@ -663,10 +728,10 @@
 
     if (isLeft) {
       var lAngle = -0.35 - Math.sin(d.wave) * (0.22 + d.waveBoost * 0.45) - d.armRaise * 0.35;
-      drawFlag(-31, -38 - d.armRaise * 12, lAngle, 'Sİ', d.color, d.light, d.dark, -1);
+      drawFlag(-31, -38 - d.armRaise * 12, lAngle, d.flagLabel || 'Sİ', d.color, d.light, d.dark, -1);
     } else if (isRight) {
       var rAngle = 0.35 + Math.sin(d.wave) * (0.22 + d.waveBoost * 0.45) + d.armRaise * 0.35;
-      drawFlag(31, -38 - d.armRaise * 12, rAngle, 'RE', d.color, d.light, d.dark, 1);
+      drawFlag(31, -38 - d.armRaise * 12, rAngle, d.flagLabel || 'RE', d.color, d.light, d.dark, 1);
     }
 
     // Pofuduk yuvarlak gövde
@@ -886,14 +951,14 @@
     resize();
   }
 
-  function triggerHit(hand, quality) {
-    var d = getDwarf(hand);
+  function triggerHit(hand, quality, key) {
+    var d = resolveDwarfFromNote(key) || getDwarf(hand);
     if (!d) return;
     var qBoost = 1;
     if (quality === 'perfect' || quality === 'great' || (typeof quality === 'number' && quality >= 0.85)) {
       qBoost = 1.25;
     }
-    d.vy = -215 * qBoost;
+    d.vy = -Math.min(215 * qBoost, Math.sqrt(1520 * Math.max(0, Math.min(42, height * 0.16) + d.yOffset)));
     d.scaleX = 0.84;
     d.scaleY = 1.22;
     d.waveBoost = 1.0;
@@ -923,12 +988,14 @@
     time += safeDt;
 
     var s = state || {};
-    var waitingDwarf = resolveDwarfFromNote(s.waitingNote);
-    var activeDwarf = resolveDwarfFromNote(s.activeNote);
-    var beatsPerMeasure = Number(s.beatsPerMeasure) || 2;
+    var waiting = s.waiting && s.waitingNotes ? s.waitingNotes : [];
+    var pressed = s.pressedKeys || [];
+    var auto = s.autoPressedKeys || [];
+    var beatsPerMeasure = Number(s.song && s.song.timeSig && s.song.timeSig[0]) || 4;
+    if (!s.playing || s.beat < 0) lastWholeBeat = -1;
 
     // Her "1" ve "2" vuruşunda davulcu minik sayı balonu çıkarır
-    if (typeof s.beat === 'number' && !isNaN(s.beat) && s.isPlaying !== false) {
+    if (typeof s.beat === 'number' && !isNaN(s.beat) && s.playing && !s.paused) {
       var whole = Math.floor(s.beat);
       if (whole !== lastWholeBeat && whole >= 0) {
         if (lastWholeBeat >= 0 || s.beat > 0.01) {
@@ -952,8 +1019,20 @@
     // Cüce fizik ve animasyon güncellemesi
     for (var i = 0; i < dwarfs.length; i++) {
       var d = dwarfs[i];
-      var isWaiting = waitingDwarf === d;
-      var isActive = activeDwarf === d;
+      var target = null;
+      for (var n = 0; n < waiting.length; n++) {
+        if (resolveDwarfFromNote(waiting[n]) === d) target = waiting[n];
+      }
+      var isWaiting = !!target && !s.paused && !s.finished && s.guides !== false;
+      var isActive = false;
+      d.flagLabel = isWaiting ? stageName(target.key) : '';
+      for (var k = 0; k < pressed.length + auto.length; k++) {
+        var activeKey = k < pressed.length ? pressed[k] : auto[k - pressed.length];
+        if (resolveDwarfFromNote(activeKey) === d) {
+          isActive = true;
+          if (!isWaiting) d.flagLabel = stageName(activeKey);
+        }
+      }
 
       // Göz kırpma
       d.blinkTimer -= safeDt;
@@ -964,7 +1043,7 @@
 
       // Bekleyen notada konuşma balonu & el kaldırma
       if (isWaiting) {
-        d.bubbleText = formatBubbleText(s.waitingNote, d);
+        d.bubbleText = formatBubbleText(target, d);
         d.armRaise += (1 - d.armRaise) * Math.min(1, safeDt * 8);
         d.glow = Math.max(d.glow, 0.72 + Math.sin(time * 6) * 0.18);
         if (d.yOffset >= -1 && d.vy >= 0 && Math.sin(time * 4.5) > 0.85) {
@@ -1048,6 +1127,7 @@
     var stageY = height * 0.77;
     ctx.clearRect(0, 0, width, height);
     drawBackground(stageY);
+    drawWings(stageY);
     drawStage(stageY);
 
     // Önce yan cüceler, en önde orta davulcu
@@ -1055,6 +1135,7 @@
     drawDwarf(dwarfs[2], stageY, s);
     drawDwarf(dwarfs[1], stageY, s);
 
+    if (dwarfs[1].bubbleText) beatBubbles.length = 0;
     drawParticles();
   }
 

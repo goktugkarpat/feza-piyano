@@ -192,7 +192,7 @@
   var MAX_LANE_FLASHES = 28;
   var MAX_BUBBLES = 40;
 
-  var VISIBLE_BEATS = 4.5;
+  var visibleBeats = 4.5;
   var HIT_BOTTOM_OFFSET = 28;
 
   var canvas = null;
@@ -523,7 +523,7 @@
   }
 
   function beatToY(beat, currentBeat, hitY) {
-    var pxPerBeat = (hitY - 12) / VISIBLE_BEATS;
+    var pxPerBeat = (hitY - 12) / visibleBeats;
     return hitY - (beat - currentBeat) * pxPerBeat;
   }
 
@@ -697,7 +697,7 @@
 
   function drawBeatLines(currentBeat, hitY, beatsPerMeasure) {
     var firstBeat = Math.floor(currentBeat - 0.5);
-    var lastBeat = Math.ceil(currentBeat + VISIBLE_BEATS + 0.5);
+    var lastBeat = Math.ceil(currentBeat + visibleBeats + 0.5);
     var bpm = Math.max(1, beatsPerMeasure || 2);
 
     for (var b = firstBeat; b <= lastBeat; b++) {
@@ -785,10 +785,10 @@
 
     var colors = getNotePalette(note.keyId);
     var blockW = Math.max(30, r.w - 10);
-    var blockH = Math.min(54, Math.max(40, r.w * 0.56));
+    var blockH = Math.max(24, Math.min(44, r.w * 0.56, (hitY - 12) / visibleBeats - 8));
     var yHead = isWaiting ? hitY : beatToY(note.startBeat, currentBeat, hitY);
     var isHalf = note.durationBeats > 1.01;
-    var pxPerBeat = (hitY - 12) / VISIBLE_BEATS;
+    var pxPerBeat = (hitY - 12) / visibleBeats;
 
     // Ekran dışı kontrolü
     var tailTopY = isHalf ? (yHead - note.durationBeats * pxPerBeat + blockH * 0.45) : (yHead - blockH / 2);
@@ -919,15 +919,10 @@
       ctx.fill();
       ctx.stroke();
 
-      // Küçük yönlendirici ok (üstte)
-      var arrowY = yHead - blockH / 2 - 18 - breath * 6;
-      ctx.beginPath();
-      ctx.moveTo(r.cx, arrowY + 10);
-      ctx.lineTo(r.cx - 10, arrowY - 4);
-      ctx.lineTo(r.cx + 10, arrowY - 4);
-      ctx.closePath();
-      ctx.fillStyle = '#fde047';
-      ctx.fill();
+      // Leave the next note in the same lane unobstructed.
+      var offset = blockW * 0.5 + 7 + breath * 4;
+      drawDiamond(ctx, r.cx - offset, yHead, 6 + breath * 2, '#fffacc', 0);
+      drawDiamond(ctx, r.cx + offset, yHead, 6 + breath * 2, '#fffacc', 0);
       ctx.restore();
     }
 
@@ -978,10 +973,10 @@
     ctx.restore();
 
     // İkilik notanın başında içi boş halka (kitaptaki ikilik nota ile görsel bağ)
-    if (isHalf) {
+    if (isHalf && blockW >= 77) {
       ctx.save();
       ctx.beginPath();
-      ctx.ellipse(r.cx - blockW * 0.24, yHead, 9, 7, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(r.cx - blockW * 0.27, yHead, 9, 7, -0.25, 0, Math.PI * 2);
       ctx.lineWidth = 3.2;
       ctx.strokeStyle = colors.labelColor;
       ctx.stroke();
@@ -993,7 +988,7 @@
     ctx.font = '900 ' + Math.round(Math.min(20, Math.max(14, blockW * 0.26))) + 'px "Nunito","Trebuchet MS",system-ui,sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    var textX = isHalf ? r.cx + 8 : r.cx;
+    var textX = isHalf && blockW >= 77 ? r.cx + 8 : r.cx;
     var labelStr = note.label || NOTE_LABELS[note.keyId] || note.keyId;
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
@@ -1004,17 +999,17 @@
     ctx.restore();
 
     // Orta DO (C4) için küçük altın taç ikonu
-    if (note.keyId === 'C4') {
+    if (note.keyId === 'C4' && blockW >= 60 && !isHalf) {
       drawCrownIcon(ctx, r.cx - blockW * 0.30, yHead - blockH * 0.50, 18);
     }
 
     // Sağ üst köşede yuvarlak parmak no rozeti (1 / 2)
     if (note.finger !== undefined && note.finger !== null && note.finger !== '') {
       var bx = r.cx + blockW * 0.36;
-      var by = yHead - blockH * 0.42;
+      var by = yHead - blockH * 0.36;
       ctx.save();
       ctx.beginPath();
-      ctx.arc(bx, by, 12, 0, Math.PI * 2);
+      ctx.arc(bx, by, blockW < 60 ? 8 : 10, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
       ctx.lineWidth = 2.5;
@@ -1228,6 +1223,8 @@
       var rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width || canvas.clientWidth || 800);
       height = Math.max(1, rect.height || canvas.clientHeight || 360);
+      // Keep repeated keys separated when the stage is short.
+      visibleBeats = Math.min(4.5, Math.max(2, (height - HIT_BOTTOM_OFFSET - 12) / 40));
       dpr = Math.min(2, global.devicePixelRatio || 1);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -1368,6 +1365,7 @@
       var localRects = getLocalRects();
       var activeSet = new Set(Array.isArray(st.activeKeys) ? st.activeKeys : []);
       var pressedSet = new Set(Array.isArray(st.pressedKeys) ? st.pressedKeys : []);
+      (st.autoPressedKeys || []).forEach(function (key) { pressedSet.add(key); });
       var beatsPerMeasure = st.beatsPerMeasure || (currentSong && (currentSong.beatsPerMeasure || (currentSong.timeSig && currentSong.timeSig[0]))) || 2;
 
       // Yeni basılan tuşlar için yumuşak şerit flaşı
@@ -1396,33 +1394,22 @@
         updateAndDrawFreeBubbles(safeDt, pressedSet, localRects, hitY);
       } else {
         // Akan nota blokları
-        var waiting = st.waitingNote || null;
-        var waitingId = waiting && (waiting.id !== undefined ? waiting.id : null);
-
-        for (var i = 0; i < songNotes.length; i++) {
+        var waiting = st.waitingNotes || (st.waitingNote ? [st.waitingNote] : []);
+        var held = new Set(waiting.map(function (n) { return n.id; }));
+        // Paint distant notes first. A repeated pitch must never obscure the target.
+        for (var i = songNotes.length - 1; i >= 0; i--) {
           var note = songNotes[i];
-          var isWaitingThis = waiting && (
-            (waitingId !== null && note.id === waitingId) ||
-            (waiting.keyId === note.keyId && Math.abs((waiting.startBeat || 0) - note.startBeat) < 0.01)
-          );
-          if (isWaitingThis) continue;
+          if (held.has(note.id) || (st.hitMap && st.hitMap[note.id])) continue;
           drawNoteBlock(note, currentBeat, hitY, localRects, false);
         }
-
-        // Beklemeli (Öğren) modundaki notayı en üstte altın halo ile çiz
-        if (waiting) {
-          var wKey = waiting.keyId || waiting.key || waiting.note;
-          var wHand = normalizeHand(waiting.hand);
+        waiting.forEach(function (n) {
+          var id = n.keyId || n.key || n.note;
           drawNoteBlock({
-            id: waiting.id,
-            keyId: wKey,
-            hand: wHand,
-            finger: waiting.finger !== undefined ? waiting.finger : (wHand === 'lh' ? 2 : 1),
-            startBeat: currentBeat,
-            durationBeats: waiting.durationBeats || waiting.duration || 1,
-            label: waiting.label || NOTE_LABELS[wKey] || wKey
+            id: n.id, keyId: id, hand: normalizeHand(n.hand), finger: n.finger,
+            startBeat: currentBeat, durationBeats: n.durationBeats || n.duration || n.dur || 1,
+            label: n.label || NOTE_LABELS[id] || id
           }, currentBeat, hitY, localRects, true);
-        }
+        });
       }
 
       // Basılı tuşlardan yukarı hafif vuruş ışığı

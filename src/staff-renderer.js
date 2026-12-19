@@ -221,7 +221,7 @@
     }
     if (!p) p = pitchFromMidi(60);
 
-    var hand = raw.hand;
+    var hand = raw.hand === 'lh' ? 'left' : raw.hand === 'rh' ? 'right' : raw.hand;
     var clef = raw.clef;
 
     if (!clef) {
@@ -248,7 +248,7 @@
     if (startBeat === undefined) startBeat = idx;
     startBeat = Number(startBeat) || 0;
 
-    var duration = Number(raw.duration);
+    var duration = Number(raw.duration || raw.durationBeats || raw.dur);
     if (!duration || duration <= 0) duration = 1;
 
     var label = raw.trName || raw.solfege || raw.label || p.trName;
@@ -576,7 +576,7 @@
     if (clef === 'treble') {
       if (step <= 28) {
         for (var s = 28; s >= step; s -= 2) {
-          var ly = stepToY(s, 'treble');
+          var ly = stepToY(s, 'treble') - stepToY(step, 'treble');
           el('line', {
             x1: x - lineW / 2, y1: ly, x2: x + lineW / 2, y2: ly,
             stroke: strokeColor, 'stroke-width': strokeW, 'stroke-linecap': 'round'
@@ -584,7 +584,7 @@
         }
       } else if (step >= 40) {
         for (var s2 = 40; s2 <= step; s2 += 2) {
-          var ly2 = stepToY(s2, 'treble');
+          var ly2 = stepToY(s2, 'treble') - stepToY(step, 'treble');
           el('line', {
             x1: x - lineW / 2, y1: ly2, x2: x + lineW / 2, y2: ly2,
             stroke: strokeColor, 'stroke-width': strokeW, 'stroke-linecap': 'round'
@@ -594,7 +594,7 @@
     } else {
       if (step >= 28) {
         for (var sb = 28; sb <= step; sb += 2) {
-          var lyb = stepToY(sb, 'bass');
+          var lyb = stepToY(sb, 'bass') - stepToY(step, 'bass');
           el('line', {
             x1: x - lineW / 2, y1: lyb, x2: x + lineW / 2, y2: lyb,
             stroke: strokeColor, 'stroke-width': strokeW, 'stroke-linecap': 'round'
@@ -602,7 +602,7 @@
         }
       } else if (step <= 16) {
         for (var sb2 = 16; sb2 >= step; sb2 -= 2) {
-          var lyb2 = stepToY(sb2, 'bass');
+          var lyb2 = stepToY(sb2, 'bass') - stepToY(step, 'bass');
           el('line', {
             x1: x - lineW / 2, y1: lyb2, x2: x + lineW / 2, y2: lyb2,
             stroke: strokeColor, 'stroke-width': strokeW, 'stroke-linecap': 'round'
@@ -642,7 +642,7 @@
 
     var g = el('g', {
       transform: 'translate(' + x + ',' + y + ')' + (isEmphasized ? ' scale(1.13)' : ''),
-      'data-note-id': note.id
+      'data-status': status, 'data-note-id': note.id
     }, parent);
 
     // Arka plan yumuşak parlama halkası (aktif / bekleyen notada)
@@ -713,6 +713,15 @@
         'stroke-width': '2.8',
         'stroke-linecap': 'round'
       }, g);
+      if (note.duration < 1) {
+        el('path', {
+          d: 'M' + sx + ' ' + sy2 + (stemUp ? ' q18 11 10 24 q2 -10 -10 -14 Z' : ' q18 -11 10 -24 q2 10 -10 14 Z'),
+          fill: headColor
+        }, g);
+      }
+    }
+    if (note.duration === 1.5 || note.duration === 3) {
+      el('circle', {cx: 17, cy: note.step % 2 ? 0 : -STEP_H, r: 2.7, fill: headColor}, g);
     }
 
     // Parmak numarası rozeti + nota adı (büyük, çakışmasız, parşömen hale destekli)
@@ -781,12 +790,10 @@
     var measureW = totalW / MEASURES_PER_WINDOW;
     var windowStartBeat = windowStartMeasure * state.beatsPerMeasure;
     var localBeat = beat - windowStartBeat;
-    var measureIdx = Math.floor(localBeat / state.beatsPerMeasure);
-    var beatInMeasure = localBeat - measureIdx * state.beatsPerMeasure;
-    var padX = 32;
-    var usableW = measureW - padX * 2;
-    if (state.beatsPerMeasure <= 1) return CONTENT_LEFT + measureIdx * measureW + measureW / 2;
-    return CONTENT_LEFT + measureIdx * measureW + padX + (beatInMeasure / state.beatsPerMeasure) * usableW;
+    // Centre each beat in its slot so the cursor moves at constant speed
+    // across bar lines and repeated SOL labels don't collide.
+    var beatWidth = measureW / state.beatsPerMeasure;
+    return CONTENT_LEFT + (localBeat + 0.5) * beatWidth;
   }
 
   function drawMeasureGrid(parent, windowStartMeasure) {
@@ -795,6 +802,7 @@
 
     for (var m = 0; m < MEASURES_PER_WINDOW; m++) {
       var absMeasure = windowStartMeasure + m;
+      if (absMeasure >= state.totalMeasures) break;
       var xStart = CONTENT_LEFT + m * measureW;
       var xEnd = xStart + measureW;
 
@@ -852,7 +860,7 @@
     var windowStartBeat = windowStartMeasure * state.beatsPerMeasure;
     var windowEndBeat = (windowStartMeasure + MEASURES_PER_WINDOW) * state.beatsPerMeasure;
     var clamped = Math.max(windowStartBeat - 0.15, Math.min(windowEndBeat - 0.05, beat));
-    var cx = beatToX(clamped, windowStartMeasure);
+    var cx = Math.min(CONTENT_LEFT + (CONTENT_RIGHT - CONTENT_LEFT) * Math.min(state.totalMeasures - windowStartMeasure, MEASURES_PER_WINDOW) / MEASURES_PER_WINDOW, beatToX(clamped, windowStartMeasure));
     state.cursorGroup.setAttribute('opacity', '1');
     state.cursorGroup.setAttribute('transform', 'translate(' + cx.toFixed(1) + ',0)');
   }
@@ -902,7 +910,7 @@
       if (n) parsed.push(n);
     }
 
-    parsed.sort(function (a, b) { return a.midi - b.midi; });
+    // Preserve tap order so free play reads back the child's own phrase.
 
     var center = (CONTENT_LEFT + CONTENT_RIGHT) / 2;
     var spacing = Math.min(82, (CONTENT_RIGHT - CONTENT_LEFT - 120) / Math.max(1, parsed.length));
@@ -912,17 +920,7 @@
       var x = startX + j * spacing;
       drawNoteItem(state.contentLayer, parsed[j], x, 'free');
 
-      // Anahtar etiketi alt bilgi
-      var clefInfo = el('text', {
-        x: x,
-        y: BASS_BOT + 22,
-        'text-anchor': 'middle',
-        'font-family': 'system-ui, -apple-system, sans-serif',
-        'font-size': '11',
-        'font-weight': '700',
-        fill: parsed[j].clef === 'treble' ? COLORS.rightDark : COLORS.leftDark
-      }, state.overlayLayer);
-      clefInfo.textContent = parsed[j].clef === 'treble' ? 'Sol Anahtarı' : 'Fa Anahtarı';
+
     }
   }
 
@@ -1037,7 +1035,7 @@
     }
 
     state.totalMeasures = Math.max(
-      MEASURES_PER_WINDOW,
+      1,
       Math.ceil(maxBeat / state.beatsPerMeasure)
     );
 
@@ -1085,7 +1083,17 @@
 
     var activeSet = toIdSet(s.activeNoteId);
     var waitingSet = toIdSet(s.waitingNoteId);
-    var playedSet = s.playedNoteIds ? toIdSet(s.playedNoteIds) : null;
+    (s.waitingNotes || []).forEach(function (n) { waitingSet[n.id] = true; });
+    var playedSet = s.playedNoteIds ? toIdSet(s.playedNoteIds) : s.hitMap || null;
+    if (playedSet) {
+      for (var j = 0; j < state.parsedNotes.length; j++) {
+        var n = state.parsedNotes[j];
+        if (playedSet[n.id] && playedSet[n.id] !== 'miss' &&
+            beat >= n.startBeat - 0.35 && beat < n.startBeat + n.duration && !s.finished) {
+          activeSet[n.id] = true;
+        }
+      }
+    }
 
     // Çalınmış notaların imzası (sadece eşik geçildiğinde yeniden çiz)
     var playedSig = '';

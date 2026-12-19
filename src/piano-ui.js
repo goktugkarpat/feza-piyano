@@ -284,7 +284,7 @@
       '.fpo-finger-badge{' +
         'position:absolute;' +
         'left:50%;' +
-        'bottom:58px;' +
+        'top:15%;' +
         'transform:translateX(-50%) scale(1);' +
         'width:clamp(30px,3.2vw,40px);' +
         'height:clamp(30px,3.2vw,40px);' +
@@ -374,6 +374,13 @@
         '0%{transform:translate(-50%,-50%) scale(0.55) rotate(0deg);opacity:1;}' +
         '100%{transform:translate(calc(-50% + var(--sx,0px)),calc(-50% + var(--sy,-36px))) scale(1.15) rotate(var(--sr,24deg));opacity:0;}' +
       '}';
+    style.textContent +=
+      '.fpo-key-white.is-pulse .fpo-key-label,.fpo-key-white.is-pressed .fpo-key-label,.fpo-key-white.is-auto-pressed .fpo-key-label{color:#241436;text-shadow:0 1px 2px #fff;}' +
+      '.fpo-key-white.is-pulse::after{height:9px;background:linear-gradient(#fff,#ffe889);box-shadow:0 1px 5px #97560d;}' +
+      '.fpo-finger-badge.is-visible{animation:fpoBadge 320ms ease-out;}' +
+      '@keyframes fpoBadge{from{transform:translate(-50%,-10px) scale(.65)}65%{transform:translate(-50%,2px) scale(1.1)}to{transform:translateX(-50%)}}' +
+      '@media(max-height:650px){.fpo-finger-badge{width:26px;height:26px;top:5%;border-width:2px;}}' +
+      '@media(prefers-reduced-motion:reduce){.fpo-key-white.is-pulse,.fpo-finger-badge.is-visible{animation:none!important}}';
     document.head.appendChild(style);
   }
 
@@ -490,6 +497,7 @@
     var set = state.keyPointers.get(keyId);
     if (!set || !set.has(sourceId)) return;
     set.delete(sourceId);
+    if (!set.size) state.keyPointers.delete(keyId);
     updatePressedVisual(keyId);
     if (set.size === 0 && typeof state.onNoteUp === 'function') {
       state.onNoteUp(keyId);
@@ -534,7 +542,7 @@
       state.pointerToKey.set(e.pointerId, newKey);
       pressKeySource(newKey, 'p:' + e.pointerId);
     } else {
-      state.pointerToKey.delete(e.pointerId);
+      state.pointerToKey.set(e.pointerId, null);
     }
   }
 
@@ -739,19 +747,22 @@
     },
 
     setGuides: function (list) {
-      state.guides.clear();
+      var next = new Map();
       if (Array.isArray(list)) {
         list.forEach(function (g) {
-          if (g && g.keyId) {
-            state.guides.set(g.keyId, {
-              keyId: g.keyId,
-              hand: g.hand === 'lh' ? 'lh' : 'rh',
-              finger: g.finger,
-              pulse: g.pulse !== false
-            });
-          }
+          var id = g && (g.keyId || g.key);
+          // Only the nearest pulse matters when a phrase repeats the same key.
+          if (!id || next.has(id) || g.pulse === false) return;
+          next.set(id, { keyId: id, hand: g.hand === 'lh' ? 'lh' : 'rh', finger: g.finger, pulse: true });
         });
       }
+      var changed = state.guides.size !== next.size;
+      next.forEach(function (g, id) {
+        var old = state.guides.get(id);
+        if (!old || old.hand !== g.hand || old.finger !== g.finger) changed = true;
+      });
+      if (!changed) return;
+      state.guides = next;
       applyGuidesVisual();
     },
 
