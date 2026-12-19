@@ -1060,7 +1060,7 @@ button {
   display: block;
 }
 
-.step-art-tren   { background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 100%); }
+.step-art-jingle-bells   { background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 100%); }
 .step-art-keyfim { background: linear-gradient(180deg, #F3E8FF 0%, #DDD6FE 100%); }
 .step-art-marsi  { background: linear-gradient(180deg, #FEE2E2 0%, #FECACA 100%); }
 .step-art-ari    { background: linear-gradient(180deg, #ECFCCB 0%, #D9F99D 100%); }
@@ -1845,11 +1845,11 @@ button {
 #song-strip .step-num {font-family:var(--font-sans);font-weight:1000}
 #song-strip .step-label {font:800 clamp(13px,1.52vw,18px)/1.12 var(--show-font);letter-spacing:0}
 #song-strip .step-pointer {left:auto;right:0;top:-12px;translate:50% 0}
-.step-art-minik-adimlar {background:linear-gradient(#cdfff4,#91e2cb)}
+.step-art-kucuk-kuzu {background:linear-gradient(#cdfff4,#91e2cb)}
 .step-art-kucuk-kurbaga {background:linear-gradient(#a3dfff,#75b8f0)}
-.step-art-yildiz-tozu {background:linear-gradient(#564288,#9077d6)}
-.step-art-korsan-dansi {background:linear-gradient(#b7effa,#9cdbf7)}
-.step-art-uzay-treni {background:linear-gradient(#4760b6,#777ad8)}
+.step-art-daha-dun {background:linear-gradient(#564288,#9077d6)}
+.step-art-ali-baba {background:linear-gradient(#b7effa,#9cdbf7)}
+.step-art-iyi-ki-dogdun {background:linear-gradient(#4760b6,#777ad8)}
 .song-arrow {
   position:relative;width:100%;height:var(--skip);padding:8px;
   border-radius:50%;border:3px solid #252442;

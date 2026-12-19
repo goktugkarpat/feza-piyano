@@ -133,10 +133,10 @@
   var litNote = -1;
   var scorePitch = ['C3','D3','E3','F3','G3','A3','B3','C4','D4','E4','F4','G4','A4','B4'];
   var songSkies = {
-    'minik-adimlar':'#2b798d', 'kucuk-kurbaga':'#416e9b',
-    'yildiz-tozu':'#643c94', 'korsan-dansi':'#276394','uzay-treni':'#383684',
-    'tren':'#344e8c', 'gel-keyfim-gel':'#684e92',
-    'yasli-cucelerin-marsi':'#543978', 'ari-viz-viz':'#276689','ceviz-adam':'#685577'
+    'kucuk-kuzu':'#2b798d', 'kucuk-kurbaga':'#416e9b',
+    'daha-dun':'#643c94', 'ali-baba':'#276394','iyi-ki-dogdun':'#383684',
+    'jingle-bells':'#344e8c', 'neseye-ovgu':'#684e92',
+    'frere-jacques':'#543978', 'ari-viz-viz':'#276689','ceviz-adam':'#685577'
   };
   var melodyIdx = 0;
   var melodyTimer = 0.2;
@@ -410,7 +410,7 @@
   var songKey = '', songTime = 0;
   function update(dt) {
     var state = FPO.Game && FPO.Game.getState ? FPO.Game.getState() : null;
-    var song = state ? state.songId : 'tren';
+    var song = state ? state.songId : 'jingle-bells';
     var sheet = state && state.song;
     if (sheet && sheet.notes !== scoreNotes) {
       scoreNotes = sheet.notes;
@@ -737,7 +737,7 @@
     }
     if (!art.complete || !art.naturalWidth) return;
     var bee = songKey === 'ari-viz-viz';
-    var march = songKey === 'yasli-cucelerin-marsi';
+    var march = songKey === 'frere-jacques';
     var t = songTime;
     var swing = Math.cos(t * 2.7) * Math.exp(-t * .8);
     var x = w * .234 + (bee ? 43 * Math.sin(t*1.7) : 14 * swing);
@@ -768,17 +768,17 @@
   }
 
   function drawGuest(art,w,rail,t) {
-    var chick = songKey==='minik-adimlar', frog = songKey==='kucuk-kurbaga';
-    var star = songKey==='yildiz-tozu', rocket = songKey==='uzay-treni';
-    var ship = songKey==='korsan-dansi';
-    if (!(chick || frog || star || rocket || ship)) return false;
+    var lamb = songKey==='kucuk-kuzu', frog = songKey==='kucuk-kurbaga';
+    var star = songKey==='daha-dun', cake = songKey==='iyi-ki-dogdun';
+    var farm = songKey==='ali-baba';
+    if (!(lamb || frog || star || cake || farm)) return false;
     ctx.save();
     var x=w*.209, y=rail-52;
     var turn = Math.sin(t*2)*.11;
     var jump = lastTouch ? Math.sin(Math.min(1,(time-lastTouch.start)/.42)*Math.PI) : 0;
     y-=jump*9;
     turn+=jump*.1;
-    if (chick) {
+    if (lamb) {
       ctx.strokeStyle='#392839';ctx.lineWidth=4;
       ctx.beginPath();
       ctx.moveTo(x-68,y+26);ctx.quadraticCurveTo(x,y+38,x+68,y+26);
@@ -799,17 +799,13 @@
       ctx.ellipse(x, y+26, 38-8*hop, 6, 0, 0, Math.PI*2);
       ctx.fillStyle='#85f7ee';ctx.fill();
       y-=hop*25;
-    } else if (ship) {
-      y += Math.sin(t*2.4)*4;
-      x += Math.cos(t*.91)*13;
-      for (var j=0; j<3;j++) {
-        ctx.beginPath();
-        ctx.moveTo(x-75+j*10,y+17+j*10);
-        for (var z=0;z<5;z++) {
-          var ww=30-j*4;
-          ctx.quadraticCurveTo(x-75+j*10+ww*(z+.5),y+18+j*10+12*Math.sin(t*3+z),x-75+j*10+ww*(z+1),y+17+j*10);
-        }
-        ctx.strokeStyle=['#c6ffff','#69d6ff','#288fca'][j];ctx.lineWidth=5;ctx.stroke();
+    } else if (farm) {
+      x+=20*Math.sin(t*.9); y-=5*Math.abs(Math.sin(t*3));
+      ctx.fillStyle='#7ac853';
+      ctx.beginPath();ctx.ellipse(x,y+30,62,10,0,0,Math.PI*2);ctx.fill();
+      for(var n=0;n<6;n++) {
+        ctx.fillStyle=n%2?'#ffeb82':'#ff9bb5';
+        ctx.beginPath();ctx.arc(x-40+n*15,y+27+4*Math.sin(n),3,0,Math.PI*2);ctx.fill();
       }
     } else {
       x+=w*.045*Math.sin(t*.91);
@@ -817,7 +813,7 @@
       for(var a=0; a<9; a++) {
         var pt = (a/9+t*.66)%1;
         ctx.globalAlpha=1-pt;
-        ctx.fillStyle=rocket ? '#ff9959':'#ffd651';
+        ctx.fillStyle=cake ? '#ff9959':'#ffd651';
         drawFourPointStar(ctx,x-15-60*pt,y+10+27*pt+7*Math.sin(a*4.3+t),6,2.4,t);
       }
       ctx.globalAlpha=1;
@@ -860,60 +856,7 @@
       if (i % 3 !== 1) ctx.fillRect(x + 19, y + 7, 5, 8);
       ctx.globalAlpha = 1;
     }
-    if (songKey === 'tren') {
-      ctx.fillStyle = '#303067';
-      ctx.fillRect(0, rail, w, 5);
-      ctx.fillStyle = '#9270a2';
-      ctx.fillRect(0, rail, w, 1.5);
-      ctx.strokeStyle = '#303067';
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      for (var j = 0; j < w; j += 54) {
-        ctx.moveTo(j, h);
-        ctx.lineTo(j, rail + 29);
-        ctx.arc(j + 27, rail + 29, 27, Math.PI, Math.PI * 2);
-        ctx.lineTo(j + 54, h);
-      }
-      ctx.stroke();
-      var nose = ((songTime * 63 + w * .23) % (w + 140)) - 12;
-      ctx.translate(nose, rail);
-      ctx.strokeStyle = '#25234c';
-      ctx.lineWidth = 2;
-      for (var a = 0; a < 3; a++) {
-        ctx.save();
-        ctx.translate(-a * 40, 0);
-        ctx.fillStyle = ['#ef7159','#62bebc','#d79056'][a];
-        roundRect(ctx, -34, -20, 36, 15, 3);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillRect(-32,-29,14,14);
-        ctx.strokeRect(-32,-29,14,11);
-        ctx.fillStyle = '#ffd27e';
-        ctx.fillRect(-29,-26,8,6);
-        if (a === 0) {
-          ctx.fillStyle = '#352855';
-          ctx.fillRect(-10, -29, 7, 9);
-          ctx.fillRect(-12, -30, 11, 3);
-          ctx.fillStyle = '#fff1ab';
-          ctx.fillRect(0,-16,4,6);
-        } else ctx.fillRect(-15,-17,12,7);
-        ctx.fillStyle = '#302755';
-        ctx.fillRect(-35,-31,19,4);
-        for (var b = 0; b < 2; b++) {
-          ctx.beginPath(); ctx.arc(-26 + b*20, -5, 5, 0, Math.PI*2); ctx.fill();
-          ctx.fillStyle = '#ffcf7b';
-          ctx.fillRect(-28 + b*20 + Math.sin(time*12), -7 + Math.cos(time*12), 4, 4);
-          ctx.fillStyle = '#302755';
-        }
-        ctx.restore();
-      }
-      for (var p = 0; p < 5; p++) {
-        var t = (songTime * .6 + p * .2) % 1;
-        ctx.fillStyle = '#fbf6f6';
-        ctx.globalAlpha = (1-t)*.6;
-        ctx.beginPath(); ctx.arc(-6 - t * 50, -33 - 27 * t, 3 + t * 9, 0, Math.PI * 2); ctx.fill();
-      }
-    } else {
+    {
       // Gök fenerleri
       for (var n = 0; n < 6; n++) {
         var f = (songTime * .09 + n * .17) % 1;
@@ -921,7 +864,7 @@
         ctx.translate(w * ([.15,.27,.82,.86,.19,.79][n]) + Math.sin(time + n) * 12,rail + 4 - f * 108);
         ctx.rotate(.16 * Math.sin(time + n));
         ctx.globalAlpha = Math.sin(f * Math.PI) * .94;
-        ctx.fillStyle = ({'gel-keyfim-gel':'#b69afa','yasli-cucelerin-marsi':'#fa8154','ari-viz-viz':'#ffc144','ceviz-adam':'#f79f75'})[songKey] || '#ffa652';
+        ctx.fillStyle = ({'neseye-ovgu':'#b69afa','frere-jacques':'#fa8154','ari-viz-viz':'#ffc144','ceviz-adam':'#f79f75'})[songKey] || '#ffa652';
         ctx.beginPath();ctx.ellipse(0,0,9,12,0,0,Math.PI*2);ctx.fill();
         ctx.fillStyle = '#fff4ae';
         ctx.beginPath();ctx.ellipse(0,2,4,9,0,0,Math.PI*2);ctx.fill();

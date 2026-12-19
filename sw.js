@@ -1,5 +1,5 @@
 const ONEK = 'feza-piyano-';
-const CACHE = ONEK + 'v7-nilufer1';
+const CACHE = ONEK + 'v9-klasikler2';
 
 const CORE = [
   './',
@@ -7,7 +7,7 @@ const CORE = [
   './fonts/Baloo2.ttf',
   './fonts/Nunito.ttf',
   './src/fonts.css?v=konser10',
-  './style.css?v=nilufer1',
+  './style.css?v=klasikler2',
   './manifest.webmanifest',
   './icons/icon-180.png',
   './icons/icon-192.png',
@@ -15,17 +15,17 @@ const CORE = [
   './resim/feza_bekle.png',
   './resim/feza_sevin.png',
   './src/music-theory.js?v=konser10',
-  './src/data-songs.js?v=nilufer1',
+  './src/data-songs.js?v=klasikler2',
   './src/upright.js?v=konser10',
   './sesler/final.mp3',
   './src/audio-engine.js?v=konser10',
   './src/voice.js?v=konser10',
   './src/staff-renderer.js?v=konser10',
-  './src/characters.js?v=nilufer1',
-  './src/highway-canvas.js?v=sadenota1',
+  './src/characters.js?v=klasikler2',
+  './src/highway-canvas.js?v=klasikler2',
   './src/piano-ui.js?v=konser10',
-  './src/menu-scene.js?v=nilufer1',
-  './src/game.js?v=nilufer1'
+  './src/menu-scene.js?v=klasikler2',
+  './src/game.js?v=klasikler2'
 ];
 
 self.addEventListener('install', (event) => {
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
   if (isHtml) {
     // An in-flight request from the outgoing worker can reopen its own cache
     // after activation. Only remove our known older releases here.
-    event.waitUntil(Promise.all(['v1','v2-akustik-1','v3-ritim3','v4-konser10','v5-sadenota1','v6-ezgi1'].map(id => caches.delete(ONEK + id))));
+    event.waitUntil(Promise.all(['v1','v2-akustik-1','v3-ritim3','v4-konser10','v5-sadenota1','v6-ezgi1','v7-nilufer1','v8-klasikler1'].map(id => caches.delete(ONEK + id))));
     // index.html için önce ağ, ağ yoksa önbellek
     event.respondWith(
       fetch(req)

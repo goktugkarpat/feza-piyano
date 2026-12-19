@@ -12,7 +12,7 @@
   var DEFAULT_SONG_ID = SONG_ORDER[0];
   // New concert starts fresh once. Previous concert remains archived in its own key.
   var DEFAULT_MODE = 'play-mode';
-  var SAVE_KEY = 'feza-piyano:konser:2';
+  var SAVE_KEY = 'feza-piyano:konser:3';
   var progress = {last: DEFAULT_SONG_ID, best: {}};
   var trouble = {};
   var freeTake = [];
@@ -391,16 +391,16 @@
 
   // Each full performance gets an encore from its own stage.
   var encores = {
-    'minik-adimlar': 'Civciv dans etti!',
-    'tren': 'Tren gara vardı!',
-    'gel-keyfim-gel': 'Sahne senin!',
+    'kucuk-kuzu': 'Kuzu zıpladı!',
+    'jingle-bells': 'Çanlar çaldı!',
+    'neseye-ovgu': 'Alkışlar sana!',
     'kucuk-kurbaga': 'Vak vak, bravo!',
-    'yasli-cucelerin-marsi': 'Haydi, alkış!',
+    'frere-jacques': 'Günaydın!',
     'ari-viz-viz': 'Arılar coştu!',
     'ceviz-adam': 'Bravo, Feza!',
-    'yildiz-tozu': 'Yıldızlar senin!',
-    'korsan-dansi': 'Aferin kaptan!',
-    'uzay-treni': 'Ay’a vardık!'
+    'daha-dun': 'Yıldızlar senin!',
+    'ali-baba': 'Çiftlik şenlendi!',
+    'iyi-ki-dogdun': 'Dilek tut!'
   };
 
   function showCelebration() {

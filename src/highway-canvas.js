@@ -1301,6 +1301,7 @@
     setSong: function (song) {
       currentSong = song || null;
       normalizeNotes(currentSong);
+      if (canvas) Highway.resize();
     },
 
     resize: function () {
@@ -1313,6 +1314,10 @@
       // Keep repeated notes separated while fitting five counts on a landscape tablet.
       var room = height - HIT_BOTTOM_OFFSET - 12;
       visibleBeats = Math.min(5.35, Math.max(1.5, room / (width >= 890 ? 44 : 47)));
+      // Leave room for the paired eighth notes in the birthday pickup.
+      if (currentSong && currentSong.notes.some(function(n){return n.duration < 1;})) {
+        visibleBeats = Math.min(visibleBeats, Math.max(1.2, room / 88));
+      }
       dpr = Math.min(2, global.devicePixelRatio || 1);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);

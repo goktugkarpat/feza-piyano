@@ -2,14 +2,14 @@
 
 **[🎹 Hemen oyna](https://goktugkarpat.github.io/feza-piyano/)** · Türkçe · 10 şarkı · 3 tempo · Tablet ve bilgisayar
 
-Feza'nın ilk konseri iki notayla başlıyor. **Minik Adımlar**’ı seç, taçlı **Do** tuşunu bul ve yanındaki **Re** ile civcive eşlik et. Renkli notalar aşağı inerken sahnedeki arkadaşların sana eşlik eder.
+**Küçük Kuzu** ile sağ elini Mi, Re ve Do üzerinde gezdir. Sonra on tanıdık melodiden birini seç. Her parçayı önce dinleyebilir, sonra renkli notaları izleyerek çalabilirsin.
 
 ![Şarkı seçimi](ekran/sahne.jpg)
 
 ## İlk konser
 
 1. Açılışta piyanonun tuşlarına, baykuşa, Feza’ya ve kurbağaya dokun. Şarkı kartlarını sağa sola kaydır veya oklarla ilerle. Bir şarkı seç, yeşil düğmeyle sahneye çık.
-2. **Çal** modunda 1, 2, 3, 4 sayımından sonra notalar akmaya başlar. Nota altın çizgiye geldiğinde aynı renkteki tuşa dokun. Melodiyi önce duymak istersen **Dinle**’yi seç.
+2. **Çal** modunda ön sayımdan sonra notalar akmaya başlar. İyi ki Doğdun’da üçe, diğer şarkılarda dörde kadar say. Nota altın çizgiye geldiğinde aynı renkteki tuşa dokun. Melodiyi önce duymak istersen **Dinle**’yi seç.
 3. **Yavaş, Orta, Hızlı** seçeneklerinden sana uygun olanı dene. Aynı nota dört sayılık da olabilir, iki sayılık da. Tuşa bir kez dokunman yeterli. Sayılar ışıklandıkça vuruşları say. Düşen notanın kuyruğu sesin ne kadar süreceğini gösterir. Parmak numaraları yalnızca üstteki portede görünür. 1 başparmak, 5 serçe parmak.
 4. Duraklatıp **Burayı çalış** ile bulunduğun iki ölçüyü tekrarla. Şarkı sonunda **Mini prova** en çok nota kaçırdığın iki ölçüyü seçer. Sonra **Tüm şarkı** ile baştan çalabilirsin.
 
@@ -19,20 +19,22 @@ Feza'nın ilk konseri iki notayla başlıyor. **Minik Adımlar**’ı seç, taç
 
 | Şarkı | Çalışma |
 | --- | --- |
-| 🐣 Minik Adımlar | Do ve Re ile uzun sesleri sayma |
-| 🚂 Tren | Sağ elle Do ve Re |
-| 🎵 Gel Keyfim Gel | Sol elle Si ve Do |
+| 🐑 Küçük Kuzu (Mary Had a Little Lamb) | Sağ elle Mi, Re, Do ve tekrarlar |
+| 🔔 Jingle Bells | Nakarattaki kısa ve uzun Mi sesleri |
+| 🎻 Neşeye Övgü | Beethoven’ın ana temasında adım adım iniş ve çıkış |
 | 🐸 Küçük Kurbağa | Sağ elle iki cümle ve üç vuruşluk sesler |
-| 👑 Yaşlı Cücelerin Marşı | İki elle Si, Do ve Re |
-| 🐝 Arı Vız Vız | Nakarat · Sol elde Si, sağ elde Do–Fa |
-| 🐻 Ceviz Adam | Sağ elle Mi–La, üç vuruşlu alkış oyunu |
-| 🌠 Yıldız Tozu | İki el arasında melodiyi devretme |
-| ⛵ Korsan Dansı | Sağ ve sol elle sırayla cevap verme |
-| 🚀 Uzay Treni | İki elde sekiz tuşa yayılan hızlı geçişler |
+| ⏰ Frère Jacques | Yankılanan cümleler ve sol elle pes Sol |
+| 🐝 Arı Vız Vız | Nakaratta sol elde Si, sağ elde Do–Fa |
+| 🐻 Ceviz Adam | Sağ elle Mi–La ve alkış ritmi |
+| 🌟 Daha Dün Annemizin | Twinkle Twinkle Little Star ile aynı ezgide Do–Sol sıçraması |
+| 🐮 Ali Babanın Çiftliği | Pes Sol ile giriş ve iki el arasında geçiş |
+| 🎂 İyi ki Doğdun | Üç zamanlı ölçü, yarım vuruşlar ve oktav sıçraması |
+
+Melodiler çocukların çalabileceği kısa piyano düzenlemeleridir. Bazılarında ana tema veya nakarat kullanılır.
 
 ## Sahnede neler oluyor?
 
-Minik Adımlar’da civcivin ayağının altındaki yapraklar çiçek açar. Küçük Kurbağa’da nilüferden nilüfere zıplayan bir kurbağa, Yıldız Tozu’nda kayan yıldız, Korsan Dansı’nda yelkenli ve Uzay Treni’nde roket müziğe eşlik eder. Açılıştaki piyanoya dokununca tabeladaki harfler de zıplar.
+Küçük Kuzu zıplar, Küçük Kurbağa nilüferlerin üzerinden geçer, İyi ki Doğdun’da pasta sahneye çıkar. Açılıştaki piyanoya dokununca tabeladaki harfler de zıplar.
 
 Konser biletindeki **Şarkılar** düğmesi seni son seçtiğin karta götürür. **Sonraki Şarkı** ile sıradaki parçaya geçebilirsin.
 
