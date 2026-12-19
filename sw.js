@@ -1,5 +1,5 @@
 const ONEK = 'feza-piyano-';
-const CACHE = ONEK + 'v4-konser10';
+const CACHE = ONEK + 'v5-sadenota1';
 
 const CORE = [
   './',
@@ -22,10 +22,10 @@ const CORE = [
   './src/voice.js?v=konser10',
   './src/staff-renderer.js?v=konser10',
   './src/characters.js?v=konser10',
-  './src/highway-canvas.js?v=konser10',
+  './src/highway-canvas.js?v=sadenota1',
   './src/piano-ui.js?v=konser10',
   './src/menu-scene.js?v=konser10',
-  './src/game.js?v=konser10'
+  './src/game.js?v=sadenota1'
 ];
 
 self.addEventListener('install', (event) => {
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
   if (isHtml) {
     // An in-flight request from the outgoing worker can reopen its own cache
     // after activation. Only remove our known older releases here.
-    event.waitUntil(Promise.all(['v1','v2-akustik-1','v3-ritim3'].map(id => caches.delete(ONEK + id))));
+    event.waitUntil(Promise.all(['v1','v2-akustik-1','v3-ritim3','v4-konser10'].map(id => caches.delete(ONEK + id))));
     // index.html için önce ağ, ağ yoksa önbellek
     event.respondWith(
       fetch(req)

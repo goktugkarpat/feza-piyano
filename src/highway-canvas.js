@@ -297,7 +297,6 @@
         id: n.id !== undefined ? n.id : idx,
         keyId: keyId,
         hand: hand,
-        finger: n.finger !== undefined ? n.finger : (hand === 'lh' ? 2 : 1),
         startBeat: startBeat,
         durationBeats: Math.max(0.25, durationBeats),
         label: n.label || NOTE_LABELS[keyId] || keyId
@@ -1067,27 +1066,6 @@
     // Orta DO (C4) için küçük altın taç ikonu
     if (note.keyId === 'C4' && blockW >= 60 && !isHalf) {
       drawCrownIcon(ctx, r.cx - blockW * 0.30, yHead - blockH * 0.50, 18);
-    }
-
-    // Sağ üst köşede yuvarlak parmak no rozeti (1 / 2)
-    if (note.finger !== undefined && note.finger !== null && note.finger !== '') {
-      var bx = r.cx + blockW * (blockW < 48 ? .27 : .36);
-      var by = yHead - blockH * (blockW < 48 ? .59 : .41);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(bx, by, blockW < 60 || blockH < 29 ? 8 : 11, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = colors.bot;
-      ctx.stroke();
-
-      ctx.font = '900 ' + (blockW < 60 || blockH < 29 ? 11 : 15) + 'px "Nunito",system-ui,sans-serif';
-      ctx.fillStyle = colors.bot;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(note.finger), bx, by + 0.5);
-      ctx.restore();
     }
   }
 

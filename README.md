@@ -10,7 +10,7 @@ Feza'nın ilk konseri iki notayla başlıyor. **Minik Adımlar**’ı seç, taç
 
 1. Açılışta piyanonun tuşlarına, baykuşa, Feza’ya ve kurbağaya dokun. Şarkı kartlarını sağa sola kaydır veya oklarla sayfa değiştir. Bir şarkı seç, yeşil düğmeyle sahneye çık.
 2. **Çal** modunda 1, 2, 3, 4 sayımından sonra notalar akmaya başlar. Nota altın çizgiye geldiğinde aynı renkteki tuşa dokun. Melodiyi önce duymak istersen **Dinle**’yi seç.
-3. **Yavaş, Orta, Hızlı** seçeneklerinden sana uygun olanı dene. Aynı nota dört sayılık da olabilir, iki sayılık da. Tuşa bir kez dokunman yeterli. Sayılar ışıklandıkça vuruşları say. Notanın yanındaki küçük sayı parmağını gösterir. 1 başparmak, 5 serçe parmak.
+3. **Yavaş, Orta, Hızlı** seçeneklerinden sana uygun olanı dene. Aynı nota dört sayılık da olabilir, iki sayılık da. Tuşa bir kez dokunman yeterli. Sayılar ışıklandıkça vuruşları say. Düşen notanın kuyruğu sesin ne kadar süreceğini gösterir. Parmak numaraları yalnızca üstteki portede görünür. 1 başparmak, 5 serçe parmak.
 4. Duraklatıp **Burayı çalış** ile bulunduğun iki ölçüyü tekrarla. Şarkı sonunda **Mini prova** en çok nota kaçırdığın iki ölçüyü seçer. Sonra **Tüm şarkı** ile baştan çalabilirsin.
 
 ![Çal modunda nota ve vuruşlar](ekran/piyano.jpg)

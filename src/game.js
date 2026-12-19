@@ -88,7 +88,7 @@
     autoPressed: {},     // keyId -> { hand, releaseAtMs }
     pressedKeys: {},     // keyId -> { hand, pressedAtMs }
     liveNotes: [],       // Serbest mod ve canlı porte için son basılan notalar
-    guides: [],          // [{ key, hand, finger, noteId, pulse }]
+    guides: [],          // [{ key, hand, noteId, pulse }]
     score: 0,
     greatCount: 0,
     hitCount: 0,
@@ -791,7 +791,6 @@
         list.push({
           key: n.key,
           hand: n.hand,
-          finger: n.finger,
           noteId: n.id,
           pulse: diff <= 0.35
         });
