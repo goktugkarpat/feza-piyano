@@ -162,8 +162,8 @@
         'box-sizing:border-box;' +
         'display:flex;' +
         'justify-content:center;' +
-        'background:linear-gradient(180deg,#3d251a 0%,#261610 100%);' +
-        'border-top:4px solid #6b4328;' +
+        'background:linear-gradient(180deg,#8c5142 0%,#4b2932 7%,#321e29 42%,#542d32 79%,#28151d 100%);' +
+        'border-top:3px solid #b37c51;' +
         'box-shadow:inset 0 6px 16px rgba(0,0,0,0.48), inset 0 1px 0 rgba(253,224,71,0.22);' +
         'touch-action:none;' +
         'user-select:none;' +
@@ -179,10 +179,10 @@
         'display:flex;' +
         'align-items:stretch;' +
         'gap:2px;' +
-        'padding:0 12px;' +
+        'padding:0;' +
         'box-sizing:border-box;' +
-        'border-left:10px solid #4e2f1e;' +
-        'border-right:10px solid #4e2f1e;' +
+        'border-left:10px solid #4c2e31;' +
+        'border-right:10px solid #4c2e31;' +
         'border-radius:0 0 10px 10px;' +
         'background:#1b110c;' +
         'box-shadow:0 6px 18px rgba(0,0,0,0.42);' +
@@ -195,8 +195,8 @@
         'border:1px solid #cbd5e1;' +
         'border-top:2px solid #94a3b8;' +
         'border-radius:0 0 14px 14px;' +
-        'background:linear-gradient(180deg,#e8edf5 0%,#ffffff 10%,#fefeff 82%,#e5e9f2 100%);' +
-        'box-shadow:0 7px 0 #94a3b8, 0 10px 16px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.9);' +
+        'background:linear-gradient(180deg,#dfd7d7,#fffaf1 13%,#fffefb 76%,#fbf7f1 94%,#e6deda);' +
+        'box-shadow:0 6px 0 #ac9c9e,0 9px 10px rgba(0,0,0,.3),inset 2px 0 1px #fff,inset -2px 0 3px rgba(94,75,104,.15);' +
         'display:flex;' +
         'flex-direction:column;' +
         'justify-content:flex-end;' +
@@ -219,7 +219,7 @@
         'transition:opacity 140ms ease, background 140ms ease;' +
         'pointer-events:none;' +
       '}' +
-      '.fpo-key-white.is-song-key::after{' +
+      '.fpo-piano-bed.is-free .fpo-key-white::after,.fpo-key-white.is-song-key::after{' +
         'opacity:1;' +
         'background:linear-gradient(90deg,var(--note-top,#fde68a),var(--note-mid,#f5b942),var(--note-top,#fde68a));' +
         'box-shadow:0 1px 6px var(--note-glow,rgba(245,185,66,0.45));' +
@@ -231,7 +231,7 @@
       '}' +
       '.fpo-key-white .fpo-key-label{' +
         'font-family:"Nunito","Quicksand","Trebuchet MS",system-ui,sans-serif;' +
-        'font-size:clamp(13px,1.45vw,18px);' +
+        'font-size:clamp(14px,1.7vw,21px);' +
         'font-weight:800;' +
         'color:#64748b;' +
         'letter-spacing:0.3px;' +
@@ -239,8 +239,8 @@
         'pointer-events:none;' +
         'margin-top:4px;' +
       '}' +
-      '.fpo-key-white.is-song-key .fpo-key-label{' +
-        'font-size:clamp(18px,2.1vw,25px);' +
+      '.fpo-piano-bed.is-free .fpo-key-white .fpo-key-label,.fpo-key-white.is-song-key .fpo-key-label{' +
+        'font-size:clamp(18px,2.25vw,27px);' +
         'font-weight:900;' +
         'color:#1e293b;' +
       '}' +
@@ -318,7 +318,7 @@
         'height:54%;' +
         'border:1px solid #09090b;' +
         'border-radius:0 0 9px 9px;' +
-        'background:linear-gradient(180deg,#334155 0%,#1e293b 18%,#0f172a 82%,#020617 100%);' +
+        'background:linear-gradient(90deg,#100f20,#2d2941 8%,#211d32 17%,#151526 80%,#0c0a15);' +
         'box-shadow:0 6px 0 #020617, 0 8px 12px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.16);' +
         'z-index:3;' +
         'cursor:pointer;' +
@@ -381,6 +381,25 @@
       '@keyframes fpoBadge{from{transform:translate(-50%,-10px) scale(.65)}65%{transform:translate(-50%,2px) scale(1.1)}to{transform:translateX(-50%)}}' +
       '@media(max-height:650px){.fpo-finger-badge{width:26px;height:26px;top:5%;border-width:2px;}}' +
       '@media(prefers-reduced-motion:reduce){.fpo-key-white.is-pulse,.fpo-finger-badge.is-visible{animation:none!important}}';
+    // Lacquered case and ivory keys. Keep the moving lights non-interactive.
+    style.textContent +=
+      '.fpo-piano-shell{position:relative;}' +
+      '.fpo-key-white,.fpo-key-black{appearance:none;-webkit-appearance:none;min-width:0;padding-inline:0;}' +
+      '.fpo-key-black::before{content:"";position:absolute;pointer-events:none;inset:3% 9% 8%;border-radius:0 0 5px 5px;background:linear-gradient(160deg,rgba(255,255,255,.14),transparent 30% 70%,rgba(235,229,255,.1));box-shadow:0 1px 0 rgba(231,225,255,.26),0 4px 3px rgba(0,0,0,.32);}' +
+      '.fpo-key-white.is-auto-pressed:not(.is-pressed){transform:translateY(3px);}' +
+      '.fpo-key-white.is-auto-pressed::before{content:"✦";position:absolute;top:14%;left:50%;transform:translateX(-50%);font-size:clamp(18px,2.6vw,32px);color:#fff9d6;text-shadow:0 1px 3px var(--note-bot),0 0 12px #fff;pointer-events:none;animation:fpoKeyGleam 320ms ease-out;}' +
+      '.fpo-key-white.is-pulse.is-auto-pressed::before{display:none;}' +
+      '@keyframes fpoKeyGleam{from{transform:translate(-50%,38%) scale(.3) rotate(-30deg)}65%{transform:translate(-50%,-10%) scale(1.18) rotate(12deg)}to{transform:translateX(-50%)}}' +
+      '@media(min-width:1100px){' +
+        '.fpo-piano-shell::before,.fpo-piano-shell::after{content:"✦";position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:clamp(28px,3.1vw,48px);aspect-ratio:1;border:1px solid #ad7752;border-radius:50%;color:#ffe093;font-size:clamp(18px,2vw,30px);text-shadow:0 1px 3px #371d1a;box-shadow:inset 0 1px 5px #221421,0 1px 1px #b77c50;pointer-events:none;}' +
+        '.fpo-piano-shell::before{left:calc((100% - 960px)/4);transform:translate(-50%,-50%)}' +
+        '.fpo-piano-shell::after{right:calc((100% - 960px)/4);transform:translate(50%,-50%)}' +
+      '}' +
+      '@media(max-width:680px){.fpo-piano-bed{border-width:3px;gap:1px}.fpo-key-white{border-radius:0 0 8px 8px}.fpo-finger-badge{width:clamp(15px,4vw,26px);height:clamp(15px,4vw,26px);font-size:clamp(11px,3vw,15px);border-width:1px}.fpo-crown-svg{width:clamp(14px,4vw,26px)}}' +
+      '@media(prefers-reduced-motion:reduce){.fpo-key-white.is-auto-pressed::before,.fpo-key-spark,.fpo-key-ripple{animation:none}}';
+    style.textContent +=
+      '@media(max-width:530px){#app .fpo-piano-bed .fpo-key-white .fpo-key-label{font-size:clamp(10px,3.4vw,16px)}}' +
+      '@media(min-width:730px){.fpo-key-black.is-pressed::after,.fpo-key-black.is-auto-pressed::after{content:attr(aria-label);font:900 clamp(10px,1vw,13px) system-ui;color:#fff;text-shadow:0 1px 3px #111;position:absolute;inset:auto 0 11%;text-align:center;pointer-events:none;}}';
     document.head.appendChild(style);
   }
 
@@ -417,6 +436,7 @@
     var guide = state.guides.get(keyId) || null;
 
     el.classList.toggle('is-pressed', userPressed);
+    el.setAttribute('aria-pressed', String(userPressed || Boolean(autoHand)));
     el.classList.toggle('is-auto-pressed', Boolean(autoHand));
     el.classList.remove('hand-lh', 'hand-rh');
 
@@ -653,6 +673,7 @@
   }
 
   function applySongKeysVisual() {
+    if (state.bedEl) state.bedEl.classList.toggle('is-free', !state.activeSongKeys.size);
     state.whiteKeys.forEach(function (wk) {
       var el = state.keyEls[wk.id];
       if (!el) return;
@@ -792,6 +813,14 @@
           bottom: r.bottom,
           height: r.height
         };
+      });
+      // Black keys straddle two lanes. Only active ones need an effects origin.
+      state.blackKeys.forEach(function (bk) {
+        if (!state.keyPointers.has(bk.id) && !state.autoPressed.has(bk.id)) return;
+        var key = state.keyEls[bk.id];
+        if (!key) return;
+        var r = key.getBoundingClientRect();
+        rects[bk.id] = { x: r.left, w: r.width, cx: r.left + r.width / 2 };
       });
       return rects;
     },

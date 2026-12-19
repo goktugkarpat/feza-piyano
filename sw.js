@@ -1,28 +1,28 @@
 const ONEK = 'feza-piyano-';
-const CACHE = ONEK + 'v2-akustik-1';
+const CACHE = ONEK + 'v3-ritim3';
 
 const CORE = [
   './',
   './index.html',
-  './style.css',
+  './style.css?v=ritim3',
   './manifest.webmanifest',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './resim/feza_bekle.png',
   './resim/feza_sevin.png',
-  './src/music-theory.js',
-  './src/data-songs.js',
-  './src/upright.js',
+  './src/music-theory.js?v=ritim3',
+  './src/data-songs.js?v=ritim3',
+  './src/upright.js?v=ritim3',
   './sesler/final.mp3',
-  './src/audio-engine.js',
-  './src/voice.js',
-  './src/staff-renderer.js',
-  './src/characters.js',
-  './src/highway-canvas.js',
-  './src/piano-ui.js',
-  './src/menu-scene.js',
-  './src/game.js'
+  './src/audio-engine.js?v=ritim3',
+  './src/voice.js?v=ritim3',
+  './src/staff-renderer.js?v=ritim3',
+  './src/characters.js?v=ritim3',
+  './src/highway-canvas.js?v=ritim3',
+  './src/piano-ui.js?v=ritim3',
+  './src/menu-scene.js?v=ritim3',
+  './src/game.js?v=ritim3'
 ];
 
 self.addEventListener('install', (event) => {
@@ -56,6 +56,9 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('/index.html');
 
   if (isHtml) {
+    // An in-flight request from the outgoing worker can reopen its own cache
+    // after activation. Only remove our two known older releases here.
+    event.waitUntil(Promise.all(['v1','v2-akustik-1'].map(id => caches.delete(ONEK + id))));
     // index.html için önce ağ, ağ yoksa önbellek
     event.respondWith(
       fetch(req)

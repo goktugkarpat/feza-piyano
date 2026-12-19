@@ -9,9 +9,6 @@
   var FPO = (global.FPO = global.FPO || {});
 
   var PALETTE = {
-    skyTop: '#161333',
-    skyMid: '#261D54',
-    skyBot: '#3A2866',
     left: '#8B5CF6',
     leftLight: '#C4B5FD',
     leftDark: '#5B21B6',
@@ -41,9 +38,9 @@
   var stars = [];
   var particles = [];
   var confetti = [];
-  var beatBubbles = [];
 
   var lastWholeBeat = -1;
+  var takeId = null;
   var celebrateTimer = 0;
   var drumPulse = 0;
   var crownGlow = 0;
@@ -52,8 +49,6 @@
   var dwarfs = [
     {
       id: 'left',
-      label: 'Sİ',
-      handLabel: 'Sol',
       color: PALETTE.left,
       light: PALETTE.leftLight,
       dark: PALETTE.leftDark,
@@ -69,12 +64,11 @@
       isBlinking: false,
       glow: 0,
       armRaise: 0,
-      bubbleText: ''
+      flashText: '',
+      flashUntil: 0
     },
     {
       id: 'center',
-      label: 'DO',
-      handLabel: 'Orta',
       color: PALETTE.gold,
       light: PALETTE.goldLight,
       dark: PALETTE.goldDark,
@@ -90,12 +84,11 @@
       isBlinking: false,
       glow: 0,
       armRaise: 0,
-      bubbleText: ''
+      flashText: '',
+      flashUntil: 0
     },
     {
       id: 'right',
-      label: 'RE',
-      handLabel: 'Sağ',
       color: PALETTE.right,
       light: PALETTE.rightLight,
       dark: PALETTE.rightDark,
@@ -111,7 +104,8 @@
       isBlinking: false,
       glow: 0,
       armRaise: 0,
-      bubbleText: ''
+      flashText: '',
+      flashUntil: 0
     }
   ];
 
@@ -171,54 +165,26 @@
     return null;
   }
 
-  function formatBubbleText(note, dwarf) {
-    if (!note || typeof note !== 'object') {
-      return dwarf.label + (dwarf.id === 'center' ? ' · 1' : ' · ' + dwarf.handLabel + ' 2');
-    }
-    var name = stageName(note.key) || note.trName || note.solfege || note.label || '';
-    if (!name || /^[A-Ga-g][#b]?-?\d$/.test(String(name))) {
-      name = dwarf.label;
-    }
-    name = String(name).toUpperCase();
-    var finger = note.finger !== undefined && note.finger !== null ? String(note.finger) : (dwarf.id === 'center' ? '1' : '2');
-    var hText = note.hand === 'lh' || note.hand === 'left' || note.clef === 'bass' ? 'Sol' : 'Sağ';
-    return name + ' · ' + hText + ' ' + finger;
-  }
-
   function actorScale() {
-    return Math.max(0.35, Math.min(1.08, width / 478, height / 215));
-  }
-
-  function spawnBeatBubble(numText) {
-    var d = dwarfs[1];
-    var cx = width * d.xFrac;
-    var stageY = height * 0.77;
-    beatBubbles.push({
-      x: cx + rand(-24, 24),
-      y: Math.max(22, stageY - 130 * actorScale()),
-      vx: rand(-14, 14),
-      vy: rand(-58, -42),
-      text: String(numText),
-      life: 1.0,
-      maxLife: 1.0,
-      scale: 0.5
-    });
+    return Math.max(0.22, Math.min(1.08, width / 482, height / 215));
   }
 
   function spawnHitParticles(dwarf, count) {
     var cx = width * dwarf.xFrac;
     var baseY = height * 0.77 + dwarf.yOffset;
-    var cy = baseY - 52;
+    var cy = baseY - 46 * actorScale();
+    if (particles.length + count > 96) particles.splice(0, particles.length + count - 96);
     var glyphs = ['♪', '♫', '★', '✦'];
 
     for (var i = 0; i < count; i++) {
-      var angle = rand(-Math.PI * 0.92, -Math.PI * 0.08);
+      var dir = i % 2 ? 1 : -1;
+      var angle = rand(-Math.PI * .4, -Math.PI * .1);
       var speed = rand(65, 165);
       var isGold = Math.random() < 0.45;
       particles.push({
-        x: cx + rand(-18, 18),
+        x: cx + dir * rand(20,34) * actorScale(),
         y: cy + rand(-12, 12),
-        vx: Math.cos(angle) * speed,
+        vx: dir * Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         gravity: rand(140, 220),
         size: rand(11, 18),
@@ -267,12 +233,21 @@
     c.closePath();
   }
 
-  function drawBackground(stageY) {
+  var skies = {
+    'tren': ['#161839','#39376e','#945684'],
+    'gel-keyfim-gel': ['#303470','#654498','#f28b9b'],
+    'yasli-cucelerin-marsi': ['#2c1c49','#46366e','#bc615b'],
+    'ari-viz-viz': ['#143363','#20647d','#54a799'],
+    'ceviz-adam': ['#24355c','#4f5268','#df9867'],
+    'free': ['#151634','#2a2363','#5c3889']
+  };
+  function drawBackground(stageY, s) {
+    var tones = skies[s.mode === 'free' ? 'free' : s.song && s.song.id] || skies.free;
     // Yıldızlı lacivert-mor gökyüzü
     var sky = ctx.createLinearGradient(0, 0, 0, stageY);
-    sky.addColorStop(0, PALETTE.skyTop);
-    sky.addColorStop(0.58, PALETTE.skyMid);
-    sky.addColorStop(1, PALETTE.skyBot);
+    sky.addColorStop(0, tones[0]);
+    sky.addColorStop(0.58, tones[1]);
+    sky.addColorStop(1, tones[2]);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, stageY + 2);
 
@@ -320,29 +295,531 @@
     ctx.stroke();
 
     var bulbCount = 9;
+    var performing = s.mode === 'play' && s.song && s.song.notes.length;
+    var earned = performing && s.score ? 1 + Math.floor(7 * s.score / performing) : 0;
+    var lightScale = Math.min(1, width/340, height/165);
     for (var b = 1; b < bulbCount; b++) {
-      var t = b / bulbCount;
+      // Ampuller yan perdelerin üzerinde kalmasın.
+      var t = .138 + (b - 1) * .724 / 7;
       var bx = -10 + t * (width + 20);
       var by = (1 - t) * (1 - t) * (height * 0.08) + 2 * (1 - t) * t * (height * 0.22) + t * t * (height * 0.08);
+      if (b <= earned) {
+        var pop = b === earned ? Math.max(0, 1 - (s.nowMs-s.lastHitMs)/420) : 0;
+        ctx.globalAlpha = .21 + .18 * pop;
+        dot(bx, by+3, lightScale * (9 + 6*pop), '#ffcc54');
+        ctx.globalAlpha = 1;
+        twinkle(bx, by+3, lightScale * (7.5 + 4*pop), '#ffdc5a');
+        dot(bx, by+3, lightScale * 2.2, '#fff8de');
+        continue;
+      }
       var bulbCol = ['#FDE68A', '#C4B5FD', '#A7F3D0'][b % 3];
       ctx.fillStyle = bulbCol;
-      var pulse = dwarfs[Math.floor(t * 3)].glow;
+      var pulse = performing ? 0 : dwarfs[Math.floor(t * 3)].glow;
       ctx.globalAlpha = Math.min(1, 0.6 + 0.25 * Math.sin(time * 3 + b) + pulse * 0.55);
+      if (performing) ctx.globalAlpha = .46;
       if (pulse > 0.1) {
         ctx.globalAlpha *= 0.3 * pulse;
         ctx.beginPath();
-        ctx.arc(bx, by + 3, 5 + pulse * 5, 0, Math.PI * 2);
+        ctx.arc(bx, by + 3, lightScale * (5 + pulse * 5), 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
       }
       ctx.beginPath();
-      ctx.arc(bx, by + 3, 3.6, 0, Math.PI * 2);
+      ctx.arc(bx, by + 3, lightScale * 3.6, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
 
   // Açılış perdesi küçük sahnede de devam eder. Kordonların uçları bayrak alanının dışında.
+  function dot(x, y, r, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function box(x, y, w, h, r, fill, ink) {
+    roundRect(ctx, x, y, w, h, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (ink) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+  }
+
+  // Perdenin ardındaki oyuncak tren, ezgiyle birlikte son istasyona gider.
+  function trainPosition(beat) {
+    // 4 vuruş kalkış, 16 sabit, “hızlı gider” ile ivme, “durduk”ta istasyon.
+    if (beat < 4) return beat*beat / 8 / 31.4;
+    if (beat < 20) return (2 + beat - 4) / 31.4;
+    if (beat < 26) {
+      var t = beat - 20;
+      return (18 + t + t*t * 1.6 / 12) / 31.4;
+    }
+    if (beat < 28) return 1 - .65 * (28-beat) * (28-beat) / 31.4;
+    return 1;
+  }
+
+  function drawJourneyTrain(w, h, beat, bounce) {
+    var progress = trainPosition(beat);
+    var ink = '#242044';
+    var railY = h * .325;
+    ctx.save();
+    ctx.translate(0, railY);
+    ctx.strokeStyle = '#514474';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    for (var j = 0; j < w; j += 40) {
+      ctx.moveTo(j,h);
+      ctx.lineTo(j,22);
+      ctx.arc(j+20,22,20,Math.PI,2*Math.PI);
+      ctx.lineTo(j+40,h);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#827aa5';
+    ctx.fillRect(0,0,w,2);
+    var end = w * .84;
+    var travel = 66 + (end - 78) * progress;
+    // Küçük istasyon, çatı saati ve varış feneri.
+    box(end + 2,-21,28,22,2,'#b56875',ink);
+    box(end + 9,-13,11,14,1,'#4b3963',ink);
+    ctx.fillStyle='#ffb858';
+    ctx.beginPath();
+    ctx.moveTo(end-4,-20);
+    ctx.lineTo(end+16,-35);
+    ctx.lineTo(end+35,-20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    dot(end+16,-23,5,ink);
+    dot(end+16,-23,3.5,progress > .88 ? '#98ffe4' : '#fff1b2');
+    ctx.translate(travel,0);
+    for (var i = 0; i < 3; i++) {
+      var offset = -i * 25;
+      ctx.save();
+      ctx.translate(offset,0);
+      ctx.fillStyle=ink;
+      ctx.fillRect(-15,-6,28,3);
+      var bob = beat > 0 && beat < 28 ? bounce * (1 + i * .35) : 0;
+      box(-12,-16-bob,24,11,3,['#ff704b','#41cabd','#ffc153'][i],ink);
+      if (i===0) {
+        box(-11,-24-bob,12,11,1,'#ff704b',ink);
+        box(-13,-26-bob,16,4,1,'#5daaf2',ink);
+        box(-8,-21-bob,6,5,1,'#fff2b4');
+        box(5,-23-bob,5,8,1,'#ae7280',ink);
+        box(3,-24-bob,9,3,1,'#fdce6b',ink);
+        dot(11,-10-bob,2.5,'#fff1a9');
+      } else {
+        box(-8,-13-bob,6,5,1,'#fff3bf');
+        box(2,-13-bob,6,5,1,'#fff3bf');
+      }
+      for (var l=-7;l<=7;l+=14) {
+        dot(l,-4,4,ink);
+        dot(l,-4,2,'#ffce72');
+        dot(l+Math.cos(travel*.25),-4+Math.sin(travel*.25),1,ink);
+      }
+      ctx.restore();
+    }
+    for (var p=0;p<5;p++) {
+      var t=(time*.82 + p*.2)%1;
+      ctx.globalAlpha=.72*(1-t)*(1-.8*ease(beat-28));
+      dot(7-29*t, -27-t*21-bounce, 2+4*t,'#f1e4fb');
+    }
+    ctx.globalAlpha = 1;
+    if (beat >= 28) {
+      var finish = ease(beat - 28);
+      for (var a=0; a<6; a++) {
+        twinkle(-60 + a * 16, -29 - 9 * Math.sin(time*2+a),finish*(3+bounce*2),'#ffed98');
+      }
+    }
+    ctx.restore();
+  }
+
+  function oval(x, y, rx, ry, angle, fill, outline) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI*2);
+    ctx.fill();
+    if (outline) {
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = outline;
+      ctx.stroke();
+    }
+  }
+
+  function twinkle(x, y, r, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(x, y-r);
+    ctx.quadraticCurveTo(x+r*.12,y-r*.12,x+r,y);
+    ctx.quadraticCurveTo(x+r*.12,y+r*.12,x,y+r);
+    ctx.quadraticCurveTo(x-r*.12,y+r*.12,x-r,y);
+    ctx.quadraticCurveTo(x-r*.12,y-r*.12,x,y-r);
+    ctx.fill();
+  }
+
+  function drawBalloon(w, h, progress, bounce) {
+    for (var i=0; i<6; i++) {
+      var cx = ((i/6+.5-progress*.24)%1)*w;
+      var cy = h*(.32 + .12 * Math.cos(i*1.3));
+      ctx.globalAlpha = .43;
+      box(cx-27,cy,52,12,6,'#d1b6ee');
+      oval(cx-6,cy,12,8,0,'#d1b6ee');
+      oval(cx+7,cy,9,6,.1,'#d1b6ee');
+    }
+    ctx.globalAlpha = 1;
+    var x = w * (.185 + .43 * ease(progress * 2.3) - .31 * ease((progress-.44)*5) + .48*ease((progress-.64)*3));
+    var y = h * (.231 - .07 * Math.sin(progress * Math.PI)) + Math.sin(time*2)*3 - bounce;
+    for (var j = 0; j < 8; j++) {
+      var f = (time*.53 + j/8)%1;
+      ctx.globalAlpha = .9*(1-f);
+      twinkle(x-9-47*f, y + 8 + f*9 + Math.sin(j*6.5+f*4)*4, 5-f*3, '#ffec86');
+    }
+    ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(.09 * Math.sin(time*1.8));
+    var ink = '#2c1c50';
+    ctx.fillStyle = '#eab779';
+    ctx.fillRect(-6,8,2,14);
+    ctx.fillRect(4,8,2,14);
+    oval(0,-5,20,20,0,'#ee82aa',ink);
+    oval(0,-5,13,20,0,'#ffe09a',ink);
+    oval(0,-5,6,20,0,'#a95de5',ink);
+    oval(-10,-14,2,5,.54,'#fff2db');
+    box(-8,12,16,4,2,'#ffc566',ink);
+    box(-8,20,16,10,3,'#d88751',ink);
+    box(-9,19,18,4,1,'#ffcc77',ink);
+    dot(-3,26,1.3,ink); dot(3,26,1.3,ink);
+    ctx.restore();
+  }
+
+  function ease(t) {
+    t = Math.min(1, Math.max(0, t));
+    return t * t * (3 - 2 * t);
+  }
+
+  function strokePath(points, color, size) {
+    ctx.beginPath();
+    ctx.moveTo(points[0], points[1]);
+    if (points.length === 4) ctx.lineTo(points[2], points[3]);
+    else if (points.length === 6) ctx.quadraticCurveTo(points[2], points[3], points[4], points[5]);
+    else ctx.bezierCurveTo(points[2], points[3], points[4], points[5], points[6], points[7]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  function leaf(x, y, turn, color) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(turn);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(-1,-15,22,-8);
+    ctx.quadraticCurveTo(11,6,0,0);
+    ctx.fill();
+    ctx.strokeStyle = '#203644';
+    ctx.lineWidth = 1.65;
+    ctx.stroke();
+    strokePath([1,0,8,-5,14,-6],'#cde898',1.2);
+    ctx.restore();
+  }
+
+  // Ceviz Adam: şip şap şop, burnu uzun, kaşları yay, gözler fıl, saçları rüzgârda.
+  function drawWalnut(w, h, beat, bounce) {
+    var ink = '#412237';
+    var wind = ease((beat-24)/3);
+    var wag = Math.sin(beat*Math.PI) * (1 + 3*wind);
+    for (var side=-1; side<=1; side+=2) {
+      ctx.save();
+      ctx.translate(side < 0 ? 0 : w, h*.35);
+      ctx.scale(-side,1);
+      strokePath([0,5,54,-46,120,-14],ink,9);
+      strokePath([0,5,54,-46,120,-14],'#a96641',5);
+      for (var i=0; i<5; i++) {
+        leaf(42+i*17,-16-(i % 2)*5, (i%2 ? -.75 : 1.37) + wag * .04,
+          ['#95cc54','#34b29a','#f5b140'][(i+1+side)%3]);
+      }
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(w*.5 + 4 * Math.sin(beat*.55), h*.244 - bounce * 2);
+    ctx.rotate(.055 * wag);
+    oval(0,0,25,23,0,'#be6b3e',ink);
+    oval(0,-2,22,20,0,'#eda65e');
+    oval(-8,-10,8,3,-.61,'#ffcf85');
+    strokePath([-21,3,-18,1,-17,9,-13,10],'#a35035',2);
+    strokePath([19,-11,15,-8,21,-7,19,-4],'#a35035',2);
+    strokePath([0,-22,-5,-18,2,-17,-1,-12],'#9e4e39',2);
+    // Saç tutamları başlangıçta küçük, son iki ölçüde rüzgârla açılır.
+    ctx.save();
+    ctx.translate(-1,-21);
+    ctx.scale(.4 + .5*wind,.4 + .5*wind);
+    leaf(0,0,3.39+wag*.055,'#89c547');
+    leaf(1,0,-.32+wag*.09,'#44c888');
+    ctx.restore();
+
+    var brows=ease((beat-16)/2.7);
+    var spin=ease((beat-20)/2.8)*Math.PI*4;
+    for (var q=-1; q<=1; q+=2) {
+      var x = q*9;
+      oval(x,-3,5.8,6.8,0,'#fffce6',ink);
+      dot(x+1.8*Math.sin(spin),-3+1.8*Math.cos(spin),3.3,ink);
+      dot(x-1+1.8*Math.sin(spin),-4+1.8*Math.cos(spin),1.1,'#fff');
+      strokePath([x-5,-11,x,-13-7*brows,x+5,-11],ink,2.4);
+      oval(q*15,6,4.5,2.8,0,'#ff7762');
+    }
+    strokePath([-6,10,0,17+bounce*4,7,10],ink,2.4);
+    var nose = 5+23*ease((beat-8)/3.2) + (beat>=12 && beat<16 ? bounce*4 : 0);
+    ctx.save();
+    ctx.rotate(-.18);
+    box(-3,1,nose+3,7,3.4,'#ff9062',ink);
+    dot(nose,4,4.2,ink);
+    dot(nose,4,3.2,'#fe754f');
+    dot(nose-1,3,1.2,'#ffd4a3');
+    ctx.restore();
+    var clap = beat>=4 && beat<7 ? 1-ease((beat%1)*1.65) : 0;
+    for (var hand=-1; hand<=1; hand+=2) {
+      var hx=hand*(28-22*clap);
+      var hy=16 + 3*clap - bounce*2;
+      strokePath([hand*21,13,hand*22,21,hx,hy],ink,3);
+      oval(hx,hy,6.1,6.6,hand*.25,'#ffe8a2',ink);
+    }
+    if (clap > .45) twinkle(0,22,clap*9,'#fff2a2');
+    ctx.restore();
+  }
+
+  function flower(x, y, scale, tint) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(scale,scale);
+    for (var i=0; i<6; i++) {
+      ctx.rotate(Math.PI/3);
+      oval(0,-7,4,6,0,tint,'#443250');
+    }
+    dot(0,0,5.6,'#603151');
+    dot(0,0,4.3,'#ffc755');
+    dot(-1,-1,1.5,'#fff4a8');
+    ctx.restore();
+  }
+
+  function littleBee(x, y, wing, tilt, dir) {
+    var ink = '#39233f';
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(dir,1);
+    ctx.rotate(tilt);
+    oval(-1,-11,6,11, .34 + .22*wing,'#bdedff',ink);
+    oval(-10,-10,6,11,-.52 + .33*wing,'#e1fcff',ink);
+    strokePath([-22,2,-12,1],ink,3);
+    oval(-4,1,15,11,0,'#ffd74f',ink);
+    strokePath([-9,-8,-13,1,-9,10],ink,4);
+    strokePath([-1,-8,-4,1,-1,10],ink,4);
+    strokePath([9,-6,9,-16,15,-16],ink,1.9);
+    dot(15,-16,2.4,ink);
+    dot(9,0,12,ink);
+    dot(9,0,10.3,'#ffcb46');
+    dot(8,-2,2.5,ink);
+    dot(15,-2,2.1,ink);
+    dot(8,-3,.9,'#fff');
+    dot(5,2,2.4,'#ff8967');
+    strokePath([10,3,13,6,15,3],ink,1.55);
+    ctx.restore();
+  }
+
+  function drawBeeGarden(w, h, beat, bounce) {
+    var ink='#48304b';
+    var colors=['#fff3c2','#fb9ebe','#ffeabb','#cdacff','#ffe49a'];
+    for (var q=0; q<2; q++) {
+      ctx.fillStyle = q===0 ? '#30676d' : '#225266';
+      ctx.beginPath();
+      ctx.moveTo(0,h);
+      for (var z=0;z<=16;z++) {
+        var hill = .58 + q*.08 + .062*Math.sin(z*1.2 + q);
+        ctx.lineTo(w*z/16,h*hill);
+      }
+      ctx.lineTo(w,h); ctx.fill();
+    }
+    var move = ease(beat/14)*.57 - ease((beat-15)/6)*.38 + ease((beat-21)/8)*.42;
+    var by = h * (.243 - .052*Math.sin(beat*1.07)) - 2*bounce;
+    var bx = w*(.185+move);
+    for (var n=0; n<5; n++) {
+      var x=w*(.166+n*.161);
+      var grow=ease((beat-2.5-n*1.35)/2.8);
+      var y=h*(.47-.129*grow + .024*Math.sin(n*3.5)) + Math.sin(beat*1.2+n)*2;
+      var sway=Math.sin(time*1.6+n)*4;
+      strokePath([x,h*.69,x-9,y+17,x+sway,y],'#143d46',5);
+      strokePath([x,h*.69,x-9,y+17,x+sway,y],'#7cc76e',2.5);
+      leaf(x-3,y+29,n%2 ? 4.08 : -.46,'#68c779');
+      flower(x+sway,y,.53+.45*grow + bounce*.09,colors[n]);
+      if (beat>8 && beat<24 && Math.abs(bx-x)<w*.12) {
+        var f=(beat*.98)%1;
+        var fx=(x+sway)*(1-f)+bx*f;
+        var fy=y*(1-f)+by*f-12*Math.sin(f*Math.PI);
+        twinkle(fx,fy,4+f*2,'#fff0a1');
+      }
+    }
+    // Arı kovana döndükçe bal gözenekleri sırayla dolar.
+    ctx.save();
+    ctx.translate(w*.842,h*.37);
+    for (var row=0;row<4;row++) {
+      var rw = 19-row*2;
+      var honey = beat >= 16 + row * 2;
+      box(-rw,-row*8,rw*2,11,5,honey ? '#ffc64c' : '#c7854e',ink);
+    }
+    oval(0,1,5,7,0,ink);
+    ctx.restore();
+    var lift = ease((beat-27.7)/2.8);
+    littleBee(bx,by-lift*9,Math.sin(time*24),-.08+.17*Math.cos(beat),beat>=14 && beat<21 ? -1 : 1);
+  }
+
+  function drawPennant(x, y, dir, tint, raised) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir,1);
+    strokePath([0,0,0,-28],'#ffe5ad',2);
+    dot(0,-28,2.5,'#ffc95c');
+    ctx.translate(0,-26+(1-raised)*11);
+    var billow = 2*Math.sin(time*4);
+    ctx.fillStyle = tint;
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(8,-3,23,billow);
+    ctx.lineTo(17,5+billow);
+    ctx.lineTo(23,11+billow);
+    ctx.quadraticCurveTo(9,8,0,12);
+    ctx.closePath();
+    ctx.fill(); ctx.strokeStyle='#231c46';ctx.lineWidth=1.4;ctx.stroke();
+    twinkle(8,5,4,'#fff4b0');
+    ctx.restore();
+  }
+
+  // Marşın "dur" anında yürüyüş durur. Sol, sağ ve finalde iki kule birden yanar.
+  function drawMarch(w,h,beat,bounce) {
+    var ink='#282046';
+    var lip=h*.31;
+    var left = ease((beat-16)*1.5);
+    var right = ease((beat-20)*1.5);
+    var both = ease((beat-24)/3);
+    ctx.save();
+    ctx.translate(0,lip);
+    box(-4,0,w+8,h,2,'#524c7d',ink);
+    for (var i=0; i<18; i++) {
+      var x=i*w/18;
+      box(x,-9,w/30,12,2,'#8175a7',ink);
+      box(x+3,9,6,13,3,beat>i*1.5 ? '#ffce6b' : '#363256',ink);
+      ctx.fillStyle = '#6f6893';
+      ctx.fillRect(x,29+i%2*9,w/22,5);
+    }
+    box(-3,0,w+6,6,1,'#afa0c4',ink);
+    for (var side=0;side<=1;side++) {
+      var tx=w*(side ? .82 : .18);
+      var raised = side ? right : left;
+      drawPennant(tx,-16,side?-1:1,side?'#24d8a2':'#b786ff',raised);
+      box(tx-16,-17,32,76,2,'#746696',ink);
+      box(tx-19,-21,38,7,2,'#a997cb',ink);
+      for (var n=-1;n<=1;n++) box(tx-4+n*14,-27,8,8,1.3,'#a997cb',ink);
+      box(tx-5,-10,10,17,5,raised ? '#fff097' : '#353061',ink);
+      box(tx-10,10,20,6,2,side?'#39c4a3':'#bc8af3',ink);
+      if (raised > .1) {
+        twinkle(tx+18,-5,3+bounce*3,'#fff084');
+        twinkle(tx-20,-11,4+bounce*2,'#ffe4a9');
+      }
+    }
+    ctx.translate(w*.5,0);
+    box(-28,-14,56,57,8,'#8a75a7',ink);
+    box(-22,-10,44,64,14,'#3e294d',ink);
+    box(-18,-6,36,49,12,'#ae5560',ink);
+    for (var k=-1;k<=1;k++) strokePath([k*9,3,k*9,40-23*both],ink,2);
+    ctx.translate(0,-17-13*both-bounce*2);
+    var bob=Math.sin(beat*Math.PI)*(beat>14 && beat<24?0:1);
+    ctx.rotate(.09*bob);
+    ctx.beginPath();
+    ctx.moveTo(-14,7);ctx.lineTo(-18,-9);ctx.lineTo(-8,-3);
+    ctx.lineTo(0,-13);ctx.lineTo(8,-3);ctx.lineTo(18,-9);
+    ctx.lineTo(14,7);ctx.closePath();
+    ctx.fillStyle = '#ffcf53'; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2;ctx.stroke();
+    box(-16,5,32,5,2,'#ed9748',ink);
+    dot(0,0,3.6,'#ab395a'); dot(-1,-1,1.3,'#ffe4ad');
+    for (var b=-1;b<=1;b++) dot(18*b,b ? -9 : -13,2.3,'#ffe8af');
+    if (both > 0) {
+      for (var a=0; a<8; a++) {
+        var angle = a*Math.PI/4+time*.4;
+        twinkle(Math.cos(angle)*30,Math.sin(angle)*21,3+2*bounce,'#fff7bb');
+      }
+    }
+    ctx.restore();
+  }
+
+  var starKeys = ['F3','F#3','G3','G#3','A3','A#3','B3','C4','C#4','D4','D#4','E4','F4','F#4','G4','G#4','A4'];
+  var starTints = {C:'#ff9680',D:'#ffbf64',E:'#ffff7c',F:'#7effc3',G:'#7cd8ff',A:'#b8b2ff',B:'#ffadef'};
+
+  // Çalınan dizinin her notası gökte bir yıldız. Tekrar dinlerken o yıldız yanar.
+  function drawConstellation(w,h,s) {
+    var phrase = s.freePhrase || [];
+    var playing = typeof s.previewIndex === 'number';
+    var now = playing ? s.previewIndex : phrase.length-1;
+    var prevX,prevY;
+    var dx = w*.70 / Math.max(7,phrase.length-1);
+    var start = (w - (phrase.length-1)*dx) / 2;
+    if (!phrase.length) {
+      for (var i=0; i<5; i++) {
+        twinkle(w*(.28+i*.11),h*(.29+.03*Math.sin(time+i)),4+2*Math.sin(time*2+i),'#ffe799');
+      }
+      return;
+    }
+    // Klavyedeki perde yükseldikçe çizgi de yükselir.
+    for (var j=0;j<phrase.length;j++) {
+      var note = phrase[j];
+      var key = note.key;
+      var x = start+j*dx;
+      var y = h*(.36-.165*Math.max(0,starKeys.indexOf(key))/16);
+      if (j) strokePath([prevX,prevY,x,y],playing && j>now?'#7f76b6':'#e1d3fe',1.6);
+      prevX=x; prevY=y;
+      var tint = starTints[key[0]] || '#fff';
+      var r = Math.min(6,dx*.37);
+      if (j===now) {
+        var pop = Math.max(0,1-(s.nowMs - s.lastHitMs)/280);
+        if (playing || !isFinite(pop)) pop=.5;
+        r += 2 + 3*pop;
+        ctx.globalAlpha = .32;
+        dot(x,y,r*1.42,tint);
+        ctx.globalAlpha = 1;
+      }
+      dot(x,y,r*.62,'#34245c');
+      twinkle(x,y,r,tint);
+      dot(x,y,r*.23,'#fff');
+    }
+  }
+
+  function drawStoryScene(s) {
+    if (!s.song) return;
+    var k = Math.min(width/375, height/222);
+    var w = width/k, h = height/k;
+    var beat = Math.max(0,s.beat || 0)+(s.song.practiceStart || 0);
+    var progress = Math.min(1, beat / 32);
+    var bounce = Math.max(drumPulse, crownGlow);
+    ctx.save();
+    ctx.scale(k,k);
+    if (s.mode === 'free') {
+      drawConstellation(w,h,s);
+      ctx.restore();
+      return;
+    }
+    if (s.song.id === 'tren') drawJourneyTrain(w,h,beat,bounce);
+    if (s.song.id === 'gel-keyfim-gel') drawBalloon(w,h,progress,bounce);
+    if (s.song.id === 'ceviz-adam') drawWalnut(w,h,beat,bounce);
+    if (s.song.id === 'ari-viz-viz') drawBeeGarden(w,h,beat,bounce);
+    if (s.song.id === 'yasli-cucelerin-marsi') drawMarch(w,h,beat,bounce);
+    ctx.restore();
+  }
+
   function drawWings(stageY) {
     for (var side = 0; side < 2; side++) {
       ctx.save();
@@ -407,26 +884,30 @@
     }
 
     // Sahne kenarı yumuşak çimen/halı kümeleri
-    drawGrassTufts(0, stageY + 6, 1);
-    drawGrassTufts(width, stageY + 6, -1);
+    var trimScale = Math.min(width/365, height/196, 1);
+    ctx.save();
+    ctx.scale(trimScale,trimScale);
+    drawGrassTufts(0,stageY/trimScale + 6,1);
+    drawGrassTufts(width/trimScale,stageY/trimScale + 6,-1);
+    ctx.restore();
 
     // Ön sahne ışıkları (footlights)
     var lights = 7;
     for (var l = 0; l < lights; l++) {
       var lx = width * (0.1 + (l / (lights - 1)) * 0.8);
-      var ly = height - 8;
+      var ly = height - 8*trimScale;
       var lit = dwarfs[Math.floor(l * 3 / lights)];
-      var g = ctx.createRadialGradient(lx, ly, 1, lx, ly, 14);
+      var g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 14*trimScale);
       if (lit.glow > 0.25) g.addColorStop(.34, hexToRgba(lit.light, lit.glow * .7));
       g.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
       g.addColorStop(1, 'rgba(245, 158, 11, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(lx, ly, 14, 0, Math.PI * 2);
+      ctx.arc(lx, ly, 14*trimScale, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = lit.glow > .25 ? lit.light : '#ffe7a8';
       ctx.beginPath();
-      ctx.arc(lx, ly, 2.5 + lit.glow * 1.6, 0, Math.PI*2);
+      ctx.arc(lx, ly, (2.5 + lit.glow * 1.6)*trimScale, 0, Math.PI*2);
       ctx.fill();
     }
   }
@@ -639,57 +1120,9 @@
     ctx.restore();
   }
 
-  function drawSpeechBubble(cx, cy, text, accentColor) {
-    ctx.save();
-    ctx.font = '800 13px system-ui, -apple-system, sans-serif';
-    var tw = ctx.measureText(text).width;
-    var bw = Math.max(76, tw + 24);
-    var bh = 30;
-    cx = Math.max(bw / 2 + 4, Math.min(cx, width - bw / 2 - 4));
-    cy = Math.max(cy, bh + 4);
-    var bx = cx - bw / 2;
-    var by = cy - bh;
-
-    // Gölge
-    ctx.fillStyle = 'rgba(15, 10, 30, 0.25)';
-    roundRect(ctx, bx + 2, by + 3, bw, bh, 14);
-    ctx.fill();
-
-    // Balon gövdesi
-    ctx.fillStyle = '#FFFDF7';
-    ctx.strokeStyle = accentColor;
-    ctx.lineWidth = 2.8;
-    roundRect(ctx, bx, by, bw, bh, 14);
-    ctx.fill();
-    ctx.stroke();
-
-    // Kuyruk
-    ctx.fillStyle = '#FFFDF7';
-    ctx.beginPath();
-    ctx.moveTo(cx - 7, by + bh - 1);
-    ctx.lineTo(cx, by + bh + 9);
-    ctx.lineTo(cx + 7, by + bh - 1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = accentColor;
-    ctx.beginPath();
-    ctx.moveTo(cx - 7, by + bh - 1);
-    ctx.lineTo(cx, by + bh + 9);
-    ctx.lineTo(cx + 7, by + bh - 1);
-    ctx.stroke();
-
-    // Yazı
-    ctx.fillStyle = '#2E1F14';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, cx, by + bh / 2 + 0.5);
-
-    ctx.restore();
-  }
-
   function drawDwarf(d, stageY, s) {
     var cx = width * d.xFrac;
-    var baseY = stageY + 6;
+    var baseY = stageY + 6 * actorScale();
     var scaleFactor = actorScale();
 
     // Yerde yumuşak gölge
@@ -699,7 +1132,7 @@
     ctx.ellipse(cx, baseY + 2, 34 * scaleFactor * shadowScale, 8 * scaleFactor * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Öğrenme modu parlak halka
+    // Nota vurgusuyla ayak ışığı
     if (d.glow > 0.08) {
       ctx.strokeStyle = hexToRgba(d.light, 0.65 * d.glow);
       ctx.lineWidth = 3.5;
@@ -713,25 +1146,33 @@
     ctx.scale(d.scaleX * scaleFactor, d.scaleY * scaleFactor);
     ctx.rotate(d.tilt);
 
-    // Zıplayan minik botlar
-    var bootBounce = Math.sin(time * 6 + d.xFrac * 10) * (celebrateTimer > 0 ? 5 : 1.8);
-    ctx.fillStyle = d.dark;
-    ctx.beginPath();
-    ctx.ellipse(-15, -6 + bootBounce, 11, 7, 0, 0, Math.PI * 2);
-    ctx.ellipse(15, -6 - bootBounce, 11, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Marşın ilk adımları ve durakları şarkının ölçülerini takip eder.
+    var beat = (s.song && s.song.practiceStart || 0) + Math.max(0, s.beat || 0);
+    var marching = s.song && s.song.id === 'yasli-cucelerin-marsi' && s.mode !== 'free';
+    var stepping = marching && (beat < 14 || beat >= 24);
+    var stride = stepping ? Math.sin(Math.PI * beat) : Math.sin(time * 5.5 + d.xFrac * 9);
+    var lift = celebrateTimer > 0 ? 9 : stepping ? 7 : marching ? 0 : 2;
+    for (var shoe = -1; shoe<=1; shoe+=2) {
+      var toe = 16*shoe;
+      var rise = Math.max(0, stride*shoe) * lift;
+      oval(toe, -5-rise, 12, 7, .06*rise*shoe, d.dark, '#2e213f');
+      strokePath([toe-7,-5-rise,toe,-3-rise,toe+7,-5-rise],d.light,1.7);
+    }
 
     // Sol/Sağ bayrak tutan kol & bayrak
     var isLeft = d.id === 'left';
     var isRight = d.id === 'right';
     var isCenter = d.id === 'center';
+    var keys = s.mode !== 'free' && s.song && s.song.activeKeys;
+    var lMark = keys && keys.indexOf('B3') === -1 ? '♪' : 'Sİ';
+    var rMark = keys && keys.indexOf('D4') === -1 ? '♫' : 'RE';
 
     if (isLeft) {
       var lAngle = -0.35 - Math.sin(d.wave) * (0.22 + d.waveBoost * 0.45) - d.armRaise * 0.35;
-      drawFlag(-31, -38 - d.armRaise * 12, lAngle, d.flagLabel || 'Sİ', d.color, d.light, d.dark, -1);
+      drawFlag(-31, -38 - d.armRaise * 12, lAngle, d.flagLabel || lMark, d.color, d.light, d.dark, -1);
     } else if (isRight) {
       var rAngle = 0.35 + Math.sin(d.wave) * (0.22 + d.waveBoost * 0.45) + d.armRaise * 0.35;
-      drawFlag(31, -38 - d.armRaise * 12, rAngle, d.flagLabel || 'RE', d.color, d.light, d.dark, 1);
+      drawFlag(31, -38 - d.armRaise * 12, rAngle, d.flagLabel || rMark, d.color, d.light, d.dark, 1);
     }
 
     // Pofuduk yuvarlak gövde
@@ -753,6 +1194,15 @@
     ctx.ellipse(0, -30, 18, 17, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Müzisyenlerin papyonu, düğmesi ve şapka ponponları.
+    if (!isCenter) {
+      var ribbon = isLeft ? '#ffb74c' : '#fe7d78';
+      oval(-6,-25,6,4,.38,ribbon,'#6b374b');
+      oval(6,-25,6,4,-.38,ribbon,'#6b374b');
+      dot(0,-25,3.7,'#743045');
+      dot(0,-25,2.2,'#ffec92');
+      dot(0,-15,1.9,d.dark);
+    }
     // Küçük pofuduk eller
     ctx.fillStyle = d.color;
     ctx.strokeStyle = d.dark;
@@ -761,23 +1211,17 @@
     var rightArmY = isRight ? -42 - d.armRaise * 14 : -34 + Math.sin(time * 4) * 2 - d.armRaise * 16;
 
     if (isCenter) {
-      // Davul çubuğu tutan kollar
-      var beatSwing = drumPulse * 14;
-      ctx.strokeStyle = '#6B4226';
-      ctx.lineWidth = 3.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-28, -34);
-      ctx.lineTo(-10, -26 + beatSwing * 0.5);
-      ctx.moveTo(28, -34);
-      ctx.lineTo(10, -26 - beatSwing * 0.4 + 4);
-      ctx.stroke();
-
-      ctx.fillStyle = '#FFFBEB';
-      ctx.beginPath();
-      ctx.arc(-10, -26 + beatSwing * 0.5, 4, 0, Math.PI * 2);
-      ctx.arc(10, -26 - beatSwing * 0.4 + 4, 4, 0, Math.PI * 2);
-      ctx.fill();
+      // Bir vuruş sağ, bir vuruş sol. Saplar ellerden ayrılmaz.
+      var down = lastWholeBeat % 2 === 0 ? -1 : 1;
+      leftArmY = -34 - (down < 0 ? 0 : 4) + (down < 0 ? drumPulse*7 : 0);
+      rightArmY = -34 - (down > 0 ? 0 : 4) + (down > 0 ? drumPulse*7 : 0);
+      for (var stick=-1;stick<=1;stick+=2) {
+        var ty = -32 + (down===stick ? 10*drumPulse : -1);
+        var tx = stick*12;
+        strokePath([stick*32, stick<0 ? leftArmY : rightArmY, tx, ty], '#633649', 4);
+        strokePath([stick*32, stick<0 ? leftArmY : rightArmY, tx, ty], '#ffdb9d', 1.8);
+        dot(tx, ty, 4.5, '#673448'); dot(tx, ty, 3.1, '#fff3bf');
+      }
     }
 
     ctx.fillStyle = d.color;
@@ -816,31 +1260,17 @@
       ctx.lineTo(16, eyeY);
       ctx.stroke();
     } else {
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(-11, eyeY, 8, 0, Math.PI * 2);
-      ctx.arc(11, eyeY, 8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#1E1B2E';
-      ctx.beginPath();
-      ctx.arc(-10, eyeY + 1, 4.3, 0, Math.PI * 2);
-      ctx.arc(10, eyeY + 1, 4.3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(-12, eyeY - 1.5, 1.8, 0, Math.PI * 2);
-      ctx.arc(8, eyeY - 1.5, 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      var look = Math.sin(time*1.6) * 1.2;
+      for (var side=-1; side<=1;side+=2) {
+        var ex = side*11;
+        dot(ex,eyeY,8.4,'#fffdf5');
+        dot(ex+look,eyeY+1,4.7,'#291d3a');
+        dot(ex+look-1.8,eyeY-1.3,1.9,'#fff');
+        dot(ex+look+1.3,eyeY+3,1,'#edceff');
+      }
     }
-
-    // Pembe yanaklar
-    ctx.fillStyle = PALETTE.cheek;
-    ctx.beginPath();
-    ctx.ellipse(-20, eyeY + 10, 6, 3.8, 0, 0, Math.PI * 2);
-    ctx.ellipse(20, eyeY + 10, 6, 3.8, 0, 0, Math.PI * 2);
-    ctx.fill();
+    oval(-20,eyeY+10,5.8,3.8,0,PALETTE.cheek);
+    oval(20,eyeY+10,5.8,3.8,0,PALETTE.cheek);
 
     // Tatlı gülümseme
     ctx.strokeStyle = '#2B1B12';
@@ -849,6 +1279,12 @@
     ctx.beginPath();
     ctx.arc(0, eyeY + 8, 7.5, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
+
+    if (d.glow>.35 || celebrateTimer > 0) {
+      var open = Math.max(d.glow, celebrateTimer > 0 ? 1 : 0);
+      oval(0,-37,5.7,4.6*open,0,'#532239');
+      oval(0,-37+open*2,3.6,1.85*open,0,'#ff7e8f');
+    }
 
     // Orta DO davulcu için davul
     if (isCenter) {
@@ -862,16 +1298,6 @@
 
     ctx.restore();
 
-    // Konuşma balonu (Öğren modu beklenen nota)
-    if (d.bubbleText) {
-      var bob = Math.sin(time * 5.5) * 3;
-      drawSpeechBubble(
-        cx,
-        baseY + d.yOffset - 118 * scaleFactor + bob,
-        d.bubbleText,
-        d.color
-      );
-    }
   }
 
   function drawParticles() {
@@ -887,30 +1313,6 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(p.glyph, 0, 0);
-      ctx.restore();
-    }
-
-    // "1" ve "2" vuruş balonları
-    for (var b = 0; b < beatBubbles.length; b++) {
-      var bb = beatBubbles[b];
-      var ba = Math.max(0, Math.min(1, bb.life / bb.maxLife));
-      ctx.save();
-      ctx.globalAlpha = ba;
-      ctx.translate(bb.x, bb.y);
-      ctx.scale(bb.scale, bb.scale);
-      ctx.fillStyle = '#FFFDF7';
-      ctx.strokeStyle = PALETTE.gold;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(0, 0, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = PALETTE.goldDark;
-      ctx.font = '800 15px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(bb.text, 0, 1);
       ctx.restore();
     }
 
@@ -958,7 +1360,10 @@
     if (quality === 'perfect' || quality === 'great' || (typeof quality === 'number' && quality >= 0.85)) {
       qBoost = 1.25;
     }
-    d.vy = -Math.min(215 * qBoost, Math.sqrt(1520 * Math.max(0, Math.min(42, height * 0.16) + d.yOffset)));
+    var jump = Math.min(36, height * (d.id === 'center' ? .087 : .13));
+    d.vy = -Math.min(215 * qBoost, Math.sqrt(1520 * Math.max(0, jump + d.yOffset)));
+    d.flashText = stageName(key);
+    d.flashUntil = time+.4;
     d.scaleX = 0.84;
     d.scaleY = 1.22;
     d.waveBoost = 1.0;
@@ -983,28 +1388,34 @@
   }
 
   function update(dt, state) {
-    if (!ctx) return;
+    if (!ctx || (FPO.MenuScene && FPO.MenuScene.isRunning())) return;
     var safeDt = Math.min(0.05, Math.max(0.001, Number(dt) || 0.016));
-    time += safeDt;
-
     var s = state || {};
-    var waiting = s.waiting && s.waitingNotes ? s.waitingNotes : [];
+    if (s.paused) safeDt = 0;
+    time += safeDt;
+    // Şarkı / prova yenilenince bir önceki finalin konfetisi yeni ezgiye taşmasın.
+    if (s.hitMap && s.hitMap !== takeId) {
+      if (takeId) {
+        celebrateTimer = 0;
+        crownGlow = drumPulse = 0;
+        particles.length = confetti.length = 0;
+        for (var a=0;a<dwarfs.length;a++) {
+          var old = dwarfs[a];
+          old.yOffset = old.vy = old.glow = old.waveBoost = old.armRaise = old.flashUntil = 0;
+          old.scaleX = old.scaleY = 1;
+        }
+      }
+      takeId = s.hitMap;
+      lastWholeBeat = -1;
+    }
     var pressed = s.pressedKeys || [];
     var auto = s.autoPressedKeys || [];
-    var beatsPerMeasure = Number(s.song && s.song.timeSig && s.song.timeSig[0]) || 4;
-    if (!s.playing || s.beat < 0) lastWholeBeat = -1;
+    if ((!s.playing && !s.paused) || s.beat < 0) lastWholeBeat = -1;
 
-    // Her "1" ve "2" vuruşunda davulcu minik sayı balonu çıkarır
-    if (typeof s.beat === 'number' && !isNaN(s.beat) && s.playing && !s.paused) {
-      var whole = Math.floor(s.beat);
-      if (whole !== lastWholeBeat && whole >= 0) {
-        if (lastWholeBeat >= 0 || s.beat > 0.01) {
-          var beatNum = (whole % beatsPerMeasure) + 1;
-          drumPulse = 0.9;
-          spawnBeatBubble(beatNum);
-        }
-        lastWholeBeat = whole;
-      }
+    // Ölçü değişse bile davul her vuruşta nabız gibi atsın.
+    if (s.playing && s.beat >= 0 && Math.floor(s.beat) !== lastWholeBeat) {
+      lastWholeBeat = Math.floor(s.beat);
+      drumPulse = .9;
     }
 
     if (drumPulse > 0) drumPulse = Math.max(0, drumPulse - safeDt * 4.2);
@@ -1019,18 +1430,13 @@
     // Cüce fizik ve animasyon güncellemesi
     for (var i = 0; i < dwarfs.length; i++) {
       var d = dwarfs[i];
-      var target = null;
-      for (var n = 0; n < waiting.length; n++) {
-        if (resolveDwarfFromNote(waiting[n]) === d) target = waiting[n];
-      }
-      var isWaiting = !!target && !s.paused && !s.finished && s.guides !== false;
       var isActive = false;
-      d.flagLabel = isWaiting ? stageName(target.key) : '';
+      d.flagLabel = d.flashUntil > time ? d.flashText : '';
       for (var k = 0; k < pressed.length + auto.length; k++) {
         var activeKey = k < pressed.length ? pressed[k] : auto[k - pressed.length];
         if (resolveDwarfFromNote(activeKey) === d) {
           isActive = true;
-          if (!isWaiting) d.flagLabel = stageName(activeKey);
+          d.flagLabel = stageName(activeKey);
         }
       }
 
@@ -1041,19 +1447,7 @@
         d.blinkTimer = d.isBlinking ? 0.13 : rand(2.2, 4.4);
       }
 
-      // Bekleyen notada konuşma balonu & el kaldırma
-      if (isWaiting) {
-        d.bubbleText = formatBubbleText(target, d);
-        d.armRaise += (1 - d.armRaise) * Math.min(1, safeDt * 8);
-        d.glow = Math.max(d.glow, 0.72 + Math.sin(time * 6) * 0.18);
-        if (d.yOffset >= -1 && d.vy >= 0 && Math.sin(time * 4.5) > 0.85) {
-          d.vy = -85;
-        }
-      } else {
-        d.bubbleText = '';
-        d.armRaise += (0 - d.armRaise) * Math.min(1, safeDt * 6);
-      }
-
+      d.armRaise += ((isActive ? .5 : 0) - d.armRaise) * Math.min(1, safeDt * 8);
       if (isActive) {
         d.glow = Math.max(d.glow, 0.85);
         d.waveBoost = Math.max(d.waveBoost, 0.65);
@@ -1102,17 +1496,6 @@
       if (pt.life <= 0) particles.splice(p, 1);
     }
 
-    // Vuruş balonları güncelleme
-    for (var b = beatBubbles.length - 1; b >= 0; b--) {
-      var bb = beatBubbles[b];
-      bb.life -= safeDt;
-      bb.x += bb.vx * safeDt;
-      bb.y += bb.vy * safeDt;
-      bb.vy *= 0.96;
-      bb.scale += (1 - bb.scale) * Math.min(1, safeDt * 14);
-      if (bb.life <= 0) beatBubbles.splice(b, 1);
-    }
-
     // Konfeti güncelleme
     for (var c = confetti.length - 1; c >= 0; c--) {
       var cf = confetti[c];
@@ -1126,17 +1509,17 @@
     // ---- RENDER ----
     var stageY = height * 0.77;
     ctx.clearRect(0, 0, width, height);
-    drawBackground(stageY);
+    drawBackground(stageY, s);
+    drawStoryScene(s);
     drawWings(stageY);
     drawStage(stageY);
 
+    // Yıldızlar ve notalar oyuncuların arkasından yükselsin.
+    drawParticles();
     // Önce yan cüceler, en önde orta davulcu
     drawDwarf(dwarfs[0], stageY, s);
     drawDwarf(dwarfs[2], stageY, s);
     drawDwarf(dwarfs[1], stageY, s);
-
-    if (dwarfs[1].bubbleText) beatBubbles.length = 0;
-    drawParticles();
   }
 
   FPO.Characters = {

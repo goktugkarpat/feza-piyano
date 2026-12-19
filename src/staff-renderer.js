@@ -271,6 +271,7 @@
       isMiddleC: p.midi === 60 || (p.letter === 'C' && p.octave === 4),
       clef: clef,
       hand: hand,
+      key: raw.key || raw.note,
       startBeat: startBeat,
       duration: duration,
       finger: raw.finger !== undefined && raw.finger !== null ? String(raw.finger) : '',
@@ -430,9 +431,9 @@
 
   function drawTimeSig(parent, x, num, den) {
     // Üst dizek (Sol)
-    drawSingleTimeSig(parent, x, TREBLE_TOP, num, den, COLORS.ink);
+    if (compactClef !== 'bass') drawSingleTimeSig(parent, x, TREBLE_TOP, num, den, COLORS.ink);
     // Alt dizek (Fa)
-    drawSingleTimeSig(parent, x, BASS_TOP, num, den, COLORS.ink);
+    if (compactClef !== 'treble') drawSingleTimeSig(parent, x, BASS_TOP, num, den, COLORS.ink);
   }
 
   function drawSingleTimeSig(parent, x, yTop, num, den, color) {
@@ -476,70 +477,60 @@
       'stroke-opacity': '0.55'
     }, bg);
 
-    // Sol el / Sağ el renk şeritleri (çok hafif ipucu)
-    el('rect', {
-      x: STAFF_LEFT + 18, y: TREBLE_TOP - 8, width: STAFF_RIGHT - STAFF_LEFT - 18, height: LINE_GAP * 4 + 16,
-      rx: '8', fill: COLORS.right, 'fill-opacity': '0.03'
-    }, bg);
-    el('rect', {
-      x: STAFF_LEFT + 18, y: BASS_TOP - 8, width: STAFF_RIGHT - STAFF_LEFT - 18, height: LINE_GAP * 4 + 16,
-      rx: '8', fill: COLORS.left, 'fill-opacity': '0.03'
-    }, bg);
-
-    // 5 üst dizek çizgisi (Sol Anahtarı)
-    for (var i = 0; i < 5; i++) {
-      var yt = TREBLE_TOP + i * LINE_GAP;
-      el('line', {
-        x1: STAFF_LEFT + 18, y1: yt, x2: STAFF_RIGHT, y2: yt,
-        stroke: COLORS.staffLine, 'stroke-width': '1.6'
+    // SVG viewBox uses 'meet', so letterboxing may expose shapes outside the
+    // viewBox. Omit unused staves instead of relying on viewport clipping.
+    function drawLines(top, tint) {
+      el('rect', {
+        x: STAFF_LEFT + 18, y: top - 8, width: STAFF_RIGHT - STAFF_LEFT - 18,
+        height: LINE_GAP * 4 + 16, rx: '8', fill: tint, 'fill-opacity': '0.03'
       }, bg);
+      for (var i = 0; i < 5; i++) {
+        var y = top + i * LINE_GAP;
+        el('line', {
+          x1: STAFF_LEFT + 18, y1: y, x2: STAFF_RIGHT, y2: y,
+          stroke: COLORS.staffLine, 'stroke-width': '1.6'
+        }, bg);
+      }
     }
-
-    // 5 alt dizek çizgisi (Fa Anahtarı)
-    for (var j = 0; j < 5; j++) {
-      var yb = BASS_TOP + j * LINE_GAP;
-      el('line', {
-        x1: STAFF_LEFT + 18, y1: yb, x2: STAFF_RIGHT, y2: yb,
-        stroke: COLORS.staffLine, 'stroke-width': '1.6'
-      }, bg);
-    }
+    if (compactClef !== 'bass') drawLines(TREBLE_TOP, COLORS.right);
+    if (compactClef !== 'treble') drawLines(BASS_TOP, COLORS.left);
 
     // Sol taraftaki birleşik büyük çizgi
     el('line', {
-      x1: STAFF_LEFT + 18, y1: TREBLE_TOP, x2: STAFF_LEFT + 18, y2: BASS_BOT,
+      x1: STAFF_LEFT + 18, y1: compactClef === 'bass' ? BASS_TOP : TREBLE_TOP, x2: STAFF_LEFT + 18, y2: compactClef === 'treble' ? TREBLE_BOT : BASS_BOT,
       stroke: COLORS.barLine, 'stroke-width': '3'
     }, bg);
 
     // Süslü akolad (brace)
-    drawBrace(bg, STAFF_LEFT + 4, TREBLE_TOP, BASS_BOT);
+    if (!compactClef) drawBrace(bg, STAFF_LEFT + 4, TREBLE_TOP, BASS_BOT);
 
     // Sol ve Fa anahtarları
-    drawTrebleClef(bg, STAFF_LEFT + 28, TREBLE_TOP);
-    drawBassClef(bg, STAFF_LEFT + 28, BASS_TOP);
+    if (compactClef !== 'bass') drawTrebleClef(bg, STAFF_LEFT + 28, TREBLE_TOP);
+    if (compactClef !== 'treble') drawBassClef(bg, STAFF_LEFT + 28, BASS_TOP);
 
     // Ölçü sayısı (ör. 2/4)
     drawTimeSig(bg, STAFF_LEFT + 96, state.timeSigNum, state.timeSigDen);
 
     // Küçük el etiketleri (Sağ / Sol) — anahtarla çakışmasın diye sağa ve dışa hizalı
     var rLabel = el('text', {
-      x: STAFF_LEFT + 72, y: TREBLE_TOP - 20,
+      x: STAFF_LEFT + 12, y: TREBLE_TOP - 20,
       'font-family': 'system-ui, -apple-system, sans-serif',
-      'font-size': '13.5',
+      'font-size': '16',
       'font-weight': '800',
       fill: COLORS.rightDark,
       'letter-spacing': '0.45'
     }, bg);
-    rLabel.textContent = 'SAĞ EL · SOL ANAHTARI';
+    rLabel.textContent = compactClef === 'bass' ? '' : 'SAĞ EL';
 
     var lLabel = el('text', {
-      x: STAFF_LEFT + 18, y: BASS_BOT + 28,
+      x: STAFF_LEFT + 12, y: BASS_BOT + 28,
       'font-family': 'system-ui, -apple-system, sans-serif',
-      'font-size': '12.5',
+      'font-size': '16',
       'font-weight': '800',
       fill: COLORS.leftDark,
       'letter-spacing': '0.35'
     }, bg);
-    lLabel.textContent = 'SOL EL · FA';
+    lLabel.textContent = compactClef === 'treble' ? '' : 'SOL EL';
 
     // Orta DO kılavuz ince kesikli çizgisi (çok hafif)
     el('line', {
@@ -552,16 +543,16 @@
     }, bg);
 
     // Sağ üst köşe küçük bilgi rozeti (Ölçü Aralığı / Mod)
-    var badgeGroup = el('g', { transform: 'translate(' + (STAFF_RIGHT - 156) + ', 16)' }, bg);
+    var badgeGroup = el('g', { transform: 'translate(34,125)' }, bg);
     el('rect', {
-      x: '0', y: '0', width: '156', height: '24', rx: '12',
+      x: '0', y: '0', width: '115', height: '24', rx: '12',
       fill: '#FFF1D6', stroke: '#E7C893', 'stroke-width': '1.2'
     }, badgeGroup);
     state.badgeText = el('text', {
-      x: '78', y: '16',
+      x: '57.5', y: '16.5',
       'text-anchor': 'middle',
       'font-family': 'system-ui, -apple-system, sans-serif',
-      'font-size': '11.5',
+      'font-size': '13',
       'font-weight': '700',
       fill: '#7A5424'
     }, badgeGroup);
@@ -625,9 +616,9 @@
   }
 
   function drawNoteItem(parent, note, x, status) {
-    // status: 'idle' | 'played' | 'active' | 'waiting' | 'free'
+    // status: 'idle' | 'played' | 'active' | 'cue' | 'free'
     var y = stepToY(note.step, note.clef);
-    var isEmphasized = status === 'active' || status === 'waiting' || status === 'free';
+    var isEmphasized = status === 'active' || status === 'cue' || status === 'free';
     var isPlayed = status === 'played';
     var notePalette = getNoteColorSet(note);
     var letterKey = NOTE_COLORS[note.letter] ? note.letter : 'C';
@@ -648,12 +639,12 @@
     // Arka plan yumuşak parlama halkası (aktif / bekleyen notada)
     if (isEmphasized) {
       el('circle', {
-        cx: '0', cy: '0', r: status === 'waiting' ? '18' : '15',
+        cx: '0', cy: '0', r: status === 'cue' ? '18' : '15',
         fill: accentFill,
-        'fill-opacity': status === 'waiting' ? '0.24' : '0.18',
+        'fill-opacity': status === 'cue' ? '0.24' : '0.18',
         stroke: note.isMiddleC ? COLORS.gold : accentFill,
-        'stroke-width': status === 'waiting' ? '2.2' : '1.4',
-        'stroke-dasharray': status === 'waiting' ? '4 3' : 'none'
+        'stroke-width': status === 'cue' ? '2.2' : '1.4',
+        'stroke-dasharray': status === 'cue' ? '4 3' : 'none'
       }, g);
     }
 
@@ -663,10 +654,10 @@
     // Diyez / bemol işareti
     if (note.sharp || note.flat) {
       var acc = el('text', {
-        x: '-17', y: '5',
+        x: '-23', y: '6',
         'text-anchor': 'middle',
         'font-family': 'Georgia, serif',
-        'font-size': '15',
+        'font-size': '20',
         'font-weight': 'bold',
         fill: headColor
       }, g);
@@ -744,6 +735,8 @@
       }
     }
 
+    if (note.finger) labelY += labelY < 0 ? -2 : 6;
+
     // Daha temiz yerleşim: Sol anahtarında üstte, Fa anahtarında altta hizalı
     var textColor = isPlayed ? COLORS.playedInk : notePalette.text;
 
@@ -751,18 +744,18 @@
       var badgeFill = isPlayed ? '#D4B483' : notePalette.badgeFill;
       var badgeTextColor = isPlayed ? '#FFFFFF' : notePalette.badgeText;
       var bgC = el('circle', {
-        cx: '0', cy: badgeY, r: '10.2',
+        cx: '0', cy: badgeY, r: '11.35',
         fill: badgeFill,
         stroke: '#FFFDF7',
         'stroke-width': '1.8'
       }, g);
-      if (isEmphasized) bgC.setAttribute('r', '11');
+      if (isEmphasized) bgC.setAttribute('r', '11.5');
 
       var fTxt = el('text', {
-        x: '0', y: badgeY + 4.4,
+        x: '0', y: badgeY + 5.2,
         'text-anchor': 'middle',
         'font-family': 'system-ui, -apple-system, sans-serif',
-        'font-size': '13',
+        'font-size': '15',
         'font-weight': '900',
         fill: badgeTextColor
       }, g);
@@ -773,7 +766,7 @@
       x: '0', y: labelY,
       'text-anchor': 'middle',
       'font-family': 'system-ui, -apple-system, sans-serif',
-      'font-size': isEmphasized ? '16' : '14.5',
+      'font-size': note.label.length >= 3 ? '16' : '18',
       'font-weight': '900',
       fill: textColor,
       stroke: COLORS.parchment,
@@ -808,7 +801,7 @@
 
       // Hafif ölçü numarası
       var mNum = el('text', {
-        x: xStart + 7, y: TREBLE_TOP - 15,
+        x: xStart + 1, y: TREBLE_TOP - 20,
         'font-family': 'system-ui, -apple-system, sans-serif',
         'font-size': '10.5',
         'font-weight': '700',
@@ -835,16 +828,16 @@
       if (isSongEnd) {
         // Bitiş çift çizgisi
         el('line', {
-          x1: xEnd - 6, y1: TREBLE_TOP, x2: xEnd - 6, y2: BASS_BOT,
+          x1: xEnd - 6, y1: compactClef === 'bass' ? BASS_TOP : TREBLE_TOP, x2: xEnd - 6, y2: compactClef === 'treble' ? TREBLE_BOT : BASS_BOT,
           stroke: COLORS.barLine, 'stroke-width': '1.6'
         }, parent);
         el('line', {
-          x1: xEnd, y1: TREBLE_TOP, x2: xEnd, y2: BASS_BOT,
+          x1: xEnd, y1: compactClef === 'bass' ? BASS_TOP : TREBLE_TOP, x2: xEnd, y2: compactClef === 'treble' ? TREBLE_BOT : BASS_BOT,
           stroke: COLORS.barLine, 'stroke-width': '4'
         }, parent);
       } else {
         el('line', {
-          x1: xEnd, y1: TREBLE_TOP, x2: xEnd, y2: BASS_BOT,
+          x1: xEnd, y1: compactClef === 'bass' ? BASS_TOP : TREBLE_TOP, x2: xEnd, y2: compactClef === 'treble' ? TREBLE_BOT : BASS_BOT,
           stroke: COLORS.barLine, 'stroke-width': '1.6', 'stroke-opacity': '0.78'
         }, parent);
       }
@@ -860,25 +853,20 @@
     var windowStartBeat = windowStartMeasure * state.beatsPerMeasure;
     var windowEndBeat = (windowStartMeasure + MEASURES_PER_WINDOW) * state.beatsPerMeasure;
     var clamped = Math.max(windowStartBeat - 0.15, Math.min(windowEndBeat - 0.05, beat));
-    var cx = Math.min(CONTENT_LEFT + (CONTENT_RIGHT - CONTENT_LEFT) * Math.min(state.totalMeasures - windowStartMeasure, MEASURES_PER_WINDOW) / MEASURES_PER_WINDOW, beatToX(clamped, windowStartMeasure));
+    var visibleBars = Math.min(state.totalMeasures - windowStartMeasure, MEASURES_PER_WINDOW);
+    var endX = CONTENT_LEFT + (CONTENT_RIGHT - CONTENT_LEFT) * visibleBars / MEASURES_PER_WINDOW;
+    var cx = Math.min(endX, beatToX(clamped, windowStartMeasure));
     state.cursorGroup.setAttribute('opacity', '1');
     state.cursorGroup.setAttribute('transform', 'translate(' + cx.toFixed(1) + ',0)');
   }
 
-  function renderFreeMode(pressedKeys) {
+  function renderFreeMode(list, highlights) {
     clearNode(state.contentLayer);
     clearNode(state.overlayLayer);
     updateCursorPosition(0, 0, false);
 
     if (state.badgeText) {
       state.badgeText.textContent = 'Serbest Çalım';
-    }
-
-    var list = [];
-    if (pressedKeys instanceof Set) {
-      pressedKeys.forEach(function (k) { list.push(k); });
-    } else if (Array.isArray(pressedKeys)) {
-      list = pressedKeys.slice();
     }
 
     if (list.length === 0) {
@@ -895,36 +883,20 @@
       return;
     }
 
-    // Basılı tuşları ortalayarak sırala
-    var parsed = [];
+    // Stable slots help children follow the same phrase as it plays back.
+    var spacing = (CONTENT_RIGHT - CONTENT_LEFT) / (2 * MEASURES_PER_WINDOW);
     for (var i = 0; i < list.length; i++) {
-      var item = list[i];
-      var n = null;
-      if (typeof item === 'number') {
-        n = normalizeNote({ midi: item, duration: 1 }, i, state.beatsPerMeasure);
-      } else if (typeof item === 'string') {
-        n = normalizeNote({ note: item, duration: 1 }, i, state.beatsPerMeasure);
-      } else if (item && typeof item === 'object') {
-        n = normalizeNote(item, i, state.beatsPerMeasure);
+      var n = normalizeNote({key: list[i], duration: 1}, i, 4);
+      if (!n) continue;
+      var x = CONTENT_LEFT + spacing * (i + .5);
+      drawNoteItem(state.contentLayer, n, x, highlights[i] ? 'active' : 'idle');
+      if (highlights[i]) {
+        el('rect', {x:x - 17, y:BASS_BOT + 19, width:34, height:6, rx:3, fill:COLORS.gold}, state.overlayLayer);
       }
-      if (n) parsed.push(n);
-    }
-
-    // Preserve tap order so free play reads back the child's own phrase.
-
-    var center = (CONTENT_LEFT + CONTENT_RIGHT) / 2;
-    var spacing = Math.min(82, (CONTENT_RIGHT - CONTENT_LEFT - 120) / Math.max(1, parsed.length));
-    var startX = center - ((parsed.length - 1) * spacing) / 2;
-
-    for (var j = 0; j < parsed.length; j++) {
-      var x = startX + j * spacing;
-      drawNoteItem(state.contentLayer, parsed[j], x, 'free');
-
-
     }
   }
 
-  function renderSongWindow(windowStartMeasure, activeSet, waitingSet, beat, playedSet) {
+  function renderSongWindow(windowStartMeasure, activeSet, cueSet, beat, playedSet) {
     clearNode(state.contentLayer);
     clearNode(state.overlayLayer);
 
@@ -946,13 +918,13 @@
       }
 
       var status = 'idle';
-      if (waitingSet[note.id]) {
-        status = 'waiting';
+      if (cueSet[note.id]) {
+        status = 'cue';
       } else if (activeSet[note.id]) {
         status = 'active';
       } else if (playedSet && playedSet[note.id]) {
         status = 'played';
-      } else if (note.startBeat < beat - 0.05) {
+      } else if (!playedSet && note.startBeat < beat - 0.05) {
         status = 'played';
       }
 
@@ -963,13 +935,46 @@
 
   // ---- PUBLIC API ----
 
+  // Fixed staff spacing, fewer bars on narrow displays. In a very short
+  // landscape view, a one-hand song can use the height of its own clef.
+  var scoreObserver = null;
+  var compactClef = '';
+  function fitScore(mode) {
+    if (!state.svg) return;
+    var rect = state.container.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var ratio = rect.width / rect.height;
+    var bars = ratio >= 3.05 ? 4 : ratio >= 2.45 ? 3 : 2;
+    var clef = '';
+    if (mode !== 'free' && ratio > 4.2 && state.parsedNotes.length) {
+      var first = state.parsedNotes[0].clef;
+      if (state.parsedNotes.every(function (n) { return n.clef === first; })) clef = first;
+    }
+    if (MEASURES_PER_WINDOW === bars && compactClef === clef) return;
+    MEASURES_PER_WINDOW = bars;
+    compactClef = clef;
+    VB_W = 196 + 181 * bars;
+    STAFF_RIGHT = VB_W - 24;
+    CONTENT_RIGHT = VB_W - 38;
+    state.svg.setAttribute('viewBox', [16, clef === 'bass' ? 121 : 14, VB_W - 28, clef ? 145 : 252].join(' '));
+    var top = clef === 'bass' ? BASS_TOP : TREBLE_TOP;
+    var bottom = clef === 'treble' ? TREBLE_BOT : BASS_BOT;
+    state.cursorBeam.setAttribute('y', top - 18);
+    state.cursorBeam.setAttribute('height', bottom - top + 36);
+    state.cursorLine.setAttribute('y1', top - 16);
+    state.cursorLine.setAttribute('y2', bottom + 16);
+    state.cursorDot.setAttribute('cy', top - 17);
+    state.lastSignature = '';
+    drawStaticBackground();
+  }
+
   function init(containerEl) {
     if (!containerEl) return;
     state.container = containerEl;
     containerEl.innerHTML = '';
 
     var svg = el('svg', {
-      viewBox: '16 14 892 252',
+      viewBox: [16,14,VB_W-28,252].join(' '),
       width: '100%',
       height: '100%',
       preserveAspectRatio: 'xMidYMid meet',
@@ -1012,6 +1017,13 @@
     state.windowStart = -1;
     state.lastSignature = '';
     drawStaticBackground();
+    compactClef = '';
+    if (scoreObserver) scoreObserver.disconnect();
+    if (window.ResizeObserver) {
+      scoreObserver = new ResizeObserver(function () { fitScore(state.lastMode); });
+      scoreObserver.observe(containerEl);
+    }
+    fitScore(state.lastMode);
   }
 
   function setSong(song) {
@@ -1042,6 +1054,7 @@
     state.windowStart = -1;
     state.lastSignature = '';
     if (state.bgLayer) {
+      fitScore(state.lastMode);
       drawStaticBackground();
     }
   }
@@ -1049,27 +1062,28 @@
   function render(renderState) {
     if (!state.svg) return;
     var s = renderState || {};
-    var mode = s.mode || 'learn';
+    var mode = s.mode || 'play';
+    if (state.lastMode !== mode) fitScore(mode);
     var beat = Number(s.beat) || 0;
     var pressedKeys = s.pressedKeys || [];
 
-    // Serbest mod: basılı tuşları (yoksa son çalınan notaları) canlı olarak büyük dizekte göster
+    // Live: keep the newest notes in tap order. Replay: follow the recording.
     if (mode === 'free') {
-      var freeArr = pressedKeys instanceof Set ? Array.from(pressedKeys) : (Array.isArray(pressedKeys) ? pressedKeys : []);
-      if (freeArr.length === 0 && Array.isArray(s.liveNotes) && s.liveNotes.length > 0) {
-        freeArr = s.liveNotes.slice(-4).map(function (ln) {
-          return typeof ln === 'object' && ln ? (ln.key || ln.note || ln.id) : ln;
-        }).filter(Boolean);
+      var take = s.freePhrase || s.liveNotes || [];
+      var replay = typeof s.previewIndex === 'number';
+      var slots = 2 * MEASURES_PER_WINDOW;
+      var start = replay ? Math.max(0, Math.floor(s.previewIndex / slots) * slots) : Math.max(0, take.length - slots);
+      var keys = take.slice(start, start + slots).map(function (n) { return n.key; });
+      var playing = new Set(replay ? s.autoPressedKeys : pressedKeys);
+      var highlights = {};
+      for (var idx = replay ? s.previewIndex - start : keys.length - 1; idx >= 0; idx--) {
+        if (playing.delete(keys[idx])) highlights[idx] = true;
       }
-      var freeSig = 'free|' + freeArr.map(function (k) {
-        if (typeof k === 'object' && k) return k.midi || k.note || k.id || '';
-        return String(k);
-      }).join(',');
-
+      var freeSig = 'free|' + keys.join(',') + '|' + setKeysSorted(highlights);
       if (freeSig !== state.lastSignature) {
         state.lastSignature = freeSig;
         state.lastMode = mode;
-        renderFreeMode(freeArr);
+        renderFreeMode(keys, highlights);
       }
       return;
     }
@@ -1082,18 +1096,20 @@
     }
 
     var activeSet = toIdSet(s.activeNoteId);
-    var waitingSet = toIdSet(s.waitingNoteId);
-    (s.waitingNotes || []).forEach(function (n) { waitingSet[n.id] = true; });
+    var cueSet = {};
     var playedSet = s.playedNoteIds ? toIdSet(s.playedNoteIds) : s.hitMap || null;
-    if (playedSet) {
-      for (var j = 0; j < state.parsedNotes.length; j++) {
+    if (playedSet && !s.finished) {
+      var sounding = new Set(s.autoPressedKeys || []);
+      for (var j = state.parsedNotes.length - 1; j >= 0; j--) {
         var n = state.parsedNotes[j];
-        if (playedSet[n.id] && playedSet[n.id] !== 'miss' &&
-            beat >= n.startBeat - 0.35 && beat < n.startBeat + n.duration && !s.finished) {
+        if (playedSet[n.id] && playedSet[n.id] !== 'miss' && sounding.delete(n.key)) {
           activeSet[n.id] = true;
         }
       }
     }
+    (s.guides || []).forEach(function (g) {
+      if (g.pulse && (!playedSet || !playedSet[g.noteId])) cueSet[g.noteId] = true;
+    });
 
     // Çalınmış notaların imzası (sadece eşik geçildiğinde yeniden çiz)
     var playedSig = '';
@@ -1107,17 +1123,18 @@
       playedSig = 'c:' + pCount;
     }
 
-    var sig = mode + '|' + windowStart + '|' + setKeysSorted(activeSet) + '|' + setKeysSorted(waitingSet) + '|' + playedSig;
+    var sig = mode + '|' + windowStart + '|' + setKeysSorted(activeSet) + '|' + setKeysSorted(cueSet) + '|' + playedSig;
 
-    if (sig !== state.lastSignature) {
+    var changed = sig !== state.lastSignature;
+    if (changed) {
       state.lastSignature = sig;
       state.windowStart = windowStart;
       state.lastMode = mode;
-      renderSongWindow(windowStart, activeSet, waitingSet, beat, playedSet);
+      renderSongWindow(windowStart, activeSet, cueSet, beat, playedSet);
     }
 
     // Altın imleci her zaman hızlıca güncelle (ağır DOM/SVG yeniden çizimi olmadan!)
-    updateCursorPosition(beat, windowStart, state.parsedNotes.length > 0);
+    if (changed || state.lastBeat !== beat) updateCursorPosition(beat, windowStart, state.parsedNotes.length > 0);
     state.lastBeat = beat;
   }
 

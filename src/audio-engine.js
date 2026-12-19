@@ -153,6 +153,7 @@
 
   function setMuted(flag) {
     muted = Boolean(flag);
+    if (muted && !ctx) sounding.forEach(function (voice) { voice.stop(); });
     if (masterGain && ctx) {
       var t = ctx.currentTime;
       try {
@@ -200,6 +201,12 @@
   }
   var pianoReady = preparePiano().catch(function () { return 0; });
 
+  // Small pitch offsets in cents, measured on the stable portion of each
+  // source recording. Keep the two dynamic layers in tune with one another.
+  var tuning = {39:13,42:22,45:17,47:9,48:6,51:12,54:13,57:5,59:6,60:5,63:5,66:1,69:3};
+  function speedFor(midi,root) {
+    return Math.pow(2,(midi - root + (tuning[root] || 0) / 100) / 12);
+  }
   function sampledVoice(midi, vel, duration, held) {
     var list = samples[vel >= .78 ? 'H' : 'L'];
     if (!list.length) return null;
@@ -209,9 +216,7 @@
     if (Math.abs(tone.root-midi) > 5) return null;
     var src = ctx.createBufferSource(), amp = ctx.createGain(), start = ctx.currentTime;
     src.buffer = tone.buf;
-    // Compensate for the slightly flat B3 attack in the forte recording.
-    if (tone.root === 59) src.detune.value = 7;
-    src.playbackRate.value = Math.pow(2,(midi-tone.root)/12);
+    src.playbackRate.value = speedFor(midi,tone.root);
     amp.gain.value = .82 * vel;
     src.connect(amp);
     amp.connect(masterGain);
@@ -221,21 +226,82 @@
       amp.gain.setTargetAtTime(0, time, tail/6);
       src.stop(time+tail);
     }
-    var voice = {stop: function (tail) {
+    var voice = {retime: function (remaining) {
+      if (!sounding.has(voice)) return;
+      amp.gain.cancelScheduledValues(ctx.currentTime);
+      release(ctx.currentTime + remaining, .12);
+    }, stop: function (tail) {
       if (sounding.has(voice)) release(Math.max(start+.085,ctx.currentTime),tail || .24);
     }};
     src.onended = function () { sounding.delete(voice); src.disconnect(); amp.disconnect(); };
     src.start(start, tone.offset);
     sounding.add(voice);
-    if (!held) release(start+clamp(duration || .4,.1,5), .36);
+    if (!held) release(start+Math.max(.08, duration || .4), .12);
+    return voice;
+  }
+
+  // Some embedded browsers can play MP3s but have no Web Audio API.
+  // Keep the same tuning and key lengths there, including on file://.
+  function mediaVoice(keyId, duration, velocity, held) {
+    var quiet = {stop: function () {}};
+    if (!FPO.upright || !global.Audio || muted) return quiet;
+    var midi = getFreqAndMidi(keyId).midi;
+    var layer = velocity >= .78 ? 'H' : 'L';
+    var best = null, distance = Infinity;
+    Object.keys(FPO.upright).forEach(function(id) {
+      var d = Math.abs(parseInt(id,10) - midi);
+      if (id.slice(-1) === layer && d < distance) { best = id; distance = d; }
+    });
+    if (!best) return quiet;
+    var el = new global.Audio();
+    el.preservesPitch = false;
+    el.webkitPreservesPitch = false;
+    el.src = 'data:audio/mpeg;base64,' + FPO.upright[best];
+    el.playbackRate = speedFor(midi,parseInt(best,10));
+    var level = .72 * clamp(velocity, .05, 1);
+    el.volume = level;
+    var timer, fading = false;
+    function dispose() {
+      clearTimeout(timer);
+      el.onended = el.onerror = null;
+      el.pause();
+      sounding.delete(voice);
+    }
+    function stop(tail) {
+      if (muted || !tail) return dispose();
+      if (fading) return;
+      fading = true;
+      clearTimeout(timer);
+      var at = performance.now();
+      function fade() {
+        var ratio = 1 - (performance.now() - at) / (1000 * tail);
+        if (ratio <= 0) return dispose();
+        el.volume = level * ratio * ratio;
+        timer = setTimeout(fade, 15);
+      }
+      fade();
+    }
+    function retime(sec) {
+      if (fading || !sounding.has(voice)) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () { stop(.12); }, sec*1000);
+    }
+    var voice = {stop:stop, retime:retime};
+    if (sounding.size >= 16) sounding.values().next().value.stop();
+    sounding.add(voice);
+    el.onerror = el.onended = dispose;
+    if (!held) retime(duration);
+    try {
+      var started = el.play();
+      if (started && started.catch) started.catch(dispose);
+    } catch (_) { dispose(); }
     return voice;
   }
 
   function createPianoVoice(keyId, durationSec, velocity, isHeld) {
     var audioCtx = init();
-    if (!audioCtx || muted || !masterGain) {
-      return { stop: function () {} };
-    }
+    if (muted) return {stop:function () {}};
+    if (!audioCtx || !masterGain) return mediaVoice(keyId, durationSec, velocity, isHeld);
 
     var vel = clamp(typeof velocity === 'number' ? velocity : 0.85, 0.05, 1.0);
     var info = getFreqAndMidi(keyId);
@@ -475,8 +541,7 @@
   }
 
   function playAccompanimentChord(chordNotes, durationSec) {
-    var audioCtx = init();
-    if (!audioCtx || muted || !masterGain || !chordNotes || !chordNotes.length) return;
+    if (muted || !chordNotes || !chordNotes.length) return;
 
     var dur = (typeof durationSec === 'number' && isFinite(durationSec)) ? Math.max(0.1, durationSec) : 0.45;
     chordNotes.forEach(function (key) { createPianoVoice(key, dur, .185, false); });

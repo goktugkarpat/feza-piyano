@@ -127,33 +127,15 @@
     waveBoost: 0
   };
 
-  // Neşeli, yumuşak döngülü melodi
-  var MELODY = [
-    { key: 6, hand: 'center', dur: 0.56 },
-    { key: 5, hand: 'left',   dur: 0.56 },
-    { key: 6, hand: 'center', dur: 0.56 },
-    { key: 7, hand: 'right',  dur: 0.56 },
-    { key: 6, hand: 'center', dur: 0.56 },
-    { key: 7, hand: 'right',  dur: 0.56 },
-    { key: 8, hand: 'right',  dur: 0.78 },
-    { key: 4, hand: 'left',   dur: 0.56 },
-    { key: 5, hand: 'left',   dur: 0.56 },
-    { key: 6, hand: 'center', dur: 0.56 },
-    { key: 7, hand: 'right',  dur: 0.56 },
-    { key: 9, hand: 'right',  dur: 0.56 },
-    { key: 8, hand: 'right',  dur: 0.56 },
-    { key: 7, hand: 'right',  dur: 0.56 },
-    { key: 6, hand: 'center', dur: 0.88 },
-    { key: 5, hand: 'left',   dur: 0.54 },
-    { key: 3, hand: 'left',   dur: 0.54 },
-    { key: 5, hand: 'left',   dur: 0.54 },
-    { key: 6, hand: 'center', dur: 0.60 },
-    { key: 7, hand: 'right',  dur: 0.56 },
-    { key: 10, hand: 'right', dur: 0.68 },
-    { key: 8, hand: 'right',  dur: 0.56 },
-    { key: 6, hand: 'center', dur: 0.96 }
-  ];
-
+  // Nota kitabı ve tuşlar seçilen şarkının ezgisini sessizce canlandırır.
+  var scoreNotes = [];
+  var scoreBpm = 80;
+  var litNote = -1;
+  var scorePitch = ['C3','D3','E3','F3','G3','A3','B3','C4','D4','E4','F4','G4','A4','B4'];
+  var songSkies = {
+    'tren':'#344e8c', 'gel-keyfim-gel':'#684e92',
+    'yasli-cucelerin-marsi':'#543978', 'ari-viz-viz':'#276689','ceviz-adam':'#685577'
+  };
   var melodyIdx = 0;
   var melodyTimer = 0.2;
 
@@ -247,9 +229,9 @@
   function getLayout() {
     var centerX = width * 0.5;
     // Alt ~%30 şarkı madalyonları + oyna butonu için geniş, temiz bal-ahşap zemin
-    var stageY = height * 0.695;
+    var stageY = height * (height <= 770 ? .66 : .675);
     // Üst %22 logo alanı ferah kalsın; orta %22–%68 Feza + Piyano + Cüceler kocaman dursun
-    var baseScale = Math.min((width * 0.90) / 565, (height * 0.47) / 252);
+    var baseScale = Math.min((width * 0.90) / 565, (stageY - height * .233) / 252);
     var scale = clamp(baseScale, 0.46, 1.42);
 
     return {
@@ -257,6 +239,77 @@
       stageY: stageY,
       scale: scale
     };
+  }
+
+  // Açılıştaki piyano çiziminin tuşları da çalınır. Üst yarıda siyah
+  // tuşlar beyazların önündedir. Tek bir dokunuş kısa, sonlu bir ses üretir.
+  var noteNames = ['DO','RE','Mİ','FA','SOL','LA','Sİ'];
+  var notePaint = ['#ff786b','#ffb257','#ffd95d','#5de0a6','#6fdaf6','#b5a5ff','#ff98c8'];
+  var contacts = new Map();
+  var menuVoices = [];
+  var lastTouch = null;
+  function getToyAt(e) {
+    var rect = canvas.getBoundingClientRect();
+    var layout = getLayout();
+    var x = ((e.clientX - rect.left) * width / rect.width - layout.centerX) / layout.scale;
+    var y = ((e.clientY - rect.top) * height / rect.height - layout.stageY) / layout.scale;
+    var px = (x - 68) / 1.02, py = (y - 2) / 1.02;
+    if (px >= -100 && px <= 100 && py >= -108 && py <= -51) {
+      var pos = (px + 98) * WHITE_KEYS / 196;
+      var b = Math.round(pos) - 1;
+      if (py < -79 && b >= 0 && b < WHITE_KEYS - 1 && BLACK_PATTERN[b % 7] && Math.abs(b + 1 - pos) < .31) {
+        return {id: 'b'+b, key: b, sharp:true};
+      }
+      var i = clamp(Math.floor(pos),0,WHITE_KEYS-1);
+      return {id:'w'+i, key:i};
+    }
+    if (x > -144 && x < -30 && y < 14 && y > -215) return {id:'feza', key:7};
+    if (Math.abs(x+216) < 60 && y <= 8 && y > -123) return {id:'owl', key:6};
+    if (Math.abs(x-232) < 60 && y <= 8 && y > -123) return {id:'frog', key:8};
+    return null;
+  }
+
+  function playToy(toy) {
+    var key = toy.key;
+    var hand = key < 7 ? 'left' : key === 7 ? 'center' : 'right';
+    melodyTimer = 1.35;
+    if (toy.id === 'feza' && fezaState.jumpProgress < 0) fezaState.jumpProgress = 0;
+    if (toy.sharp) {
+      spawnKeySpark(key + .5, hand);
+      spawnFloatingNote(hand, key + .5);
+    } else triggerMelodyEvent({key:key, hand:hand});
+    var pitch = toy.sharp ? scorePitch[key].replace(/(\d)/, '#$1') : scorePitch[key];
+    lastTouch = {name:noteNames[key % 7] + (toy.sharp ? '♯' : ''), key:key, sharp:toy.sharp, start:time};
+    if (!FPO.Audio || FPO.Audio.isMuted() || (FPO.Game && FPO.Game.getState().muted)) return;
+    FPO.Audio.init();
+    var voice = FPO.Audio.playPiano(pitch,.55,.76);
+    if (voice) menuVoices.push(voice);
+    while (menuVoices.length > 10) menuVoices.shift().stop(.07);
+  }
+
+  function toyDown(e) {
+    if (!running || e.button !== 0) return;
+    var toy = getToyAt(e);
+    if (!toy) return;
+    e.preventDefault();
+    contacts.set(e.pointerId, toy.id);
+    if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+    playToy(toy);
+  }
+
+  function toyMove(e) {
+    if (!running) return;
+    var toy = getToyAt(e);
+    if (e.pointerType === 'mouse') canvas.style.cursor = toy ? 'pointer' : '';
+    if (!contacts.has(e.pointerId) || !toy || !/^[bw]/.test(toy.id)) return;
+    if (contacts.get(e.pointerId) !== toy.id) {
+      contacts.set(e.pointerId, toy.id);
+      playToy(toy);
+    }
+  }
+
+  function toyUp(e) {
+    contacts.delete(e.pointerId);
   }
 
   function triggerMelodyEvent(ev) {
@@ -294,6 +347,7 @@
         : hand === 'right'
         ? PALETTE.right
         : PALETTE.gold;
+    if (keySparks.length >= 12) keySparks.shift();
     keySparks.push({
       keyIdx: keyIdx,
       color: col,
@@ -316,6 +370,7 @@
 
     // Piyano lokal koordinatında doğar
     var localX = ((keyIdx !== undefined ? keyIdx : rand(1, 12)) - 6.5) * 14.5 + rand(-18, 18);
+    if (floatingNotes.length >= 22) floatingNotes.shift();
     floatingNotes.push({
       x: localX,
       y: rand(-148, -116),
@@ -338,7 +393,17 @@
 
   var songKey = '', songTime = 0;
   function update(dt) {
-    var song = FPO.Game && FPO.Game.getState ? FPO.Game.getState().songId : 'tren';
+    var state = FPO.Game && FPO.Game.getState ? FPO.Game.getState() : null;
+    var song = state ? state.songId : 'tren';
+    var sheet = state && state.song;
+    if (sheet && sheet.notes !== scoreNotes) {
+      scoreNotes = sheet.notes;
+      scoreBpm = sheet.bpmDefault || 80;
+      melodyIdx = 0;
+      litNote = -1;
+      melodyTimer = .2;
+      lastTouch = null;
+    }
     if (songKey !== song) {
       if (songKey) {
         fezaState.jumpProgress = 0;
@@ -355,11 +420,17 @@
 
     // Melodi zamanlayıcısı
     melodyTimer -= dt;
-    if (melodyTimer <= 0) {
-      var ev = MELODY[melodyIdx];
-      triggerMelodyEvent(ev);
-      melodyTimer = ev.dur;
-      melodyIdx = (melodyIdx + 1) % MELODY.length;
+    if (melodyTimer <= 0 && scoreNotes.length) {
+      var note = scoreNotes[melodyIdx];
+      var keyIndex = scorePitch.indexOf(note.key);
+      litNote = melodyIdx;
+      if (keyIndex >= 0) {
+        triggerMelodyEvent({key:keyIndex, hand:keyIndex<7?'left':keyIndex===7?'center':'right'});
+      }
+      var next = scoreNotes[melodyIdx+1];
+      var beats = next ? next.beat - note.beat : note.duration;
+      melodyTimer = Math.max(.12, beats * 60 / scoreBpm);
+      melodyIdx = (melodyIdx+1) % scoreNotes.length;
     }
 
     // Ekstra uçuşan notalar
@@ -462,7 +533,7 @@
     // 1. Sıcak alacakaranlık gökyüzü gradyanı
     var sky = ctx.createLinearGradient(0, 0, 0, stageY + 10);
     sky.addColorStop(0, PALETTE.skyTop);
-    sky.addColorStop(0.55, PALETTE.skyMid);
+    sky.addColorStop(0.55, songSkies[songKey] || PALETTE.skyMid);
     sky.addColorStop(1, PALETTE.skyBot);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, stageY + 12);
@@ -509,15 +580,26 @@
     ctx.strokeStyle = OUTLINE;
     ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+    // İki yayın kesişimi gerçek bir hilal bırakır. Arkadaki gök görünür.
+    ctx.translate(moonX,moonY);
+    ctx.rotate(-.35);
+    var outer = Math.acos((1 + .44*.44 - .86*.86) / .88);
+    var inner = Math.acos((Math.cos(outer)-.44)/.86);
+    ctx.arc(0,0,moonR,outer,Math.PI*2-outer);
+    ctx.arc(moonR*.44,0,moonR*.86,-inner,-Math.PI*2+inner,true);
+    ctx.closePath();
+    var moonGold = ctx.createLinearGradient(0,-moonR,0,moonR);
+    moonGold.addColorStop(0,'#fff8ce');
+    moonGold.addColorStop(.68,'#ffe474');
+    moonGold.addColorStop(1,'#ffbc58');
+    ctx.fillStyle = moonGold;
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#fff4a4';
+    var pulse = .85 + Math.sin(time*3.2)*.13;
+    drawFourPointStar(ctx,moonR*.24,-moonR*.18,moonR*.24*pulse,moonR*.068,.25);
+    drawFourPointStar(ctx,moonR*.68,moonR*.22,moonR*.14,moonR*.04,-.28);
 
-    // İç gölge oyuğu (gökyüzü rengiyle hilal oluşturur)
-    ctx.fillStyle = '#254176';
-    ctx.beginPath();
-    ctx.arc(moonX + moonR * 0.42, moonY - moonR * 0.14, moonR * 0.86, 0, Math.PI * 2);
-    ctx.fill();
     ctx.restore();
 
     // 4. Kırpışan beyaz ve altın yıldızlar
@@ -1316,6 +1398,25 @@
     ctx.lineTo(46, -145);
     ctx.stroke();
 
+    if (lastTouch && time - lastTouch.start < 1.1) {
+      var age = time - lastTouch.start;
+      var ink = notePaint[lastTouch.key % 7];
+      ctx.save();
+      ctx.translate(0,-145 - Math.sin(Math.min(1, age * 3.4) * Math.PI) * 4);
+      ctx.globalAlpha = Math.min(1,(1.1-age)*4);
+      roundRect(ctx,-37,-18,74,36,15);
+      ctx.fillStyle = ink;
+      ctx.strokeStyle = OUTLINE;
+      ctx.lineWidth = 2.6;
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = OUTLINE;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 22px system-ui,sans-serif';
+      ctx.fillText(lastTouch.name,0,1,62);
+      ctx.restore();
+    }
     // Açık nota kitabı (merkez üst)
     drawSheetMusic(0, -205);
 
@@ -1373,6 +1474,10 @@
         }
       }
 
+      if (press > 0.04 && lastTouch && !lastTouch.sharp && i===lastTouch.key && time-lastTouch.start<.65) {
+        glowCol = keyBotCol = notePaint[i % 7];
+        keyTopCol = '#fffaf8';
+      }
       var kGrad = ctx.createLinearGradient(kx, ky, kx, ky + kh);
       kGrad.addColorStop(0, keyTopCol);
       kGrad.addColorStop(0.75, keyTopCol);
@@ -1420,6 +1525,7 @@
       var bx = kbLeft + (b + 1) * kw - kw * 0.31;
       var bw = kw * 0.62;
       var bh = kbHeight * 0.58;
+      var sharp = lastTouch && lastTouch.sharp && lastTouch.key === b && time - lastTouch.start < .34;
 
       // Tuşun beyaz tuşa düşürdüğü yumuşak gölge
       ctx.fillStyle = 'rgba(20, 30, 50, 0.22)';
@@ -1427,8 +1533,8 @@
       ctx.fill();
 
       var blkGrad = ctx.createLinearGradient(bx, kbTop - 1, bx + bw, kbTop + bh);
-      blkGrad.addColorStop(0, '#3D4F73');
-      blkGrad.addColorStop(0.45, '#1E2A42');
+      blkGrad.addColorStop(0, sharp ? notePaint[b % 7] : '#3D4F73');
+      blkGrad.addColorStop(0.45, sharp ? notePaint[b % 7] : '#1E2A42');
       blkGrad.addColorStop(1, '#111827');
       ctx.fillStyle = blkGrad;
       ctx.strokeStyle = '#0E1525';
@@ -1503,37 +1609,47 @@
     ctx.fill();
     ctx.stroke();
 
-    // Dizek çizgileri
-    ctx.strokeStyle = 'rgba(36, 50, 78, 0.35)';
-    ctx.lineWidth = 1.2;
-    for (var l = 0; l < 4; l++) {
-      var ly = -35 + l * 6.5;
+    // Sol anahtarı için alt çizgi Mİ, alt ek çizgi orta DO.
+    ctx.strokeStyle = 'rgba(36, 50, 78, 0.4)';
+    ctx.lineWidth = 1;
+    for (var l = 0; l < 5; l++) {
+      var ly = -37.5 + l * 4.25;
       ctx.beginPath();
-      ctx.moveTo(-34, ly);
-      ctx.lineTo(-6, ly);
-      ctx.moveTo(6, ly);
-      ctx.lineTo(34, ly);
+      ctx.moveTo(-35, ly);
+      ctx.lineTo(-5, ly);
+      ctx.moveTo(5, ly);
+      ctx.lineTo(35, ly);
       ctx.stroke();
     }
-
-    // Minik renkli notalar
-    ctx.fillStyle = PALETTE.left;
-    ctx.beginPath();
-    ctx.arc(-22, -26, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = PALETTE.gold;
-    ctx.beginPath();
-    ctx.arc(-13, -19, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = PALETTE.right;
-    ctx.beginPath();
-    ctx.arc(19, -29, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = PALETTE.left;
-    ctx.beginPath();
-    ctx.arc(28, -22, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-
+    var page = Math.floor(Math.max(0,litNote)/6)*6;
+    for (var i=0;i<6 && page+i<scoreNotes.length;i++) {
+      var pitch = scorePitch.indexOf(scoreNotes[page+i].key);
+      if (pitch < 0) continue;
+      var x = i<3 ? -31 + i*10 : 9+(i-3)*10;
+      var y = -16.25 - (pitch-7)*2.125;
+      if (pitch <= 7) {
+        ctx.lineWidth = 1; ctx.strokeStyle = '#79675c';
+        ctx.beginPath();ctx.moveTo(x-4.5,-16.25);ctx.lineTo(x+4.5,-16.25);ctx.stroke();
+      }
+      var active = page+i===litNote;
+      if (active) {
+        ctx.fillStyle = '#ffe48e';
+        ctx.beginPath();ctx.arc(x,y,5.4,0,Math.PI*2);ctx.fill();
+      }
+      ctx.fillStyle = notePaint[pitch%7];
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = active ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.ellipse(x,y,active?3.8:3,active?2.9:2.25,-.4,0,Math.PI*2);
+      ctx.fill();ctx.stroke();
+      if (scoreNotes[page+i].duration >= 2) {
+        ctx.fillStyle = '#fffdeb';
+        ctx.beginPath();ctx.ellipse(x,y,1.7,1.05,-.4,0,Math.PI*2);ctx.fill();
+      }
+      if (scoreNotes[page+i].duration < 4) {
+        ctx.beginPath();
+        ctx.moveTo(x+2.5,y);ctx.lineTo(x+2.5,y-13);ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 
@@ -1686,7 +1802,7 @@
     c.restore();
   }
 
-  function drawMascotFlag(c, label, mainColor, lightColor, darkColor, sideDir, poleX, poleBotY, poleTopY) {
+  function drawMascotFlag(c, label, mainColor, lightColor, darkColor, sideDir, poleX, poleBotY, poleTopY, inward) {
     var flagWave = Math.sin(time * 5.2 + (sideDir < 0 ? 0 : 1.5)) * 4;
 
     // Direk (sıcak ahşap/altın gölgeli)
@@ -1702,7 +1818,7 @@
 
     var fx = poleX + sideDir * 4;
     var fy = poleTopY + 2;
-    var fw = sideDir * 56;
+    var fw = sideDir * (inward ? -56 : 56);
     var fh = 37;
 
     // Bayrak kumaşı gradyanı
@@ -1785,9 +1901,10 @@
     // 1. Bayrak tutan sol kanat (arkada omuzdan çıkar) + mor Sİ bayrağı
     ctx.save();
     ctx.translate(-26, -34);
-    ctx.rotate(-(0.26 + wave));
+    var inward = x < 165 * s;
+    ctx.rotate(inward ? -.055 - wave * .24 : -(0.26 + wave));
     // Direk ve Sİ bayrağı
-    drawMascotFlag(ctx, m.label, '#8B5CF6', '#C4B5FD', '#6D28D9', -1, -16, -12, -98);
+    drawMascotFlag(ctx, m.label, '#8B5CF6', '#C4B5FD', '#6D28D9', -1, -16, -12, inward ? -109 : -98, inward);
     // Sol kanat (kalın yumuşak tüylü)
     var lWingGrad = ctx.createRadialGradient(-10, -14, 3, -10, -12, 22);
     lWingGrad.addColorStop(0, '#A78BFA');
@@ -2028,8 +2145,9 @@
     // 1. Bayrak tutan sağ kol + yeşil RE bayrağı
     ctx.save();
     ctx.translate(26, -34);
-    ctx.rotate(0.26 + wave);
-    drawMascotFlag(ctx, m.label, '#10B981', '#6EE7B7', '#047857', 1, 16, -12, -98);
+    var inward = width - x < 165 * s;
+    ctx.rotate(inward ? .055 + wave * .24 : .26 + wave);
+    drawMascotFlag(ctx, m.label, '#10B981', '#6EE7B7', '#047857', 1, 16, -12, inward ? -109 : -98, inward);
 
     // Sağ kol
     ctx.strokeStyle = OUTLINE;
@@ -2329,6 +2447,9 @@
 
   function stop() {
     running = false;
+    contacts.clear();
+    lastTouch = null;
+    while (menuVoices.length) menuVoices.pop().stop(.08);
     if (rafId !== null) {
       global.cancelAnimationFrame(rafId);
       rafId = null;
@@ -2346,6 +2467,12 @@
     ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
+    canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointerdown', toyDown);
+    canvas.addEventListener('pointermove', toyMove);
+    canvas.addEventListener('pointerup', toyUp);
+    canvas.addEventListener('lostpointercapture', toyUp);
+    canvas.addEventListener('pointercancel', toyUp);
     if (!stars.length) {
       initBackdropParticles();
     }

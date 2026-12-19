@@ -193,7 +193,7 @@
   var MAX_BUBBLES = 40;
 
   var visibleBeats = 4.5;
-  var HIT_BOTTOM_OFFSET = 28;
+  var HIT_BOTTOM_OFFSET = 56;
 
   var canvas = null;
   var ctx = null;
@@ -204,6 +204,8 @@
   var currentSong = null;
   var songKeyHands = {}; // keyId -> 'lh' | 'rh'
   var songNotes = [];
+  var scoreKeys = new Set();
+  var freeKeys = new Set();
   var timeElapsed = 0;
 
   var stars = [];
@@ -275,8 +277,10 @@
 
   function normalizeNotes(song) {
     songNotes = [];
+    scoreKeys.clear();
     songKeyHands = {};
     if (!song || !Array.isArray(song.notes)) return;
+    var previousByKey = Object.create(null);
     song.notes.forEach(function (n, idx) {
       if (!n) return;
       var keyId = n.keyId || n.key || n.note;
@@ -288,6 +292,7 @@
       var durationBeats = (typeof n.durationBeats === 'number')
         ? n.durationBeats
         : (typeof n.duration === 'number' ? n.duration : (typeof n.dur === 'number' ? n.dur : 1));
+      scoreKeys.add(keyId);
       songNotes.push({
         id: n.id !== undefined ? n.id : idx,
         keyId: keyId,
@@ -297,6 +302,10 @@
         durationBeats: Math.max(0.25, durationBeats),
         label: n.label || NOTE_LABELS[keyId] || keyId
       });
+      // Reserve space for the next label once, when the score is loaded.
+      var previous = previousByKey[keyId];
+      if (previous) previous.nextGap = startBeat - previous.startBeat;
+      previousByKey[keyId] = songNotes[songNotes.length - 1];
       if (!songKeyHands[keyId]) {
         songKeyHands[keyId] = hand;
       }
@@ -667,7 +676,7 @@
     whiteOrder.forEach(function (keyId) {
       var r = localRects[keyId];
       if (!r) return;
-      var isActive = activeSet.has(keyId) || Boolean(songKeyHands[keyId]);
+      var isActive = activeSet.has(keyId);
       if (isActive) {
         ctx.fillStyle = getNotePalette(keyId).lane;
         ctx.fillRect(r.x, 0, r.w, height);
@@ -703,7 +712,7 @@
     for (var b = firstBeat; b <= lastBeat; b++) {
       if (b < 0) continue;
       var y = beatToY(b, currentBeat, hitY);
-      if (y < -10 || y > height + 10) continue;
+      if (y < -10 || y > hitY + 5) continue;
 
       var beatInMeasure = (b % bpm) + 1;
       var isMeasureStart = beatInMeasure === 1;
@@ -754,7 +763,8 @@
     // Her tuş için küçük hedef yuva
     Object.keys(localRects).forEach(function (keyId) {
       var r = localRects[keyId];
-      var isSong = activeSet.has(keyId) || Boolean(songKeyHands[keyId]);
+      if (keyId.indexOf('#') >= 0) return;
+      var isSong = activeSet.has(keyId);
       var isPressed = pressedSet.has(keyId);
       var colors = getNotePalette(keyId);
       var slotW = Math.max(18, r.w - 14);
@@ -779,26 +789,100 @@
     });
   }
 
-  function drawNoteBlock(note, currentBeat, hitY, localRects, isWaiting) {
+  function drawCounters(st, localRects, hitY) {
+    var counters = [];
+    (st.autoPressedKeys || []).forEach(function (key) {
+      var note = st.sustained[key], box = localRects[key];
+      if (!box || !note || (note.beats !== 2 && note.beats !== 4)) return;
+      var step = Math.min(25, Math.max(19, (box.w - 2) / note.beats), (height - hitY) * .425);
+      var halfWidth = step * note.beats / 2 + 5;
+      counters.push({ key:key, note:note, step:step, x:box.cx, w:halfWidth });
+    });
+    // Keep adjacent counts readable even if a child starts the next key early.
+    if (!counters.length) return;
+    counters.sort(function (a,b) { return a.x - b.x; });
+    var edge = 1;
+    counters.forEach(function (item) {
+      item.x = Math.max(edge + item.w, item.x);
+      edge = item.x + item.w;
+    });
+    edge = width - 1;
+    for (var j = counters.length - 1; j >= 0; j--) {
+      var item = counters[j];
+      item.x = Math.min(edge - item.w, item.x);
+      edge = item.x - item.w;
+      drawBeatPearls(localRects[item.key], item.key, item.note, st.nowMs, hitY, item.step, item.x);
+    }
+  }
+
+  function drawBeatPearls(r, key, note, now, hitY, step, cx) {
+    var palette = getNotePalette(key);
+    var beats = note.beats;
+    var elapsed = Math.min(1, Math.max(0, 1 - (note.releaseAtMs - now) / note.durationMs));
+    var beat = Math.min(beats - 1, Math.floor(elapsed * beats));
+    var pulse = Math.pow(1 - (elapsed * beats - beat), 3);
+    var cy = height - step * .78;
+    var w = step * beats + 2;
+    var h = step * 1.28;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(r.cx, hitY + 7);
+    ctx.lineTo(cx, cy - h / 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = palette.top;
+    ctx.stroke();
+    drawRoundedRect(ctx, cx - w / 2, cy - h / 2, w, h, h / 2);
+    ctx.fillStyle = '#241c40';
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = palette.top;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (var i = 0; i < beats; i++) {
+      var active = i === beat;
+      var x = cx + (i - (beats - 1) / 2) * step;
+      var y = cy - (active ? step * (.09 + pulse * .12) : 0);
+      if (active || i < beat) {
+        ctx.beginPath();
+        ctx.arc(x, y, step * (active ? .51 : .40), 0, Math.PI * 2);
+        ctx.fillStyle = active ? '#ffe07a' : palette.bot;
+        ctx.fill();
+        if (active) {
+          ctx.strokeStyle = '#fff9dc';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+      }
+      ctx.font = '900 ' + Math.round(step * (active ? .85 : .71)) + 'px "Nunito",system-ui,sans-serif';
+      ctx.fillStyle = active ? '#3c2442' : '#fff';
+      ctx.fillText(String(i + 1), x, y + .7);
+    }
+    ctx.restore();
+  }
+
+  function drawNoteBlock(note, currentBeat, hitY, localRects) {
     var r = localRects[note.keyId];
     if (!r) return;
 
     var colors = getNotePalette(note.keyId);
     var blockW = Math.max(30, r.w - 10);
-    var blockH = Math.max(24, Math.min(44, r.w * 0.56, (hitY - 12) / visibleBeats - 8));
-    var yHead = isWaiting ? hitY : beatToY(note.startBeat, currentBeat, hitY);
+    var blockH = Math.max(24, Math.min(44, Math.max(32, r.w * 0.56), (hitY - 12) / visibleBeats - 8));
+    var yHead = beatToY(note.startBeat, currentBeat, hitY);
     var isHalf = note.durationBeats > 1.01;
     var pxPerBeat = (hitY - 12) / visibleBeats;
 
     // Ekran dışı kontrolü
     var tailTopY = isHalf ? (yHead - note.durationBeats * pxPerBeat + blockH * 0.45) : (yHead - blockH / 2);
+    var nextEdge = note.nextGap === undefined ? -Infinity : yHead - note.nextGap * pxPerBeat + blockH / 2 + 4;
+    if (isHalf) tailTopY = Math.max(tailTopY, nextEdge);
     if (yHead - blockH / 2 > height + 40) return;
     if (tailTopY < -140 && yHead < -blockH) return;
 
     // Akan notanın arkasında parlak kuyruklu yıldız izi (comet trail)
-    if (!isWaiting && yHead > -blockH * 0.5) {
-      var cometBaseY = isHalf ? (tailTopY + 12) : (yHead - blockH * 0.35);
-      var cometLen = Math.min(130, Math.max(70, pxPerBeat * 1.15));
+    var cometBaseY = isHalf ? (tailTopY + 12) : (yHead - blockH * 0.35);
+    var cometLen = Math.min(130, Math.max(70, pxPerBeat * 1.15), cometBaseY - nextEdge);
+    if (yHead > -blockH * 0.5 && cometLen > 12) {
       var cometTopY = cometBaseY - cometLen;
       var cometW = blockW * 0.72;
       var seed = (typeof note.startBeat === 'number' ? note.startBeat : 1) * 3.17;
@@ -868,17 +952,33 @@
       ctx.beginPath();
       ctx.moveTo(r.cx, tailTopY + 10);
       ctx.lineTo(r.cx, yHead - blockH * 0.45);
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+      ctx.lineWidth = 2;
       ctx.lineCap = 'round';
       ctx.stroke();
       ctx.restore();
     }
 
-    // Beklemeli (Öğren) modunda altın nefes alan halo ve ok
+    // A pearl on each continuation beat keeps long notes easy to count.
+    if (isHalf) {
+      ctx.save();
+      for (var k = 1; k < note.durationBeats; k++) {
+        var dotY = yHead - k * pxPerBeat;
+        if (dotY < -8 || dotY > hitY) continue;
+        ctx.beginPath();
+        ctx.arc(r.cx, dotY, Math.min(6, pxPerBeat * .15), 0, Math.PI * 2);
+        ctx.fillStyle = colors.bot;
+        ctx.fill();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#fff8d9';
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     var beatsAway = note.startBeat - currentBeat;
     var anticipation = 0;
-    if (!isWaiting && beatsAway >= -0.05 && beatsAway <= 1.2) {
+    if (beatsAway >= -0.05 && beatsAway <= 1.2) {
       var clampedAway = Math.max(0, beatsAway);
       anticipation = Math.pow(1 - (clampedAway / 1.2), 1.6);
     }
@@ -902,30 +1002,6 @@
       ctx.restore();
     }
 
-    if (isWaiting) {
-      var breath = 0.5 + 0.5 * Math.sin(timeElapsed * 5.2);
-      ctx.save();
-      drawRoundedRect(
-        ctx,
-        r.cx - blockW / 2 - 7 - breath * 4,
-        yHead - blockH / 2 - 7 - breath * 4,
-        blockW + 14 + breath * 8,
-        blockH + 14 + breath * 8,
-        18
-      );
-      ctx.fillStyle = 'rgba(251,191,36,' + (0.18 + breath * 0.24).toFixed(3) + ')';
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 3;
-      ctx.fill();
-      ctx.stroke();
-
-      // Leave the next note in the same lane unobstructed.
-      var offset = blockW * 0.5 + 7 + breath * 4;
-      drawDiamond(ctx, r.cx - offset, yHead, 6 + breath * 2, '#fffacc', 0);
-      drawDiamond(ctx, r.cx + offset, yHead, 6 + breath * 2, '#fffacc', 0);
-      ctx.restore();
-    }
-
     // Ana nota bloğu (yumuşak derinlik gölgesi + parlak gövde + cam yansıması)
     var bx0 = r.cx - blockW / 2;
     var by0 = yHead - blockH / 2;
@@ -939,7 +1015,7 @@
 
     ctx.save();
     ctx.shadowColor = anticipation > 0.35 ? '#fde047' : colors.glow;
-    ctx.shadowBlur = isWaiting ? 22 : (12 + anticipation * 14);
+    ctx.shadowBlur = 12 + anticipation * 14;
     drawRoundedRect(ctx, bx0, by0, blockW, blockH, blockRad);
     var grad = ctx.createLinearGradient(0, by0, 0, by0 + blockH);
     grad.addColorStop(0, colors.top);
@@ -967,35 +1043,25 @@
     ctx.fillRect(bx0 + 4, by0 + blockH - 8, blockW - 8, 8);
     ctx.restore();
 
+    drawRoundedRect(ctx, bx0, by0, blockW, blockH, blockRad);
     ctx.lineWidth = anticipation > 0.25 ? 2.8 : 2.3;
     ctx.strokeStyle = anticipation > 0.45 ? '#fef9c3' : colors.border;
     ctx.stroke();
     ctx.restore();
 
-    // İkilik notanın başında içi boş halka (kitaptaki ikilik nota ile görsel bağ)
-    if (isHalf && blockW >= 77) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(r.cx - blockW * 0.27, yHead, 9, 7, -0.25, 0, Math.PI * 2);
-      ctx.lineWidth = 3.2;
-      ctx.strokeStyle = colors.labelColor;
-      ctx.stroke();
-      ctx.restore();
-    }
-
     // Nota adı (DO / RE / Mİ ...) — sarı blokta yüksek kontrastlı koyu kahve yazı
     ctx.save();
-    ctx.font = '900 ' + Math.round(Math.min(20, Math.max(14, blockW * 0.26))) + 'px "Nunito","Trebuchet MS",system-ui,sans-serif';
+    ctx.font = '900 ' + Math.round(Math.min(24, blockH * .63, Math.max(14, blockW * 0.30))) + 'px "Nunito","Trebuchet MS",system-ui,sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    var textX = isHalf && blockW >= 77 ? r.cx + 8 : r.cx;
+    var textX = r.cx;
     var labelStr = note.label || NOTE_LABELS[note.keyId] || note.keyId;
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = colors.labelStroke;
-    ctx.strokeText(labelStr, textX, yHead + 1);
+    ctx.strokeText(labelStr, textX, yHead + 1, blockW - 5);
     ctx.fillStyle = colors.labelColor;
-    ctx.fillText(labelStr, textX, yHead + 1);
+    ctx.fillText(labelStr, textX, yHead + 1, blockW - 5);
     ctx.restore();
 
     // Orta DO (C4) için küçük altın taç ikonu
@@ -1005,18 +1071,18 @@
 
     // Sağ üst köşede yuvarlak parmak no rozeti (1 / 2)
     if (note.finger !== undefined && note.finger !== null && note.finger !== '') {
-      var bx = r.cx + blockW * 0.36;
-      var by = yHead - blockH * 0.36;
+      var bx = r.cx + blockW * (blockW < 48 ? .27 : .36);
+      var by = yHead - blockH * (blockW < 48 ? .59 : .41);
       ctx.save();
       ctx.beginPath();
-      ctx.arc(bx, by, blockW < 60 ? 8 : 10, 0, Math.PI * 2);
+      ctx.arc(bx, by, blockW < 60 || blockH < 29 ? 8 : 11, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = colors.bot;
       ctx.stroke();
 
-      ctx.font = '900 13px "Nunito","Trebuchet MS",system-ui,sans-serif';
+      ctx.font = '900 ' + (blockW < 60 || blockH < 29 ? 11 : 15) + 'px "Nunito",system-ui,sans-serif';
       ctx.fillStyle = colors.bot;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1172,26 +1238,67 @@
     }
   }
 
-  function drawCountIn(countInText, progress) {
+  function drawCountIn(countInText, progress, localRects, hitY) {
     if (!countInText) return;
-    var p = typeof progress === 'number' ? Math.max(0, Math.min(1, progress)) : ((timeElapsed * 1.3) % 1);
-    var scale = 1.35 - 0.35 * Math.min(1, p * 2.2);
-    var alpha = p > 0.85 ? (1 - (p - 0.85) / 0.15) : 1;
-
+    var count = (currentSong && currentSong.countInBeats) || 4;
+    var current = Math.min(count - 1, Math.max(0, Number(countInText) - 1));
+    var p = Math.max(0, Math.min(1, progress || 0));
+    // Put the count on the roomier side, away from the first falling notes.
+    var left = width, right = 0;
+    for (var n = 0; n < songNotes.length; n++) {
+      var note = songNotes[n];
+      if (note.startBeat > visibleBeats) continue;
+      var lane = localRects[note.keyId];
+      if (!lane) continue;
+      left = Math.min(left, lane.x);
+      right = Math.max(right, lane.x + lane.w);
+    }
+    var onLeft = left >= width - right;
+    var room = Math.max(left, width - right);
+    var step = Math.min(72, Math.max(23, (room - 34) / count), hitY * .53);
+    var cx = onLeft ? room * .54 : width - room * .54;
+    var cy = hitY * .53;
+    var startX = cx - step * (count - 1) * .5;
+    var arc = Math.PI * 2;
     ctx.save();
-    ctx.translate(width / 2, height * 0.42);
-    ctx.scale(scale, scale);
-    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    ctx.font = '900 84px "Nunito","Trebuchet MS",system-ui,sans-serif';
+    ctx.globalAlpha = current === count - 1 ? Math.min(1, (1 - p) * 6) : 1;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(startX, cy);
+    ctx.lineTo(startX + step * (count - 1), cy);
+    ctx.strokeStyle = '#d6b56d';
+    ctx.stroke();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = '#fbbf24';
-    ctx.shadowBlur = 24;
-    ctx.lineWidth = 10;
-    ctx.strokeStyle = '#3b0764';
-    ctx.strokeText(String(countInText), 0, 0);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillText(String(countInText), 0, 0);
+    for (var i = 0; i < count; i++) {
+      var x = startX + i * step;
+      var active = i === current;
+      var radius = step * (active ? .46 + .08 * Math.pow(1 - p, 4) : .315);
+      ctx.save();
+      if (active) {
+        ctx.shadowColor = 'rgba(255,183,69,.72)';
+        ctx.shadowBlur = 18;
+      }
+      var face = ctx.createLinearGradient(0, cy - radius, 0, cy + radius);
+      face.addColorStop(0, active ? '#fff9ce' : i < current ? '#785abd' : '#44376b');
+      face.addColorStop(1, active ? '#ffba34' : '#241943');
+      ctx.beginPath();
+      ctx.arc(x, cy, radius, 0, arc);
+      ctx.fillStyle = face;
+      ctx.fill();
+      ctx.lineWidth = active ? 3 : 1.8;
+      ctx.strokeStyle = active ? '#fffde7' : i < current ? '#ffdb78' : '#aca3d3';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.font = '900 ' + Math.round(radius * 1.32) + 'px "Nunito",system-ui,sans-serif';
+      ctx.fillStyle = active ? '#38214c' : i < current ? '#ffdf85' : '#f6efff';
+      ctx.fillText(String(i + 1), x, cy + radius * .05);
+      if (active) {
+        var angle = p * arc - Math.PI * .5;
+        drawDiamond(ctx, x + radius * Math.cos(angle), cy + radius * Math.sin(angle), radius * .24, '#fff', 0);
+      }
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -1224,7 +1331,10 @@
       width = Math.max(1, rect.width || canvas.clientWidth || 800);
       height = Math.max(1, rect.height || canvas.clientHeight || 360);
       // Keep repeated keys separated when the stage is short.
-      visibleBeats = Math.min(4.5, Math.max(2, (height - HIT_BOTTOM_OFFSET - 12) / 40));
+      HIT_BOTTOM_OFFSET = Math.min(46, Math.max(40, height * 0.22));
+      // Keep repeated notes separated while fitting five counts on a landscape tablet.
+      var room = height - HIT_BOTTOM_OFFSET - 12;
+      visibleBeats = Math.min(5.35, Math.max(1.5, room / (width >= 890 ? 44 : 47)));
       dpr = Math.min(2, global.devicePixelRatio || 1);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -1363,7 +1473,7 @@
       var currentBeat = typeof st.beat === 'number' ? st.beat : 0;
       var hitY = height - HIT_BOTTOM_OFFSET;
       var localRects = getLocalRects();
-      var activeSet = new Set(Array.isArray(st.activeKeys) ? st.activeKeys : []);
+      var activeSet = mode === 'free' ? freeKeys : scoreKeys;
       var pressedSet = new Set(Array.isArray(st.pressedKeys) ? st.pressedKeys : []);
       (st.autoPressedKeys || []).forEach(function (key) { pressedSet.add(key); });
       var beatsPerMeasure = st.beatsPerMeasure || (currentSong && (currentSong.beatsPerMeasure || (currentSong.timeSig && currentSong.timeSig[0]))) || 2;
@@ -1388,30 +1498,6 @@
         drawBeatLines(currentBeat, hitY, beatsPerMeasure);
       }
 
-      drawHitLine(currentBeat, hitY, localRects, activeSet, pressedSet);
-
-      if (mode === 'free') {
-        updateAndDrawFreeBubbles(safeDt, pressedSet, localRects, hitY);
-      } else {
-        // Akan nota blokları
-        var waiting = st.waitingNotes || (st.waitingNote ? [st.waitingNote] : []);
-        var held = new Set(waiting.map(function (n) { return n.id; }));
-        // Paint distant notes first. A repeated pitch must never obscure the target.
-        for (var i = songNotes.length - 1; i >= 0; i--) {
-          var note = songNotes[i];
-          if (held.has(note.id) || (st.hitMap && st.hitMap[note.id])) continue;
-          drawNoteBlock(note, currentBeat, hitY, localRects, false);
-        }
-        waiting.forEach(function (n) {
-          var id = n.keyId || n.key || n.note;
-          drawNoteBlock({
-            id: n.id, keyId: id, hand: normalizeHand(n.hand), finger: n.finger,
-            startBeat: currentBeat, durationBeats: n.durationBeats || n.duration || n.dur || 1,
-            label: n.label || NOTE_LABELS[id] || id
-          }, currentBeat, hitY, localRects, true);
-        });
-      }
-
       // Basılı tuşlardan yukarı hafif vuruş ışığı
       if (mode !== 'free') {
         pressedSet.forEach(function (keyId) {
@@ -1427,8 +1513,27 @@
 
       updateAndDrawEffects(safeDt);
 
+      drawHitLine(currentBeat, hitY, localRects, activeSet, pressedSet);
+
+      if (mode === 'free') {
+        updateAndDrawFreeBubbles(safeDt, pressedSet, localRects, hitY);
+      } else {
+        // Draw distant notes first. Nothing should cover an approaching target.
+        for (var i = songNotes.length - 1; i >= 0; i--) {
+          var note = songNotes[i];
+          if (st.hitMap && st.hitMap[note.id]) continue;
+          if (note.startBeat - currentBeat > visibleBeats + 1) continue;
+          drawNoteBlock(note, currentBeat, hitY, localRects);
+        }
+      }
+
+      // A dedicated strip below the target keeps the next repeated pitch readable.
+      if (mode !== 'free' && st.sustained && st.autoPressedKeys && st.autoPressedKeys.length) {
+        drawCounters(st, localRects, hitY);
+      }
+
       if (st.countInText) {
-        drawCountIn(st.countInText, st.countInProgress);
+        drawCountIn(st.countInText, st.countInProgress, localRects, hitY);
       }
     }
   };

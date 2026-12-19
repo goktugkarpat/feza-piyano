@@ -8,12 +8,12 @@ Feza'nın ilk konseri iki notayla başlıyor. Tren'i seç, taçlı **Do** tuşun
 
 ## İlk konser
 
-1. **Dinle** ile melodiyi tanı. Piyano tuşlarında ve nota satırında şarkıyı takip et.
-2. **Çal → Bekle** ile kendi hızında dene. Başka bir tuşa dokunursan nota seni bekler. Küçük sayı hangi parmağını kullanacağını gösterir. 1 başparmak, 5 serçe parmak.
-3. **Ritim** ile tempoya katıl. Üç hızdan birini seç. Zorlandığında duraklatıp **Burayı çalış** ile iki ölçüyü tekrarla.
-4. Şarkı sonunda **Mini prova** en çok zorlandığın kısmı seçer. Sonra tüm şarkıya dönüp yıldızlarını artırabilirsin.
+1. Açılışta piyanonun tuşlarına, baykuşa, Feza’ya ve kurbağaya dokun. Sonra bir şarkı seç, yeşil düğmeyle sahneye çık.
+2. **Çal** modunda 1, 2, 3, 4 sayımından sonra notalar akmaya başlar. Nota altın çizgiye geldiğinde aynı renkteki tuşa dokun. Melodiyi önce duymak istersen **Dinle**’yi seç.
+3. **Yavaş, Orta, Hızlı** seçeneklerinden sana uygun olanı dene. Aynı nota dört sayılık da olabilir, iki sayılık da. Tuşa bir kez dokunman yeterli. Sayılar ışıklandıkça vuruşları say. Notanın yanındaki küçük sayı parmağını gösterir. 1 başparmak, 5 serçe parmak.
+4. Duraklatıp **Burayı çalış** ile bulunduğun iki ölçüyü tekrarla. Şarkı sonunda **Mini prova** en çok nota kaçırdığın iki ölçüyü seçer. Sonra **Tüm şarkı** ile baştan çalabilirsin.
 
-![Bekle modunda parmak yardımı](ekran/piyano.jpg)
+![Çal modunda nota ve vuruşlar](ekran/piyano.jpg)
 
 ## Repertuvar
 
@@ -22,12 +22,12 @@ Feza'nın ilk konseri iki notayla başlıyor. Tren'i seç, taçlı **Do** tuşun
 | 🚂 Tren | Sağ elle Do ve Re |
 | 🎵 Gel Keyfim Gel | Sol elle Si ve Do |
 | 👑 Yaşlı Cücelerin Marşı | İki elle Si, Do ve Re |
-| 🐝 Arı Vız Vız | Sağ elle Do’dan Sol’e uzanan melodi |
+| 🐝 Arı Vız Vız | Sağ elle Do, Re, Mi, Fa, Sol |
 | 🐻 Ceviz Adam | Beş parmakla ritim |
 
 ## Kendi melodin
 
-**Serbest** bölümünde istediğin gibi çal. Son 32 notanı tekrar dinleyebilir, yeni bir melodiye geçebilirsin. Mikrofon kullanılmaz. Melodin geçicidir. Şarkı seçimi ve kazandığın en iyi yıldızlar aynı tarayıcıda saklanır.
+**Serbest** bölümünde istediğin gibi çal. Son 32 notanı ▶ ile üç farklı hızda dinleyebilirsin. Orta hız kendi ritmini korur. Dizekte çalan notayı ve sahnedeki yıldızları izle. ↻ ile yeni bir melodiye başla. Mikrofon kullanılmaz. Melodin geçicidir. Şarkı seçimi ve kazandığın en iyi yıldızlar aynı tarayıcıda saklanır.
 
 Dokunmatik ekranda parmağını tuşlar üzerinde kaydırabilir, bilgisayarda fareyle veya klavyeyle çalabilirsin. Orta Do için **G**, Re için **H**, Mi için **J**, Fa için **K**, Sol için **L** tuşuna bas.
 
@@ -44,5 +44,5 @@ Dokunmatik ekranda parmağını tuşlar üzerinde kaydırabilir, bilgisayarda fa
 - Oyun fikri, tasarım kararları ve proje yönetimi · [Göktuğ Karpat](https://github.com/goktugkarpat)
 - Sahne, animasyon, oynanış, ses düzenlemesi ve test desteği · OpenAI Codex
 - [Katkıda bulunanlar](https://github.com/goktugkarpat/feza-piyano/graphs/contributors)
-- Akustik piyano · [FreePats Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#UprightKW), Gonzalo ve Roberto, 21 Şubat 2022, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Oyunda iki farklı vuruş şiddetinden 22 stereo kayıt kısaltılıp ses seviyeleri dengelenerek kullanıldı. Kayıtlar açılamazsa tarayıcı piyano sesini üretir.
+- Akustik piyano · [FreePats Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#UprightKW), Gonzalo ve Roberto, 21 Şubat 2022, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Oyunda iki farklı vuruş şiddetinden 22 stereo kayıt kısaltılıp ses seviyeleri dengelenerek kullanıldı. Web Audio destekli tarayıcılarda kayıtlar çözülemezse oyun piyano sesini sentezler. Web Audio yoksa tarayıcının MP3 oynatıcısını dener.
 - Türkçe kutlama sesi · tr-TR-EmelNeural ile önceden hazırlanmıştır.

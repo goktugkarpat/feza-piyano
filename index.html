@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#141B3D">
-  <meta name="description" content="Feza için 5 yaş dostu, büyülü piyano öğrenme ve konser sahnesi. Yaşlı Cücelerin Marşı ile notaları keşfet!">
+  <meta name="description" content="Beş şarkıyla ritmi keşfet, mini prova yap ve kendi melodini çalıp dinle. Feza'nın Piyano Sahnesi tablette ve bilgisayarda oynanır.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,14 +13,37 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=ritim3">
 </head>
 <body>
   <div id="app">
+    <svg class="stage-garland" aria-hidden="true" viewBox="0 0 1200 42" preserveAspectRatio="none">
+      <defs>
+        <radialGradient id="bulbAura">
+          <stop stop-color="#ffd87a" stop-opacity=".53"/>
+          <stop offset="1" stop-color="#ffc067" stop-opacity="0"/>
+        </radialGradient>
+        <g id="stageLight">
+          <circle cy="5" r="17" fill="url(#bulbAura)"/>
+          <rect x="-2.5" y="-1" width="5" height="5" rx="1.5" fill="#ad8253"/>
+          <circle cy="6" r="4" fill="#ffe496" stroke="#211831" stroke-width="1.6"/>
+          <circle cx="-.6" cy="5.4" r="1.9" fill="#fff8df"/>
+        </g>
+        <g id="stageWire">
+          <path d="M0 -2 Q200 39 400 -2" fill="none" stroke="#937650" stroke-width="1.6"/>
+          <use href="#stageLight" x="40" y="5.4"/>
+          <use href="#stageLight" x="120" y="15.2"/>
+          <use href="#stageLight" x="200" y="18.5"/>
+          <use href="#stageLight" x="280" y="15.2"/>
+          <use href="#stageLight" x="360" y="5.4"/>
+        </g>
+      </defs>
+      <use href="#stageWire"/><use href="#stageWire" x="400"/><use href="#stageWire" x="800"/>
+    </svg>
     <!-- Üst Kontrol Çubuğu -->
     <header class="topbar">
       <div class="topbar-left">
-        <button type="button" id="btn-menu" class="icon-btn menu-btn" title="Menüye dön" aria-label="Menüye dön">
+        <button type="button" id="btn-menu" class="icon-btn menu-btn" title="Şarkılar" aria-label="Şarkılar menüsüne dön">
           <svg class="topbar-svg" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3.5 11.2 L12 4 L20.5 11.2" fill="none" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M6 10.2 V19.5 A1.5 1.5 0 0 0 7.5 21 H16.5 A1.5 1.5 0 0 0 18 19.5 V10.2" fill="#FFF3D6" stroke="#854D0E" stroke-width="1.6"/>
@@ -36,7 +59,7 @@
 
       <div class="topbar-center">
         <nav class="mode-tabs" aria-label="Oyun Modları">
-          <button type="button" class="mode-tab active" data-mode="play-mode">
+          <button type="button" class="mode-tab active" data-mode="play-mode" aria-label="Çal">
             <svg class="mode-svg" viewBox="0 0 26 26" aria-hidden="true">
               <rect x="2" y="14" width="22" height="9.5" rx="2.6" fill="#FFF8EC" stroke="#5A3E24" stroke-width="1.6"/>
               <line x1="9.3" y1="14" x2="9.3" y2="23.5" stroke="#C9B28B" stroke-width="1.3"/>
@@ -50,7 +73,7 @@
             </svg>
             <span class="tab-label">Çal</span>
           </button>
-          <button type="button" class="mode-tab" data-mode="free">
+          <button type="button" class="mode-tab" data-mode="free" aria-label="Serbest">
             <svg class="mode-svg" viewBox="0 0 26 26" aria-hidden="true">
               <rect x="3" y="15.5" width="20" height="8" rx="2.4" fill="#FFF8EC" stroke="#5A3E24" stroke-width="1.5"/>
               <line x1="9.7" y1="15.5" x2="9.7" y2="23.5" stroke="#C9B28B" stroke-width="1.2"/>
@@ -64,7 +87,7 @@
             </svg>
             <span class="tab-label">Serbest</span>
           </button>
-          <button type="button" class="mode-tab mode-tab-listen" data-mode="listen" title="Önce şarkıyı dinle">
+          <button type="button" class="mode-tab mode-tab-listen" data-mode="listen" aria-label="Dinle" title="Önce şarkıyı dinle">
             <svg class="mode-svg" viewBox="0 0 26 26" aria-hidden="true">
               <path d="M13 6 C8.6 6 5.2 9.3 5.2 13.7 C5.2 17.5 7.7 20.6 11 21.1 C12.4 21.3 13.4 20.4 13.4 19 C13.4 17.7 12.1 17 11.4 15.8 C10.6 14.5 11.2 12.3 13.2 12.3 C15.1 12.3 16 13.7 15.6 15.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               <path d="M18.2 9.2 C20 10.9 20.6 13.6 19.6 15.9" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
@@ -75,74 +98,65 @@
           </button>
         </nav>
 
-        <div id="play-style-toggle" class="play-style-toggle" role="group" aria-label="Çalma yardımı">
-          <button type="button" class="style-pill" data-play-style="rhythm" title="Müzikle birlikte akar">
-            <svg class="style-svg" viewBox="0 0 22 22" aria-hidden="true">
-              <path d="M3 13 Q7 7 11 13 T19 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M16 9 L19.5 13 L15.5 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="style-label">Ritim</span>
-          </button>
-          <button type="button" class="style-pill active" data-play-style="wait" title="Nota çizgide bekler">
-            <svg class="style-svg" viewBox="0 0 22 22" aria-hidden="true">
-              <rect x="6.5" y="5" width="3.5" height="12" rx="1.4" fill="currentColor"/>
-              <rect x="12" y="5" width="3.5" height="12" rx="1.4" fill="currentColor"/>
-            </svg>
-            <span class="style-label">Bekle</span>
-          </button>
-        </div>
+
       </div>
 
       <div class="topbar-right">
         <div id="tempo-toggle" class="tempo-toggle" role="group" aria-label="Hız seçimi">
-          <button type="button" class="tempo-step-btn" data-tempo="very-slow" title="Çok yavaş (1)">
-            <svg class="tempo-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 15 C5 10.5 8.2 8 12.2 8 C16.2 8 19 10.6 19 15 Z" fill="#34D399" stroke="#065F46" stroke-width="1.6" stroke-linejoin="round"/>
-              <circle cx="20" cy="13.5" r="2.2" fill="#6EE7B7" stroke="#065F46" stroke-width="1.3"/>
-              <circle cx="20.7" cy="13" r="0.6" fill="#065F46"/>
-              <rect x="6.5" y="15" width="3" height="3.2" rx="1.2" fill="#059669"/>
-              <rect x="14.5" y="15" width="3" height="3.2" rx="1.2" fill="#059669"/>
+          <button type="button" class="tempo-step-btn" data-tempo="very-slow" title="Yavaş (1)">
+            <svg class="tempo-svg" viewBox="0 0 45 36" aria-hidden="true" stroke="#23243e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 23l-3-4q-1-2 3-1l6 3m20 4v4q1 4-5 4h-2l-1-6m-9 0-1 5q-6 2-6-2l2-6" fill="#2dc993"/>
+              <path d="M4 24Q4 6 18 6q13 0 15 17" fill="#35c99c"/>
+              <path d="M6 17l7-1 5-8m0 0 6 8 6-1m-17 1 3 7h6l2-7" fill="#6bf3b0" stroke="#107866" stroke-width="1.7"/>
+              <path d="M4 22q-3 1-2 4 13 5 30 0l1-4z" fill="#fff399"/>
+              <path d="M28 22q0-12 8-12 8 0 7 8-1 6-9 6l-4 3" fill="#90f9ad"/>
+              <circle cx="36" cy="15.3" r="1.9" stroke="none" fill="#132640"/>
+              <path d="M37 20q2 2 5-1" fill="none" stroke-width="1.5"/>
+              <path d="M9 13q3-4 8-4" fill="none" stroke="#adffe8" stroke-width="2.6"/>
             </svg>
-            <span class="tempo-num">1</span>
+            <span class="tempo-num">1</span><span class="tempo-name">Yavaş</span>
           </button>
-          <button type="button" class="tempo-step-btn active" data-tempo="slow" title="Orta yavaş (2)">
-            <svg class="tempo-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="6.8" fill="#FDE047" stroke="#92400E" stroke-width="1.6"/>
-              <path d="M7.5 7.5 L6.8 3.6 L10.6 6" fill="#FDE047" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/>
-              <path d="M16.5 7.5 L17.2 3.6 L13.4 6" fill="#FDE047" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/>
-              <circle cx="9.8" cy="11.2" r="0.95" fill="#422006"/>
-              <circle cx="14.2" cy="11.2" r="0.95" fill="#422006"/>
-              <path d="M10.8 14 Q12 15.2 13.2 14" fill="none" stroke="#924006" stroke-width="1.3" stroke-linecap="round"/>
+          <button type="button" class="tempo-step-btn active" data-tempo="slow" title="Orta (2)">
+            <svg class="tempo-svg" viewBox="0 0 45 36" aria-hidden="true" stroke="#23243e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 16Q5 7 7 3q1-2 11 5 4-1 8 0 9-7 11-5 2 3 0 13 5 12-6 15-8 3-18 0Q2 28 7 16Z" fill="#ffba4c"/>
+              <path d="m10 7 5 3-5 4m24-7-5 3 5 4" fill="#ff8479" stroke="none"/>
+              <path d="m17 8 1 4m4-4v5m5-5-1 4" stroke="#ae5317" stroke-width="2.7"/>
+              <ellipse cx="22" cy="24" rx="10" ry="7" fill="#fff1c7" stroke="none"/>
+              <g fill="#132640" stroke="none"><circle cx="15" cy="18" r="2"/><circle cx="29" cy="18" r="2"/></g>
+              <path d="M17 24q2 4 5-1 3 5 5 1M20 21h4l-2 2z" fill="#862e3e" stroke-width="1.4"/>
+              <path d="M2 19l8 2m-8 5 8-2m32-5-8 2m8 5-8-2" fill="none" stroke-width="1.9"/>
             </svg>
-            <span class="tempo-num">2</span>
+            <span class="tempo-num">2</span><span class="tempo-name">Orta</span>
           </button>
-          <button type="button" class="tempo-step-btn" data-tempo="normal" title="Normal hız (3)">
-            <svg class="tempo-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <ellipse cx="9.5" cy="6.6" rx="2.1" ry="4.4" transform="rotate(-10 9.5 6.6)" fill="#F3E8FF" stroke="#5B21B6" stroke-width="1.4"/>
-              <ellipse cx="14.8" cy="6.6" rx="2.1" ry="4.4" transform="rotate(10 14.8 6.6)" fill="#F3E8FF" stroke="#5B21B6" stroke-width="1.4"/>
-              <circle cx="12.2" cy="14" r="5.8" fill="#F8FAFC" stroke="#5B21B6" stroke-width="1.6"/>
-              <circle cx="10.2" cy="13.2" r="0.9" fill="#3B0764"/>
-              <circle cx="14.2" cy="13.2" r="0.9" fill="#3B0764"/>
-              <circle cx="12.2" cy="15.2" r="0.9" fill="#EC4899"/>
+          <button type="button" class="tempo-step-btn" data-tempo="normal" title="Hızlı (3)">
+            <svg class="tempo-svg" viewBox="0 0 45 36" aria-hidden="true" stroke="#23243e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 15Q6 1 13 1q5 0 8 11h3Q26 1 32 1q6 0-1 14 9 7 2 14-4 5-11 5t-12-5q-5-7 4-14Z" fill="#fffafc"/>
+              <path d="m14 5 3 7m14-7-3 7" stroke-width="3.2" stroke="#ff91b1"/>
+              <path d="M1 13h7M3 18h3m-5 5h4" stroke="#b2deff" stroke-width="2.5"/>
+              <g fill="#132640" stroke="none"><circle cx="16.5" cy="21" r="2"/><circle cx="28.5" cy="21" r="2"/></g>
+              <path d="M18 26q2 4 4.5-1 2.5 5 4.5 1m-6-3h3l-1.5 2z" fill="#ff749b" stroke-width="1.6"/>
+              <path d="M13 25h2m15 0h2" stroke="#ff9aaf" stroke-width="3.1"/>
             </svg>
-            <span class="tempo-num">3</span>
+            <span class="tempo-num">3</span><span class="tempo-name">Hızlı</span>
           </button>
         </div>
 
-        <div id="score-stars" class="score-pill" aria-label="Puan ve yıldızlar">
-          <span class="star-glyph" aria-hidden="true">★</span>
-          <span id="score-value">0</span>
+        <div class="transport-controls">
+          <div id="score-stars" class="score-pill" aria-label="Puan ve yıldızlar">
+            <span class="star-glyph" aria-hidden="true">★</span>
+            <span id="score-value">0</span>
+          </div>
+
+          <button type="button" id="btn-new-take" title="Yeni melodi" aria-label="Yeni melodi" class="icon-btn" hidden>↻</button>
+          <button type="button" id="btn-play-pause" class="action-btn play-btn" aria-label="Başlat">
+            <span class="btn-icon" aria-hidden="true">▶</span>
+            <span class="btn-text">Başlat</span>
+          </button>
+
+          <button type="button" id="btn-mute" class="icon-btn mute-btn" title="Sesi aç veya kapat" aria-label="Sesi aç veya kapat">
+            <span aria-hidden="true">🔊</span>
+          </button>
         </div>
-
-        <button type="button" id="btn-new-take" title="Yeni melodi" aria-label="Yeni melodi" class="icon-btn" hidden>↻</button>
-        <button type="button" id="btn-play-pause" class="action-btn play-btn" aria-label="Başlat">
-          <span class="btn-icon" aria-hidden="true">▶</span>
-          <span class="btn-text">Başlat</span>
-        </button>
-
-        <button type="button" id="btn-mute" class="icon-btn mute-btn" title="Sesi aç veya kapat" aria-label="Sesi aç veya kapat">
-          <span aria-hidden="true">🔊</span>
-        </button>
       </div>
     </header>
 
@@ -497,17 +511,17 @@
   </div>
 
   <!-- Oyun Modülleri (file:// uyumlu, sıralı klasik script yüklemesi) -->
-  <script src="src/music-theory.js"></script>
-  <script src="src/data-songs.js"></script>
-  <script src="src/upright.js"></script>
-  <script src="src/audio-engine.js"></script>
-  <script src="src/voice.js"></script>
-  <script src="src/staff-renderer.js"></script>
-  <script src="src/characters.js"></script>
-  <script src="src/highway-canvas.js"></script>
-  <script src="src/piano-ui.js"></script>
-  <script src="src/menu-scene.js"></script>
-  <script src="src/game.js"></script>
+  <script src="src/music-theory.js?v=ritim3"></script>
+  <script src="src/data-songs.js?v=ritim3"></script>
+  <script src="src/upright.js?v=ritim3"></script>
+  <script src="src/audio-engine.js?v=ritim3"></script>
+  <script src="src/voice.js?v=ritim3"></script>
+  <script src="src/staff-renderer.js?v=ritim3"></script>
+  <script src="src/characters.js?v=ritim3"></script>
+  <script src="src/highway-canvas.js?v=ritim3"></script>
+  <script src="src/piano-ui.js?v=ritim3"></script>
+  <script src="src/menu-scene.js?v=ritim3"></script>
+  <script src="src/game.js?v=ritim3"></script>
 
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
