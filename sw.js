@@ -3,7 +3,7 @@
    Eski önbellekleri silerken YALNIZ 'feza-piyano-' ile başlayanları siler (aynı sitedeki diğer oyunlara dokunmaz). */
 'use strict';
 const PREFIX = 'feza-piyano-';
-const CACHE = PREFIX + 'v3c65e16b57';
+const CACHE = PREFIX + 'v88c08fd4ef';
 const DOSYALAR = [
   './',
   'arayuz.css',
@@ -153,6 +153,7 @@ const DOSYALAR = [
   'src/sahne_9.js',
   'src/sahnele.js',
   'src/sarkilar.js',
+  'src/tanis.js',
   'src/yol.js',
   'src/yukle.js'
 ];

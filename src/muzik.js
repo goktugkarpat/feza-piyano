@@ -82,8 +82,8 @@
      P: parçalar; her biri yol ekseninde ardışık: {y0, uzun, s0, bpm, kim:'arkadas'|'feza'|'ara'|'sayim'|'bitis', eslik:0..1, dongu}. s0: o parçanın şarkıdaki başı (ara: gelecek cümlenin ilk ölçüsü döner).
      kapi(): sıradaki beklenen nota {y} | null. Akış kapıdan `pay` vuruş sonra yumuşakça yavaşlayıp durur; nota erken çalınırsa hızlanıp yetişir. Asla geri gitmez, asla sıçramaz. */
   const T = M.T = {
-    calisir: false, y: 0, hiz: 1, bpm: 90, P: [], kapi: null, onde: 0, pay: .1, dus: .35, bakis: .11, planY: 0, t0: 0, bekleme: 0, sabit: false,
-    kur(o) { Object.assign(T, { P: [], kapi: null, onde: 0, y: 0, hiz: 1, planY: 0, bekleme: 0, sabit: false, pay: .1, dus: .35, calisir: false, planla: null }, o); T.t0 = M.simdi(); },
+    calisir: false, y: 0, hiz: 1, bpm: 90, P: [], kapi: null, onde: 0, pay: .1, dus: .35, bakis: .11, planY: 0, t0: 0, bekleme: 0, sabit: false, ust: 2.6,
+    kur(o) { Object.assign(T, { P: [], kapi: null, onde: 0, y: 0, hiz: 1, planY: 0, bekleme: 0, sabit: false, ust: 2.6, pay: .1, dus: .35, calisir: false, planla: null }, o); T.t0 = M.simdi(); },
     basla() { T.t0 = M.simdi(); T.calisir = true; }, dur() { T.calisir = false; },
     ekle(p) { const s = T.P[T.P.length - 1]; p.y0 = s ? s.y0 + s.uzun : 0; T.P.push(p); return p; },
     parca(y) { const P = T.P; for (let i = P.length - 1; i > 0; i--) if (y >= P[i].y0 - 1e-6) return P[i]; return P[0]; },
@@ -97,7 +97,7 @@
       const t = M.simdi(); let dt = t - T.t0; T.t0 = t; if (!T.calisir || dt <= 0) return; if (MV.durum.mod === 'durdu') return;
       while (dt > 0) {
         const h = Math.min(dt, .004); dt -= h; let r = 1;
-        if (!T.sabit) { const k = T.kapi ? T.kapi() : null; if (T.onde > T.y) r = 1 + Math.min((T.onde - T.y) * 3.2, 2.6); else if (k) { const x = T.y - k.y - T.pay; if (x > 0) r = Math.max(0, 1 - x / T.dus); if (x > -.02 && k.y <= T.y) T.bekleme += h; } }
+        if (!T.sabit) { const k = T.kapi ? T.kapi() : null; if (T.onde > T.y) { const f = T.onde - T.y; r = 1 + Math.min(f * 3.2, T.ust) + (T.ust < 1 ? kis((f - .9) * 2.5, 0, 2.3) : 0); /* ust küçükse yalnız çok öne geçen çocuğa yetişir */ } else if (k) { const x = T.y - k.y - T.pay; if (x > 0) r = Math.max(0, 1 - x / T.dus); if (x > -.02 && k.y <= T.y) T.bekleme += h; } }
         T.hiz = r < T.hiz ? r : Math.min(r, T.hiz + h * 14); T.y += T.hiz * T.vps(T.y) * h; if (T.y > T.son()) T.y = T.son();
       }
       T.planEt();

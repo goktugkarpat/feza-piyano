@@ -4,8 +4,8 @@
        Sözler üst üste gelmez; müzik akarken bekler (iki cümle arasında, 'ara' parçasında, akış durunca ya da mudahale:true ile söylenir); söz sürerken orkestra kısılır.
    MV.anlat.bitsin(enCok=8)   süren ve sıradaki önemli sözler bitince çözülür; motor cümleye başlamadan bunu bekler · .konusuyor · .kalan (sn) · .sus()
    MV.anlat.nota(key)         nota adını düz söyler; yalnız Tanış'ta, ezgiyi bastırmayacak kadar kısık
-   Kısa adlar (seyreklik içeride): dinle, sira, birdaha, yanki, hangi, serbest. Olaylardan kendisi söyler: ekran(menu), sarki, yanlis, bekle, ilerleme, sonuc.
-   Dışarıdan çağrılabilir: yanki2, yanki3, hangi2, hangi3, serbest2, uzun1, do_yeri, sag_ince, sol_kalin, buyuk2, buyuk3, sec1, tan_<no>.
+   Kısa adlar (seyreklik içeride): yanki, hangi, serbest. Olaylardan kendisi söyler: ekran(menu), sarki, yanlis, bekle, ilerleme, sonuc.
+   Dışarıdan çağrılabilir: yanki2, yanki3, hangi2, hangi3, serbest2, uzun1, do_yeri, birles1, hepsi1 (tanis.js), sag_ince, sol_kalin, buyuk2, buyuk3, sec1, tan_<no>.
    ?sessiz: ses yok; söz 60 ms sürmüş sayılır, MV.anlat.gunluk listesine yazılır. */
 (function () {
   'use strict';
@@ -14,9 +14,7 @@
   const saat = () => performance.now() / 1000, rs = () => Math.random();
   /* motorun kısa adları: durum ve seyreklik burada */
   const TAKMA = {
-    dinle: () => { S.dinle = (S.dinle | 0) + 1; if (S.dinle > 1 && rs() < .5) return anlat(['dinle3', 'dinle4', 'dinle5'], { onem: 1, omur: 1 }); },
-    sira: () => { S.sen = (S.sen | 0) + 1; if (S.sen === 1) return anlat(ilk('sen') ? 'sen1' : ['sen1', 'sen2', 'sen3'], { onem: 3, omur: 1.6 }); if (rs() < .45) return anlat(['sen1', 'sen2', 'sen3', 'sen4'], { onem: 1, omur: 1 }); },
-    birdaha: () => anlat(['yavas1', 'yavas2'], { onem: 3, omur: 3, mudahale: true }), yanki: () => anlat('yanki1', { onem: 3 }), hangi: () => anlat('hangi1', { onem: 3 }), serbest: () => { if (ilk('serbest') || rs() < .35) return anlat('serbest1', { onem: 3 }); }
+    yanki: () => anlat('yanki1', { onem: 3 }), hangi: () => anlat('hangi1', { onem: 3 }), serbest: () => { if (ilk('serbest') || rs() < .35) return anlat('serbest1', { onem: 3 }); }
   };
   function anlat(k, a) {
     if (typeof k === 'string' && TAKMA[k]) return TAKMA[k]() || Promise.resolve(false); a = a || {}; let ad = k; if (Array.isArray(k)) { const L = k.filter(x => !son.includes(x)); ad = (L.length ? L : k)[Math.floor(rs() * (L.length || k.length))]; }
@@ -27,7 +25,7 @@
   Object.defineProperty(anlat, 'kalan', { get: () => calan ? Math.max(0, calan.biter - saat()) : 0 });
   anlat.bitsin = (en = 8, once = 0) => new Promise(t => { const b = saat() + en, f = () => { if (saat() > b || !SESSIZ && !calan && (denendi && !P || !MV.muzik.ctx || MV.muzik.ctx.state !== 'running') || (!calan || once && anlat.kalan <= once) && !sira.some(v => v.onem >= 2 && v.z <= saat() + .3)) return t(); /* once: bitmesine bu kadar sn kala çözülür */ setTimeout(f, 40); }; f(); });
   anlat.sus = () => { while (sira.length) sira.pop().bit(false); if (calan) bitir(false, .1); };
-  function mesgul() { const M = MV.muzik, T = M && M.T; if (!T || !T.calisir || MV.durum.mod === 'durdu') return false; const p = T.parca && T.P && T.P.length ? T.parca(T.y) : null; if (p && (p.kim === 'ara' || p.kim === 'bitis') || T.son && T.y >= T.son() - .02) return false; return T.hiz > .05; }
+  function mesgul() { if (MV.tanis && MV.tanis.caliyor && !MV.tanis.sozde) return true; const M = MV.muzik, T = M && M.T; if (!T || !T.calisir || MV.durum.mod === 'durdu') return false; const p = T.parca && T.P && T.P.length ? T.parca(T.y) : null; if (p && (p.kim === 'ara' || p.kim === 'bitis') || T.son && T.y >= T.son() - .02) return false; return T.hiz > .05; }
   /* ---------- yükleme ---------- */
   anlat.yukle = () => yukleniyor || (yukleniyor = (async () => { const b = MV.orkestra.betik; if (!window.SES_ANLATICI) await b('anlatici'); await MV.nefes(0); P = window.SES_ANLATICI || null; denendi = true; anlat.hazir = !!P; yurut(); const sk = SARKILI(), ad = sk ? 'SES_NOTA' : 'SES_NOTA_DUZ'; if (!window[ad]) await b(sk ? 'nota_adi' : 'nota_duz'); N = window[ad] || null; for (const k in N || {}) { await MV.nefes(0); const c = await MV.orkestra.coz(N[k].b, 24000); if (c) NB[k] = c; } if (!P) yukleniyor = null; // nota adları önceden çözülür: basınca beklemez
     })());
@@ -68,8 +66,8 @@
   function secim(v) { while (sira.length) sira.pop().bit(false); if (calan && !/^tan_/.test(calan.ad)) { bitir(false, .1); sonBitis = -99; } /* ara verme: sahne kurulurken zamanlayıcı gecikir, söz hemen başlamalı */ }
   let secildi = null; on('secildi', v => { secim(v); if (!v.oyun && v.no && v.basamak) { secildi = v.no + '/' + v.basamak; sarkiSoz(v); } }); on('basla', v => { if (v && v.oyun) secim(v); }); on('sarkisoz', v => { if (secildi !== v.no + '/' + v.basamak) { secim(v); sarkiSoz(v); } secildi = null; });
   const sarkiSoz = v => {
-    no = v.no; basamak = v.basamak || 1; S = { dinle: 0, sen: 0, yanlis: 0, orta: false, bekT: 0, bek: 0, ad: {}, yT: -99 }; const k = 's' + no, yeni = !S0[k]; S0[k] = 1; 
-    if (basamak === 1) { anlat(yeni ? 'sarki_' + no : 'dinle2', { onem: 3, omur: 10 }); } // tek söz: çocuk çabuk çalmaya başlasın
+    no = v.no; basamak = v.basamak || 1; S = { yanlis: 0, orta: false, bekT: 0, bek: 0, ad: {}, yT: -99 }; const k = 's' + no, yeni = !S0[k]; S0[k] = 1; 
+    if (basamak === 1) { if (yeni) anlat('sarki_' + no, { onem: 3, omur: 10 }); } // tek söz: çocuk çabuk çalmaya başlasın
     else if (basamak === 2) anlat('basamak2', { onem: 3, omur: 8 }); else anlat('basamak3', { onem: 3, omur: 8 });
   }; const S0 = {};
   on('yanlis', () => { S.yanlis = (S.yanlis | 0) + 1; if (basamak < 3 && S.yanlis >= 3 && saat() - S.yT > [0, 8, 10, 14][Math.min(3, S.ipN | 0)]) { S.yT = saat(); S.yanlis = 0; const L = ozel() ? ['ip2'] : ['ip1', 'ip2', 'bekle2']; anlat(L[(S.ipN | 0) % L.length], { onem: 2, omur: 3, mudahale: true }); S.ipN = (S.ipN | 0) + 1; } }); // ısrarlı yanlışta her seferinde başka kısa söz

@@ -14,33 +14,29 @@
   const sozBitsin = (sn, once) => !MV.elle && MV.anlat && MV.anlat.bitsin ? Promise.race([Promise.resolve(MV.anlat.bitsin(sn, once)).catch(() => { }), new Promise(t => setTimeout(t, sn * 1000 + 500))]) : Promise.resolve();
   const ekran = ad => { MV.durum.mod = ad === 'menu' ? 'menu' : ad === 'kutlama' ? 'kutlama' : ad; MV.on2.gizli = ad === 'menu'; MV.olay('ekran', { ad }); };
   const bekle = sn => new Promise(t => { const b = MV.zaman.gercek + sn, i = is; bek.push({ b, t, i }); }), bek = []; let is = 0;
-  function temizle() { is++; T.dur(); T.planla = null; T.kapi = null; M.sus(); MV.piyano.beklenen = null; MV.piyano.birakHepsi(); bek.length = 0; MV.durum.sira = null; O.S = null; MV.yol.goster(0); MV.porte.goster(false); }
+  function temizle() { is++; T.dur(); T.planla = null; T.kapi = null; M.sus(); MV.piyano.beklenen = null; MV.piyano.birakHepsi(); bek.length = 0; MV.durum.sira = null; O.S = null; MV.tanis.dur(); MV.yol.goster(0); MV.porte.goster(false); }
   /* ---------- şarkı ---------- */
   MV.on('basla', async v => {
     v = v || {}; if (v.oyun) return kipBasla(v); const no = kis(v.no | 0 || 1, 1, 10), bas = kis(v.basamak | 0 || Math.min(3, KD.basamak(no) + 1), 1, 3); temizle(); const j = is, s = MV.SARKI[no]; O.son = { no, basamak: bas }; KD.v.last = s.id; KD.yaz(); MV.olay('sarkisoz', { no, basamak: bas }); /* söz perde kapalıyken başlar: kurulum süresi boşa gitmez */
     Object.assign(MV.durum, { no, basamak: bas, kip: 'sarki' }); await MV.sahnele.ac(no); if (j !== is) return; ekran('oyun'); M.uyan(); if (!MV.sessiz) await Promise.race([M.sesHazir, new Promise(t => setTimeout(t, 4000))]); if (j !== is) return;
-    MV.olay('sarki', { no, id: s.id, basamak: bas }); sarkiKur(s, bas); await bekle(.3); if (j !== is) return; if (MV.sahnele.modul && MV.sahnele.modul.giris) await Promise.race([Promise.resolve(MV.sahnele.modul.giris()).catch(e => MV.hata(e, 'giriş')), bekle(.3)]); /* arkadaş gelirken sayım başlar */ if (j !== is) return; if (bas === 1) anlat('dinle'); await sozYaDaDokunus(25, 60 / s.bpm[bas - 1] * (bas === 1 ? (s.bpm[0] < 90 ? 1 : 2) : Math.min(2, s.olcu)) * .8); /* sayım sözün son hecesine biner */ if (j === is) { T.basla(); if (O.S) O.S.t0 = M.simdi(); }
+    MV.olay('sarki', { no, id: s.id, basamak: bas }); sarkiKur(s, bas); await bekle(.3); if (j !== is) return; if (MV.sahnele.modul && MV.sahnele.modul.giris) await Promise.race([Promise.resolve(MV.sahnele.modul.giris()).catch(e => MV.hata(e, 'giriş')), bekle(.3)]); /* arkadaş gelirken sayım başlar */ if (j !== is) return; await sozYaDaDokunus(25, bas === 1 ? 0 : 60 / (s.bpm[bas - 1] * (bas === 2 ? AGIR : 1)) * Math.min(2, s.olcu) * .8); /* sayım sözün son hecesine biner */ if (j === is) { if (bas === 1) MV.tanis.basla(); else T.basla(); if (O.S) O.S.t0 = M.simdi(); }
   });
   function sayfalar(s, b0, b1) { const u = s.olcu * 2, R = []; for (let b = Math.floor(b0 / s.olcu) * s.olcu; b < b1; b += u) R.push([b, b + u]); return R; }
+  const AGIR = .72; // Çal'ın ilk iki ölçüsünün hızı (payı)
   function sarkiKur(s, bas) {
-    const S = O.S = { s, bas, N: [], no: s.no, vurulan: 0, toplam: 0, kac: 0, yanlis: 0, seri: 0, tam: 0, sonVurus: -99, bekO: null, ci: 0, tekrar: 0, tut: null, bit: false, sonKacan: 0, tekSay: 0 }; ezSil(); T.kur({ kapi, planla });
+    const S = O.S = { s, bas, N: [], no: s.no, vurulan: 0, toplam: 0, kac: 0, yanlis: 0, seri: 0, tam: 0, sonVurus: -99, bekO: null, ci: 0, tekrar: 0, tut: null, bit: false, sonKacan: 0, tekSay: 0 }; ezSil(); T.kur({ kapi, planla }); let sf = null;
     MV.piyano.kullan = new Set(s.tuslar);
     if (bas === 1) {
-      S.toplam = s.cumle.reduce((t, c) => t + s.notalar.filter(n => n.b >= c[0] && n.b < c[1]).length, 0); T.pay = .04; T.dus = .22; T.bakis = .08; T.ekle({ uzun: s.bpm[0] < 90 ? 1 : 2, bpm: s.bpm[0], s0: Math.floor(s.cumle[0][0] / s.olcu) * s.olcu, kim: 'sayim', eslik: 0 }); cumleEkle(0, false); MV.piyano.ad = 1; MV.piyano.ipucuAd = 1;
+      sf = MV.tanis.hazirla(S, { ucur, bitir, KD }); MV.piyano.ad = 1; MV.piyano.ipucuAd = 1; // akış yok: src/tanis.js yürütür
     } else {
-      const k = bas === 3; S.toplam = s.notalar.length; T.pay = .30; T.dus = .42; T.bakis = k ? .16 : .1; T.sabit = k; T.ekle({ uzun: s.olcu, bpm: s.bpm[bas - 1], s0: 0, kim: 'sayim', eslik: 0 }); const y0 = T.ekle({ uzun: s.son + (s.olcu === 3 ? 0 : 0), bpm: s.bpm[bas - 1], s0: 0, kim: 'feza', eslik: 1 }).y0; T.ekle({ uzun: 1.5, bpm: s.bpm[bas - 1], s0: 0, kim: 'bitis', eslik: 0 });
+      const k = bas === 3; S.toplam = s.notalar.length; T.pay = .30; T.dus = .42; T.bakis = k ? .16 : .1; T.sabit = k; const b1 = s.bpm[bas - 1], y0 = s.olcu; T.ekle({ uzun: s.olcu, bpm: b1 * (k ? 1 : AGIR), s0: 0, kim: 'sayim', eslik: 0 });
+      if (k) T.ekle({ uzun: s.son, bpm: b1, s0: 0, kim: 'feza', eslik: 1 });
+      else { T.pay = .10; T.dus = .30; T.ust = .3; for (let b = 0, h = AGIR; b < s.son; h = b >= s.olcu * 2 ? Math.min(1, h * 1.056) : h) { const u = h >= 1 ? s.son - b : Math.min(s.olcu, s.son - b); T.ekle({ uzun: u, bpm: b1 * h, s0: b, kim: 'feza', eslik: 1 }); b += u; } } /* Çal: yavaş başlar, ölçü ölçü fark edilmeden kendi hızına varır; geç kalınınca notanın hemen ardında durur (sonraki nota sıkışmaz) */
+      T.ekle({ uzun: 1.5, bpm: b1, s0: 0, kim: 'bitis', eslik: 0 });
       s.notalar.forEach(n => S.N.push({ ...n, y: y0 + n.b, kim: 'feza', durum: 0 })); MV.piyano.ad = k ? .0 : .6; MV.piyano.ipucuAd = k ? 0 : 1;
     }
-    const vb = s.notalar.some(n => n.d < 1) ? 4 : s.notalar.filter(n => n.d >= 2).length > s.notalar.length * .7 ? 8 : 5.4; MV.yol.kur({ notalar: S.N, tuslar: s.tuslar, vb, mod: bas === 3 ? 'nota' : 'ad', kon: bas === 3 ? 1 : 0, olcu: s.olcu }); MV.yol.konum = 0; MV.yol.goster(1);
-    MV.porte.kur({ notalar: s.notalar, olcu: s.olcu, sayfa: bas === 1 ? s.cumle : sayfalar(s, 0, s.son), ad: bas < 3, parmak: true, vurgu: bas === 3 }); MV.porte.goster(true); S.vurusTam = -99;
-  }
-  /* Tanış: cümleyi yola ekler (arkadaş çalar → bir ölçü nefes → Feza) */
-  function cumleEkle(ci, yavas) {
-    const S = O.S, s = S.s, c = s.cumle[ci], L = c[1] - c[0], bpm = s.bpm[0] * (yavas ? .8 : 1), N = s.notalar.filter(n => n.b >= c[0] && n.b < c[1]), ob = Math.floor(c[0] / s.olcu) * s.olcu, sn = N[N.length - 1];
-    /* arada bir kez söylenecek bilgi: Do'nun yeri, uzun nota. Söz gerçekten bitince kaydedilir (o ara tam ölçüdür) */
-    const bilgi = yavas || ci < 1 ? null : !KD.v.uzun && N.some(n => n.d >= 2) ? 'uzun1' : !KD.v.doyer && N.some(n => n.key === 'C4') ? 'do_yeri' : null, on = c[0] - ob, au = bilgi ? s.olcu + (on && on < 2 ? on : 0) : on || (s.olcu === 4 ? (ci < 1 && !yavas && bpm < 100 ? 1 : 2) : 3);
-    const dL = Math.min(L, sn.b - c[0] + Math.min(sn.d, 2)), son = Math.max(...N.map(n => n.b + n.d)) - c[0], a = T.ekle({ uzun: dL, bpm, s0: c[0], kim: 'arkadas', eslik: .8, ci }); T.ekle({ uzun: au, bpm, s0: Math.max(0, c[0] - au), kim: 'ara', eslik: .5, ci, bilgi }); /* arkadaşın son uzun notası iki vuruşta biter: çocuk çok beklemez */ const f = T.ekle({ uzun: L, bpm, s0: c[0], kim: 'feza', eslik: 1, ci, son });
-    N.forEach(n => S.N.push({ ...n, y: a.y0 + n.b - c[0], kim: 'arkadas', d: Math.min(n.d, dL - (n.b - c[0])), durum: 0, ci })); N.forEach(n => S.N.push({ ...n, y: f.y0 + n.b - c[0], kim: 'feza', durum: 0, ci, yeniden: yavas })); S.cy = 0; S.N.sort((x, y) => x.y - y.y); S.ci = ci;
+    const vb = s.notalar.some(n => n.d < 1) ? 4 : s.notalar.filter(n => n.d >= 2).length > s.notalar.length * .7 ? 8 : 5.4; MV.yol.kur({ notalar: S.N, tuslar: s.tuslar, vb, mod: bas === 3 ? 'nota' : 'ad', kon: bas === 3 ? 1 : 0, olcu: s.olcu }); MV.yol.konum = 0; MV.yol.goster(bas === 1 ? 0 : 1);
+    MV.porte.kur({ notalar: s.notalar, olcu: s.olcu, sayfa: sf || sayfalar(s, 0, s.son), ad: bas < 3, parmak: true, vurgu: bas === 3 }); MV.porte.goster(true); S.vurusTam = -99;
   }
   function kapi() { const S = O.S; if (!S) return null; for (let i = S.kap || 0; i < S.N.length; i++) { const n = S.N[i]; if (n.kim === 'feza' && !n.durum) { S.kap = i; return n; } if (n.durum || n.kim !== 'feza') { if (i === (S.kap || 0) && n.durum) S.kap = i + 1; } } return null; }
   /* sesleri ileri zamanlar */
@@ -48,7 +44,7 @@
     const S = O.S; if (!S) return; const zf = sb => M.sesZamani(T.zaman(p.y0 + (sb - p.s0))), sa = p.s0 + (a - p.y0), sb = p.s0 + (b - p.y0);
     if (p.kim === 'sayim') { for (let i = Math.ceil(a - 1e-6); i < b - 1e-6; i++) M.efekt(i === p.y0 ? 'tok' : 'sayim', T.zaman(i)); }
     if (p.eslik && MV.orkestra && MV.orkestra.planla) { MV.orkestra.planla(S.no, sa, sb, zf, { guc: p.eslik, basamak: S.bas, kim: p.kim }); } else if (p.eslik) yedekEslik(S.s, sa, sb, p);
-    for (const n of S.N) if (n.y >= a - 1e-6 && n.y < b - 1e-6) { if (n.kim === 'arkadas') { M.cal(n.key, T.zaman(n.y), n.d / T.vps(n.y) * .96, .7); if (MV.orkestra && MV.orkestra.tek) MV.orkestra.tek(S.no, .5, n.key, T.zaman(n.y)); } else if (T.sabit && S.sonKacan >= 2 && !n.durum) M.cal(n.key, T.zaman(n.y), n.d / T.vps(n.y) * .9, .3); } // konserde iki nota kaçarsa ezgi hafifçe yol gösterir
+    for (const n of S.N) if (n.y >= a - 1e-6 && n.y < b - 1e-6) { if (T.sabit && S.sonKacan >= 2 && !n.durum) M.cal(n.key, T.zaman(n.y), n.d / T.vps(n.y) * .9, .3); } // konserde iki nota kaçarsa ezgi hafifçe yol gösterir
   }
   const AK = { C: ['C3', 'E3', 'G3'], G7: ['G2', 'B2', 'F3'], F: ['F2', 'A2', 'C3'], Dm: ['D2', 'A2', 'F3'], G5: ['G2', 'D3', 'G3'], Am: ['A2', 'C3', 'E3'] };
   function yedekEslik(s, a, b, p) { for (const k of s.akorlar) if (k.b >= a - 1e-6 && k.b < b - 1e-6) { const N = AK[k.ad] || AK.C, y = p.y0 + k.b - p.s0; N.forEach((n, i) => M.cal(n, T.zaman(y + (i ? 1 : 0)), 1.2, .2)); } }
@@ -62,28 +58,21 @@
     const e = EZ.L.length > 4 || ay >= 3 || EZ.Y.length >= 6; if (!dogru) EZ.Y.push(t); if (e && dogru && ay < 3 && EZ.tek && EZ.ust >= 2 && t - EZ.bas > .22) return false; return e;
   }
   function bastı(key) {
-    if (K) { const b = K.bekle && K.bekle(); if (b && ezme(key, key === b)) { MV.piyano.titre(key); return; } return K.bas(key); } const S = O.S; if (!S || !T.calisir || S.bit) return; const y = T.y;
+    if (K) { const b = K.bekle && K.bekle(); if (b && ezme(key, key === b)) { MV.piyano.titre(key); return; } return K.bas(key); } const S = O.S; if (S && S.bas === 1) return MV.tanis.bas(key); if (!S || !T.calisir || S.bit) return; const y = T.y;
     if (T.sabit) { // konser: zaman penceresindeki en yakın nota
       const kb = kapi(); if (ezme(key, S.N.some(n => !n.durum && n.key === key && Math.abs(n.y - y) / T.vps(y) < .42))) { if (kb && kb.y - y < 1) S.yanlis++; return; } const v = T.vps(y); let en = null, ef = 9; for (const n of S.N) if (!n.durum && n.key === key) { const f = Math.abs(n.y - y) / v; if (f < ef) { ef = f; en = n; } } const pen = Math.min(.42, .62 / v); if (en && ef < pen) vur(en, ef < .17 ? 'tam' : 'iyi'); else { const k = kapi(); if (k && k.y - y < 1) { S.yanlis++; MV.olay('yanlis', { key, beklenen: k.key }); } } return;
     }
-    const k = kapi(); if (!k) return; const p = T.parca(y), sinir = S.bas === 1 ? (p.kim === 'feza' ? 99 : p.kim === 'ara' && !p.soz ? 1.6 : 0) : 1.35; if (k.y - y > sinir) return; if (ezme(key, k.key === key)) { S.yanlis++; S.bekYan = (S.bekYan || 0) + 1; MV.piyano.titre(key); return; }
+    const k = kapi(); if (!k) return; const sinir = 2.1; if (k.y - y > sinir) return; if (ezme(key, k.key === key)) { S.yanlis++; S.bekYan = (S.bekYan || 0) + 1; MV.piyano.titre(key); return; }
     if (k.key === key) return vur(k, Math.abs(k.y - y) < .3 ? 'tam' : 'iyi');
     if (S.sonKey === key && M.simdi() - S.sonT < .35) return;                                           // aynı tuşa titreyen parmak yanlış sayılmaz
     S.yanlis++; S.bekYan = (S.bekYan || 0) + 1; S.cy = (S.cy || 0) + 1; if (M.simdi() - (S.sonYan || -9) > .18) M.efekt('yanlis'); S.sonYan = M.simdi(); MV.piyano.titre(key); MV.olay('yanlis', { key, beklenen: k.key });
   }
   function vur(n, kalite) {
-    const S = O.S; n.durum = 1; n.ts = 0; if (!n.yeniden) S.vurulan++; S.sonKacan = 0; S.bekYan = 0; S.seri++; if (kalite === 'tam') S.tam++; S.sonKey = n.key; S.sonT = M.simdi(); if (!T.sabit && n.y > T.y) T.onde = n.y; T.bekleme = 0; S.bekO = null;
+    const S = O.S; n.durum = 1; n.ts = 0; S.vurulan++; S.sonKacan = 0; S.bekYan = 0; S.seri++; if (kalite === 'tam') S.tam++; S.sonKey = n.key; S.sonT = M.simdi(); if (!T.sabit && n.y > T.y) T.onde = n.y; T.bekleme = 0; S.bekO = null;
     const uz = n.d >= 1.9; if (uz) { n.tut = true; S.tut = n; n.tutT = 0; } MV.piyano.patla(n.key, uz || kalite === 'tam' ? 1.12 : .95); if (S.seri % 8 === 0) M.efekt('isik'); MV.porte.cal(n.i); ucur(n);
-    MV.olay('nota', { i: n.i, toplam: S.toplam, key: n.key, kalite, sure: n.d, seri: S.seri }); ilerleme(); if (S.bas === 1) cumleBittiMi(n);
+    MV.olay('nota', { i: n.i, toplam: S.toplam, key: n.key, kalite, sure: n.d, seri: S.seri }); ilerleme();
   }
   function ilerleme() { const S = O.S, g = T.sabit ? S.vurulan + S.kac : S.vurulan; MV.olay('ilerleme', { p: kis(g / S.toplam, 0, 1), i: g, toplam: S.toplam }); }
-  /* tekrar, Tanış'ı 90 saniyenin üstüne çıkaracaksa yapılmaz */
-  function sigar(c) { const S = O.S, C = S.s.cumle, h = 60 / S.s.bpm[0], u = i => (2 * (C[i][1] - C[i][0]) + 2) * h; let t = M.simdi() - S.t0 + u(c) * 1.25 + 3; for (let i = c + 1; i < C.length; i++) t += u(i); return t < 88; }
-  function cumleBittiMi(n) {
-    const S = O.S; if (S.N.some(m => m.kim === 'feza' && !m.durum)) return; const c = S.ci;
-    if ((S.cy || 0) >= 3 && !S.tekrar && S.tekSay < 2 && sigar(c)) { S.tekrar = 1; S.tekSay++; T.ekle({ uzun: S.s.olcu, bpm: S.s.bpm[0] * .8, s0: Math.floor(S.s.cumle[c][0] / S.s.olcu) * S.s.olcu, kim: 'ara', eslik: .5, ci: c, soz: 'birdaha' }); cumleEkle(c, true); return; } // sıkışan cümle bir kez daha, daha yavaş
-    S.tekrar = 0; if (c + 1 < S.s.cumle.length) cumleEkle(c + 1, false); else T.ekle({ uzun: 1.5, bpm: S.s.bpm[0], s0: 0, kim: 'bitis', eslik: 0 });
-  }
   function bitti(key) { if (K && K.kalk) K.kalk(key); const S = O.S; if (S && S.tut && S.tut.key === key) { S.tut.tut = false; S.tut = null; } }
   /* nota sahneye uçar: tuştan arkadaşa giden ışık yıldızı */
   const UC = []; function ucur(n) { const h = MV.sahnele.modul && MV.sahnele.modul.hedef ? MV.sahnele.modul.hedef() : MV.sahnele.arkadas ? { x: MV.sahnele.arkadas.grup.position.x, y: MV.sahnele.arkadas.grup.position.y + .9 } : null; if (h) UC.push({ t: 0, a: MV.piyano.nokta(n.key, -MV.piyano.LK - .4), h, r: MV.TUS[n.key].renk, s: MV.rnd() - .5 }); }
@@ -92,17 +81,15 @@
     const dt = MV.ctx.dtGercek; for (let i = bek.length - 1; i >= 0; i--) if (MV.zaman.gercek >= bek[i].b) { const b = bek.splice(i, 1)[0]; b.t(); } ucGuncelle(dt); if (K && K.guncelle) K.guncelle(dt); if (OTO && MV.durum.mod !== 'durdu') oto(dt); const S = O.S; if (!S) return; MV.yol.konum = T.y; if (!T.calisir || MV.durum.mod === 'durdu') return;
     const y = T.y, p = T.parca(y), sb = T.sarki(y);
     for (let v = Math.floor(y + 1e-4); S.vurusTam < v;) { S.vurusTam = Math.max(S.vurusTam + 1, v); const q = T.parca(v), b = Math.round(q.s0 + v - q.y0); if (q.kim === 'sayim') MV.olay('sayim', { vurus: v - q.y0 + 1 }); MV.olay('vurus', { beat: b, olcu: Math.floor(b / S.s.olcu), kim: q.kim, guclu: b % S.s.olcu === 0 }); }
-    if (S.parca !== p) { S.parca = p; MV.durum.sira = p.kim === 'ara' ? 'feza' : p.kim; if (S.bas === 1) { if (p.kim === 'arkadas') { MV.porte.temizle(); MV.porte.sayfa(p.ci); MV.olay('cumle', { no: p.ci, kim: 'arkadas' }); } else if (p.soz) { MV.durum.sira = 'arkadas'; anlat(p.soz); } else if (p.kim === 'ara') { MV.porte.temizle(); MV.olay('cumle', { no: p.ci, kim: 'feza' }); if (p.bilgi) { const ad = p.bilgi; if (ad === 'do_yeri') for (let i = 0; i < 3; i++) MV.piyano.efekt(0, MV.TUS.C4.x, .1, -1.5, .5 + i * .3, .7 + i * .3, '#ffd23f'); Promise.resolve(anlat(ad, { onem: 3, omur: 1.5 })).then(o => { if (o === true) { KD.v[ad === 'uzun1' ? 'uzun' : 'doyer'] = 1; KD.yaz(); } }); } else anlat('sira'); } } else if (p.kim === 'feza') MV.olay('cumle', { no: 0, kim: 'feza' }); if (p.kim === 'bitis') bitir(); }
-    for (const n of S.N) if (n.kim === 'arkadas' && !n.durum && n.y <= y) { n.durum = 1; n.ts = 0; n.tut = n.d >= 1.9; MV.piyano.kendi(n.key, n.d / T.vps(y) * .8); MV.piyano.isik(n.key, null, 1); MV.piyano.efekt(0, MV.TUS[n.key].x, .5, MV.piyano.dudak.z, .8, .34, MV.TUS[n.key].renk); MV.porte.cal(n.i); S.demo = n; MV.olay('demo', { i: n.i, key: n.key, sure: n.d }); }
-    if (S.demo && S.demo.durum === 1 && y < S.demo.y + S.demo.d * .86) MV.piyano.goster(S.demo.key, 1, false); // arkadaşın bastığı tuş nota boyunca yanar
+    if (S.parca !== p) { const o = S.parca; S.parca = p; MV.durum.sira = p.kim; if (p.kim === 'feza' && (!o || o.kim !== 'feza')) MV.olay('cumle', { no: 0, kim: 'feza' }); if (p.kim === 'bitis') bitir(); }
     const k = kapi(); let sir = null;
     if (T.sabit) { const v = T.vps(y); for (const n of S.N) if (!n.durum && (y - n.y) / v > Math.min(.42, .62 / v)) { n.durum = 2; n.ts = 0; S.kac++; S.sonKacan++; S.seri = 0; ilerleme(); } sir = k; if (k && S.sonKacan >= 2 && k.y - y < .6) MV.piyano.goster(k.key, .6); }
-    else if (k) { // ipucu: beklenen tuş; Tanış'ta nazik, sıkıştıkça belirgin
-      const fark = k.y - y, turn = S.bas !== 1 || p.kim === 'feza' || p.kim === 'ara' && !p.soz && fark < 1.2, z = T.bekleme; sir = turn || S.bas === 1 && p.kim === 'ara' && !p.soz ? k : null; let g = 0; const yan = S.bekYan || 0; if (T.bekleme > .05) k.bek = (k.bek || 0) + dt; if (turn && fark < 1.2) { g = S.bas === 1 ? (fark > .7 ? .6 : 1) : fark < .9 ? Math.min(1, .42 + MV.yum(.5, 2, k.bek || 0) * .58 + (yan >= 2 ? .58 : yan * .3)) : 0; if (yan >= 2 || (k.bek || 0) > 6) MV.piyano.el(k.key); }
-      if (g > 0) MV.piyano.goster(k.key, g); MV.piyano.beklenen = turn && fark < 1.2 ? k.key : null; if (z > .25 && S.bekO !== k) { S.bekO = k; MV.olay('bekle', { key: k.key }); MV.durum.bekliyor = k.key; } O.yardim = g; if (z > 7 && (k.fis = k.fis || 0) < 3) { k.fis++; M.cal(k.key, M.simdi() + .02, .7, .4); MV.piyano.kendi(k.key, .35); MV.piyano.efekt(0, MV.TUS[k.key].x, .3, -1, .9, .5, '#fff0b0'); T.bekleme = 1; } // uzun beklerse tuş kendini bir kez fısıldar
+    else if (k) { // ipucu: beklenen tuş; sıkıştıkça belirgin
+      const fark = k.y - y, z = T.bekleme; sir = k; let g = 0; const yan = S.bekYan || 0; if (T.bekleme > .05) k.bek = (k.bek || 0) + dt; if (fark < 1.2) { g = fark < .9 ? Math.min(1, .42 + MV.yum(.5, 2, k.bek || 0) * .58 + (yan >= 2 ? .58 : yan * .3)) : 0; if (yan >= 2 || (k.bek || 0) > 6) MV.piyano.el(k.key); }
+      if (g > 0) MV.piyano.goster(k.key, g); MV.piyano.beklenen = fark < 1.2 ? k.key : null; if (z > .25 && S.bekO !== k) { S.bekO = k; MV.olay('bekle', { key: k.key }); MV.durum.bekliyor = k.key; } O.yardim = g; if (z > 7 && (k.fis = k.fis || 0) < 3) { k.fis++; M.cal(k.key, M.simdi() + .02, .7, .4); MV.piyano.kendi(k.key, .35); MV.piyano.efekt(0, MV.TUS[k.key].x, .3, -1, .9, .5, '#fff0b0'); T.bekleme = 1; } // uzun beklerse tuş kendini bir kez fısıldar
     }
-    if (S.bas === 1 && p.kim === 'arkadas') { const n = S.N.find(m => m.kim === 'arkadas' && m.y + m.d > y && m.y <= y); MV.porte.sira(n ? n.i : -1); } else MV.porte.sira(sir ? sir.i : -1);
-    if (S.bas > 1) { const b = sir ? sir.b : sb; const i = MV.porte.S.findIndex(q => b >= q[0] && b < q[1]); if (i >= 0 && i !== MV.porte.s && (sir || p.kim === 'feza')) MV.porte.sayfa(i); }
+    MV.porte.sira(sir ? sir.i : -1);
+    { const b = sir ? sir.b : sb; const i = MV.porte.S.findIndex(q => b >= q[0] && b < q[1]); if (i >= 0 && i !== MV.porte.s && (sir || p.kim === 'feza')) MV.porte.sayfa(i); }
     if (S.tut) { const n = S.tut; n.tutT += dt; if (MV.piyano.basili(n.key)) { if ((S.pir = (S.pir || 0) + dt) > .07) { S.pir = 0; MV.piyano.yildizlar(1, MV.TUS[n.key].x, .5, MV.piyano.dudak.z, MV.TUS[n.key].renk, .7, .8); } if (y >= n.y + n.d - .3) { n.tut = false; S.tut = null; MV.piyano.efekt(3, MV.TUS[n.key].x, .5, MV.piyano.dudak.z, 1.5, .4, MV.TUS[n.key].renk); MV.piyano.yildizlar(8, MV.TUS[n.key].x, .5, MV.piyano.dudak.z, '#ffe27a', 1.1); M.efekt('isik'); MV.olay('uzun', { i: n.i, key: n.key }); } } else { n.tut = false; S.tut = null; } }
   }
   async function bitir() {
@@ -181,12 +168,15 @@
   /* ---------- kendi oynayan parmak: &oto=iyi | cocuk (geç, erken, ara sıra yanlış) | yanlis (çok yanlış) ---------- */
   const EZT = { ez: .05, ez4: .25, avuc: .45 }; /* denetim: bütün tuşları ezen, saniyede dört tuş tarayan, avuçla basan */
   const OT = { b: 0, n: null, t: 0, kalk: [] };
+  function otoTanis(dt, bas, r) { // Tanış: beklenen tuş yanınca basar. cocuk: 0,8–1,7 sn düşünür, ara sıra dalar ya da yanılır
+    const b = MV.tanis.bekle(); if (!b) { OT.t = 0; OT.b = 0; return; } if (!OT.b) OT.b = OTO === 'iyi' ? .75 : .8 + r() * .9 + (r() < .06 ? 3 : 0); if ((OT.t += dt) < OT.b) return; OT.t = OT.b = 0; bas(r() < (OTO === 'yanlis' ? .5 : OTO === 'cocuk' ? .07 : 0) ? MV.BEYAZ[kis(MV.TUS[b].sira + (r() < .5 ? -1 : 1), 0, 9)].key : b, .35);
+  }
   function oto(dt) {
     for (let i = OT.kalk.length - 1; i >= 0; i--) if ((OT.kalk[i].t -= dt) <= 0) { MV.piyano.kalk(OT.kalk[i].key); OT.kalk.splice(i, 1); } const bas = (key, sn) => { MV.piyano.bas(key); OT.kalk.push({ key, t: sn }); }, r = MV.rnd;
-    if (EZT[OTO]) { if (T.calisir && (OT.t += dt) >= EZT[OTO]) { OT.t = 0; OT.sr = (OT.sr | 0) + 1; for (let i = 0; i < (OTO === 'avuc' ? 4 : 1); i++) bas(MV.BEYAZ[(OT.sr * (OTO === 'avuc' ? 3 : 1) + i) % 10].key, OTO === 'avuc' ? .3 : .04); } return; }
+    if (EZT[OTO]) { if ((T.calisir || MV.tanis.acik) && (OT.t += dt) >= EZT[OTO]) { OT.t = 0; OT.sr = (OT.sr | 0) + 1; for (let i = 0; i < (OTO === 'avuc' ? 4 : 1); i++) bas(MV.BEYAZ[(OT.sr * (OTO === 'avuc' ? 3 : 1) + i) % 10].key, OTO === 'avuc' ? .3 : .04); } return; }
     if (K) { if (K.bekle) { const b = K.bekle(); if (b && (OT.t += dt) > .5) { OT.t = 0; bas(OTO === 'yanlis' && r() < .5 ? 'A4' : b, .25); } } else if (!K.oynat && (OT.t += dt) > .5) { OT.t = 0; OT.sr = (OT.sr || 0) + 1; bas(['C4', 'E4', 'G4', 'E4', 'F4', 'D4', 'E4', 'C4'][OT.sr % 8], .35); if (OT.sr === 40) MV.olay('dinle'); } return; }
-    const S = O.S; if (!S || !T.calisir || S.bit) return; const k = kapi(); if (!k) return; if (OT.n !== k) { OT.n = k; const v = OTO === 'cocuk' ? 1 : OTO === 'yanlis' ? 1.6 : 0; OT.b = k.y + (v ? (r() - .35) * .55 * v : (r() - .5) * .06) + (v && r() < .1 ? 1.2 : 0); OT.y = v && r() < (OTO === 'yanlis' ? .45 : .08) ? 1 : 0; OT.t = 0; OT.w = 0; OT.at = OTO === 'cocuk' && T.sabit && r() < .1; }
-    const p = T.parca(T.y); if (S.bas === 1 && p.kim !== 'feza' && !(p.kim === 'ara' && k.y - T.y < .2)) return; OT.w += dt; const gel = T.y >= OT.b || T.bekleme > (OTO === 'iyi' ? 0 : .25 + (OT.b - k.y) * .5); if (!gel || OT.at) return;
+    const S = O.S; if (S && S.bas === 1) return otoTanis(dt, bas, r); if (!S || !T.calisir || S.bit) return; const k = kapi(); if (!k) return; if (OT.n !== k) { OT.n = k; const v = OTO === 'cocuk' ? 1 : OTO === 'yanlis' ? 1.6 : 0; OT.b = k.y + (v ? (r() - .35) * .55 * v : (r() - .5) * .06) + (v && r() < .1 ? 1.2 : 0); OT.y = v && r() < (OTO === 'yanlis' ? .45 : .08) ? 1 : 0; OT.t = 0; OT.w = 0; OT.at = OTO === 'cocuk' && T.sabit && r() < .1; }
+    OT.w += dt; const gel = T.y >= OT.b || T.bekleme > (OTO === 'iyi' ? 0 : .25 + (OT.b - k.y) * .5); if (!gel || OT.at) return;
     if (OT.y && OT.t <= 0) { OT.y = OTO === 'yanlis' && r() < .4 ? 1 : 0; OT.t = .3; const q = MV.BEYAZ[kis(MV.TUS[k.key].sira + (r() < .5 ? -1 : 1), 0, 9)].key; bas(q, .16); return; } if ((OT.t -= dt) > 0) return; bas(k.key, Math.min(2.6, k.d / T.vps(T.y)) * (OTO === 'iyi' ? .92 : .5 + r() * .5));
   }
   MV.ekle({ ad: 'oyun', sira: 20, kur() { ucKur(); M.uyan(); }, guncelle() { guncelle(); balonGuncelle(MV.ctx.dtGercek); } });

@@ -10,9 +10,15 @@
 - Büyük konserde Feza seyirci değil oyuncudur: dokunduğu arkadaş solo atar, seyirci onu çağırır. Dokunmasa da 45–60 sn'de kendisi biter. Konfeti ve arkadaşlar yüzleri örtmez, on arkadaşın onu da tam görünür.
 - Şarkı sonunda madalyon ve yıldızlar tuşların üstünde durur, hikâyenin finalini örtmez; dokununca beklenmez.
 
+## Tanış (basamak 1) kuralları – ebeveyn: "hızlı birden geçiyor, Feza ne yapacağını anlamıyor"
+- Önce dinle → şimdi sen → iki parçayı birleştir → sonunda eşlikle, yine bekleyerek. Sıra Feza'dayken zaman DURUR: akan yol, sayım, metronom, süre sınırı yok.
+- Parça 2–4 nota (`sarkilar.js` `ders`), sondaki çalış `prova` (sayfa başına en çok 8 nota, yalnız öğrenilen ezgi). Arkadaşın hızı bütün şarkılarda aynı (`tanis.js` `ARA`, en az 0,75 sn); hiçbir yerde artmaz.
+- Yanlışta ceza yok (tuş kısık çalar, doğru tuş parlar). Üç yanlışta yalnız zorlandığı iki nota bir kez daha gösterilir. Sıra sözle ilk iki parçada, sonra yalnız yüz resimleri ve ışıkla anlaşılır. Rahat bir çocukta 1,5–2,5 dakika.
+- Çal (basamak 2) bunun ardından birden hızlanmasın: ilk iki ölçü %72 hızda, ölçü başına en çok %6 artar; `T.ust` yetişme hızını sınırlar.
+
 ## Dosyalar
 Klasik `<script>`, ad alanı `MV`. Sıra: `index.html` → `lib/three.js`, `src/cekirdek.js`, `src/yukle.js` (gerisinin listesi).
-- **Motor:** `cekirdek`, `goruntu` (boya, mürekkep çizgisi), `kamera`, `hiz` (yalnız iPad'de hafifletme), `muzik` (piyano + saat), `piyano` (tuşlar), `yol` (akan notalar), `porte`, `oyun` (akış, kayıt), `sarkilar` (notalar), `sahnele`.
+- **Motor:** `cekirdek`, `goruntu` (boya, mürekkep çizgisi), `kamera`, `hiz` (yalnız iPad'de hafifletme), `muzik` (piyano + saat), `piyano` (tuşlar), `yol` (akan notalar), `porte`, `tanis` (basamak 1), `oyun` (akış, kayıt), `sarkilar` (notalar), `sahnele`.
 - **Sahneler:** `sahne_1`…`sahne_10`; `sahne_0` konser salonudur (menü, "arkadaş katıldı", büyük konser). **Arkadaşlar:** `kar_<ad>.js` + `model/<ad>.js`; çalgılar `calgi.js`.
 - **Ses:** `orkestra.js` (eşlik), `anlat.js` (anlatıcı), `sesler/` (üretimi `sesler/uretim/`).
 - **Arayüz:** `arayuz.js`, `arayuz.css`, `resim/`, `icons/`. Biçem dosyasının adı bilerek `arayuz.css`: eski sürüm `style.css`'i kendi önbelleğinden verirdi.

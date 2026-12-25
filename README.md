@@ -36,8 +36,8 @@ Kaybetmek, ceza ya da süre baskısı yok. Okuma bilmek gerekmez.
 
 ## Her şarkıda üç basamak
 
-1. **Tanış:** arkadaş kısa bir cümle çalar, tuşlar yanar, Feza tekrarlar. Müzik onu bekler.
-2. **Çal:** şarkı eşlikle, yavaşça baştan sona çalınır. Geç kalınca müzik kısa süre bekler.
+1. **Tanış:** arkadaş 2–4 notalık küçük bir parçayı yavaşça çalar, sonra sıra Feza'ya geçer ve zaman durur: yalnız sıradaki tuş yanar, oyun onu istediği kadar bekler. İki parça öğrenilince birleştirilir; en sonda öğrenilenler orkestrayla birlikte, yine onu bekleyerek çalınır.
+2. **Çal:** şarkı eşlikle, yavaşça baştan sona çalınır; başı daha da yavaştır. Geç kalınca müzik kısa süre bekler.
 3. **Konser:** gerçek hızında, orkestrayla. Tuşlardaki ipuçları azalır; göz notaya geçer.
 
 Tuşların yerleri gerçek piyanodaki gibidir. Üstteki portede çalınan nota büyür, parmak numaraları da orada durur (1 başparmak, 5 serçe parmak).

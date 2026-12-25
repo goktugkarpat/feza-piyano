@@ -3,6 +3,7 @@
    MV.piyano.goster(key, k, nabiz)     beklenen/çalınan tuş: tuşun tamamı kendi renginde dolar, öbür renkler solar; nabiz: atar ve hafifçe iner kalkar (her kare yeniden) · .el(key) gösteren el (her kare yeniden)
    MV.piyano.kendi(key, sn)            tuş kendi kendine çalınmış gibi iner (arkadaş çalarken) · .basili(key)
    MV.piyano.patla(key, guc)           doğru nota: halka + yıldızlar + ışık · .nokta(key) → tuşun ekrandaki yeri {x,y} (px) · .beklenen = key (parmak payı bu tuşa kayar)
+   .gucu = key => ses gücü | undefined (Tanış: yanlış tuş kısık çalar)
    Olay: 'tus' {key, basili, parmak:true}. Tuş koordinatı: x beyaz tuş birimi (-5..5), z = -LK (arka) .. 0 (ön), y yukarı. */
 (function () {
   'use strict';
@@ -98,7 +99,7 @@
     if (b && !b.siyah && Math.abs(q.x - b.x) < .5 + (bul ? .02 : .13)) return b.key;                                             // parmak payı: beklenen tuşun az dışına değen parmak da onu bulur
     if (bul) return bul.key; if (simdiki && !T[simdiki].siyah && Math.abs(q.x - T[simdiki].x) < .64) return simdiki; return MV.BEYAZ[kis(Math.floor(q.x + 5), 0, 9)].key;
   }
-  function bas(key, kim) { const d = durum[key]; d.parmak++; if (d.parmak > 1 && kim !== 'kay') { /* ikinci parmak aynı tuşta */ } d.in = Math.max(d.in, .82); d.hiz = 6; d.parla = 1; MV.muzik.bas(key); MV.olay('tus', { key, basili: true, parmak: true }); }
+  function bas(key, kim) { const d = durum[key]; d.parmak++; if (d.parmak > 1 && kim !== 'kay') { /* ikinci parmak aynı tuşta */ } d.in = Math.max(d.in, .82); d.hiz = 6; d.parla = 1; MV.muzik.bas(key, P.gucu ? P.gucu(key) : undefined); MV.olay('tus', { key, basili: true, parmak: true }); }
   function kalk(key) { const d = durum[key]; d.parmak = Math.max(0, d.parmak - 1); if (!d.parmak) { MV.muzik.birak(key); MV.olay('tus', { key, basili: false, parmak: true }); } }
   P.bas = key => bas(key); P.kalk = key => kalk(key);
   function giris() {

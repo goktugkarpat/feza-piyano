@@ -64,6 +64,8 @@ SOZ = {
     "sen2": "Sıra sende Feza!",
     "sen3": "Hadi, sen de çal!",
     "sen4": "Aynısını sen çalabilir misin?",
+    "birles1": "Şimdi ikisini arka arkaya çal.",
+    "hepsi1": "Şimdi hepsini, arkadaşlarınla birlikte çal!",
     # --- yardım
     "bekle1": "Müzik seni bekliyor, acele etme.",
     "bekle2": "Parlayan tuşu görüyor musun?",
