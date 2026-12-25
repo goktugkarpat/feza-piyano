@@ -21,6 +21,7 @@ Klasik `<script>`, ad alanı `MV`. Sıra: `index.html` → `lib/three.js`, `src/
 - **Motor:** `cekirdek`, `goruntu` (boya, mürekkep çizgisi), `kamera`, `hiz` (yalnız iPad'de hafifletme), `muzik` (piyano + saat), `piyano` (tuşlar), `yol` (akan notalar), `porte`, `tanis` (basamak 1), `oyun` (akış, kayıt), `sarkilar` (notalar), `sahnele`.
 - **Sahneler:** `sahne_1`…`sahne_10`; `sahne_0` konser salonudur (menü, "arkadaş katıldı", büyük konser). **Arkadaşlar:** `kar_<ad>.js` + `model/<ad>.js`; çalgılar `calgi.js`.
 - **Ses:** `orkestra.js` (eşlik), `anlat.js` (anlatıcı), `sesler/` (üretimi `sesler/uretim/`).
+  Piyano kaydı (`lib/upright.js`, 1,4 MB) yavaş bağlantıda geç gelir: `muzik.js` onu bekler, gelmezse yeniden ister, o ana dek yedek tını çalar. Bir kez bakıp vazgeçme (25 Aralık 2026: ebeveynde bütün tuşlar sessiz kalmıştı).
 - **Arayüz:** `arayuz.js`, `arayuz.css`, `resim/`, `icons/`. Biçem dosyasının adı bilerek `arayuz.css`: eski sürüm `style.css`'i kendi önbelleğinden verirdi.
 
 ## Sınırlar

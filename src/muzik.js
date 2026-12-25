@@ -44,9 +44,22 @@
     for (const id of Object.keys(K)) try { const u = await MV.b64(K[id]), b = await new Promise((t, r) => { const s = c.decodeAudioData(u.buffer, t, r); if (s && s.then) s.then(t, r); }), L = b.getChannelData(0), R = b.numberOfChannels > 1 ? b.getChannelData(1) : L; let i = 0; while (i < b.sampleRate / 8 && Math.max(Math.abs(L[i]), Math.abs(R[i])) < .005) i++; ornek[id.slice(-1)].push({ kok: parseInt(id), b, bas: Math.max(0, i / b.sampleRate - .0015) }); } catch (e) { MV.hata(e, 'piyano sesi ' + id); }
     return ornek.H.length;
   };
-  M.sesHazir = MV.sessiz && !MV.sesDene ? Promise.resolve(0) : new Promise(t => setTimeout(() => M.ornekYukle().then(t), 50));
+  /* Kayıt dosyası büyüktür (1,4 MB) ve yavaş bağlantıda bu koddan SONRA gelir: gelene kadar beklenir, gelmezse yeniden istenir. Bir kez bakıp vazgeçmek bütün tuşları sessiz bırakıyordu. */
+  M.sesHazir = MV.sessiz && !MV.sesDene ? Promise.resolve(0) : (async () => {
+    const uyu = ms => new Promise(t => setTimeout(t, ms)), var_ = () => window.FPO && FPO.upright; let bek = 0, ara = 20;
+    for (; ;) {
+      while (!var_()) { await uyu(100); bek += .1; if (bek > ara || MV.eksik.includes('upright.js')) { MV.eksik = MV.eksik.filter(x => x !== 'upright.js'); bek = 0; ara = 30; const s = document.createElement('script'); s.src = 'lib/upright.js'; const r = await new Promise(t => { s.onload = () => t(1); s.onerror = () => t(0); document.body.appendChild(s); }); if (!r) await uyu(3000); } }
+      const n = await M.ornekYukle(); if (n) return n; ornek = { H: [], L: [] }; await uyu(1500);
+    }
+  })();
+  /* gerçek kayıt henüz inmediyse tuş yine ses verir: yumuşak, sönen bir tını; kayıt gelince kendiliğinden ona geçilir */
+  function yedekSes(key, m, at, guc, sure, tut) {
+    const c = M.ctx, g = c.createGain(), f = 440 * Math.pow(2, (m - 69) / 12), O = []; g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(.34 * guc, at + .006); g.gain.setTargetAtTime(.0001, at + .02, .55); g.connect(M.piyanoYolu);
+    [[1, 1, 'triangle'], [2, .32, 'sine'], [3, .14, 'sine'], [4, .06, 'sine']].forEach(([k, q, tip]) => { const o = c.createOscillator(), a = c.createGain(); o.type = tip; o.frequency.value = f * k; a.gain.value = q; o.connect(a); a.connect(g); o.start(at); o.stop(at + 4); O.push(o); });
+    const v = { key, at, bitir(t, kuyruk) { if (v.bitti) return; v.bitti = true; try { g.gain.setTargetAtTime(0, t, kuyruk / 4); O.forEach(o => o.stop(t + kuyruk * 1.6)); } catch (e) { } } }; O[0].onended = () => { calan.delete(v); g.disconnect(); }; calan.add(v); if (!tut) v.bitir(at + Math.max(.12, sure), .3); return v;
+  }
   function ses(key, at, guc, sure, tut) { // at: ses bağlamı zamanı; sure yoksa tutulur
-    const c = M.ctx; if (!c) return null; const m = MV.midi(key), L = ornek[guc >= .6 ? 'H' : 'L']; if (!L.length) return null; let o = L[0]; for (const x of L) if (Math.abs(x.kok - m) < Math.abs(o.kok - m)) o = x;
+    const c = M.ctx; if (!c) return null; const m = MV.midi(key); let L = ornek[guc >= .6 ? 'H' : 'L']; if (!L.length) L = ornek[guc >= .6 ? 'L' : 'H']; if (!L.length) return yedekSes(key, m, at, guc, sure, tut); let o = L[0]; for (const x of L) if (Math.abs(x.kok - m) < Math.abs(o.kok - m)) o = x;
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = o.b; s.playbackRate.value = Math.pow(2, (m - o.kok + (AYAR[o.kok] || 0) / 100) / 12); g.gain.setValueAtTime(.9 * guc, at); g.gain.setTargetAtTime(1.3 * guc, at + .02, .07); s.connect(g); /* vuruş yumuşar, gövde dolgun kalır: sıkıştırıcının işi, gecikmesiz */ g.connect(M.piyanoYolu); const y = c.createGain(); y.gain.value = .22; g.connect(y); y.connect(M.yanki);
     const v = { key, at, bitir(t, kuyruk) { if (v.bitti) return; v.bitti = true; try { g.gain.setTargetAtTime(0, t, kuyruk / 4); s.stop(t + kuyruk * 1.6); } catch (e) { } } }; s.onended = () => { calan.delete(v); s.disconnect(); g.disconnect(); y.disconnect(); }; s.start(at, o.bas); calan.add(v);
     if (calan.size > 28) { const e = calan.values().next().value; if (e !== v) e.bitir(c.currentTime, .06); } if (!tut) v.bitir(at + Math.max(.12, sure), .3); return v;
